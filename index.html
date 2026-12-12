@@ -110,6 +110,31 @@ main{flex:1;min-width:0;padding:22px 26px 100px}
 .horas .chip{text-align:center;padding:10px 0}
 .ok-grande{font-size:56px;text-align:center}
 .primeira::first-letter{text-transform:uppercase}
+/* vitrine (propaganda na tela de entrada) */
+.entrada{display:flex;min-height:100%}
+.vitrine{position:relative;flex:1.4;min-height:100vh;overflow:hidden;background:#000}
+.vitrine .slide{position:absolute;inset:0;opacity:0;transition:opacity 1s ease}
+.vitrine .slide.on{opacity:1}
+.vitrine .slide img{width:100%;height:100%;object-fit:cover;transform:scale(1.04);transition:transform 6s ease}
+.vitrine .slide.on img{transform:scale(1)}
+.vitrine .slide::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0000 35%,#000d 100%)}
+.vitrine .legenda{position:absolute;left:0;right:0;bottom:0;padding:36px 40px 56px;z-index:2}
+.vitrine .legenda h2{font-size:32px;line-height:1.15;margin:0 0 8px;max-width:620px;text-shadow:0 2px 12px #000}
+.vitrine .legenda p{margin:0;color:#e5e2da;max-width:560px;font-size:16px;text-shadow:0 2px 8px #000}
+.vitrine .marca{position:absolute;top:22px;left:28px;z-index:3;font-size:20px;font-weight:800;text-shadow:0 2px 10px #000}
+.vitrine .marca span{color:var(--ouro)}
+.pontos{position:absolute;left:40px;bottom:24px;display:flex;gap:8px;z-index:3}
+.pontos button{width:10px;height:10px;border-radius:9px;border:0;background:#fff6;cursor:pointer;padding:0;transition:width .3s,background .3s}
+.pontos button.on{width:28px;background:var(--ouro)}
+.ladoLogin{width:440px;max-width:100%;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg)}
+@media(max-width:820px){
+  .entrada{flex-direction:column}
+  .vitrine{flex:none;min-height:0;height:46vh}
+  .vitrine .legenda{padding:20px 18px 40px} .vitrine .legenda h2{font-size:22px} .vitrine .legenda p{font-size:14px}
+  .vitrine .marca{left:18px;top:16px;font-size:17px}
+  .pontos{left:18px;bottom:16px}
+  .ladoLogin{width:100%;padding:18px 14px 30px;align-items:flex-start}
+}
 .legal{font-size:12px;color:var(--txt2);text-align:center;margin-top:28px}
 </style>
 </head>
@@ -120,7 +145,7 @@ main{flex:1;min-width:0;padding:22px 26px 100px}
 
 <script>
 // ================== CONFIGURAÇÃO ==================
-const VERSAO = '1.0';
+const VERSAO = '1.1';
 const SUPABASE_URL = 'https://fpuwocbfybenpfctsblb.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_uda-g2RRbWfzwEEnjP6BHQ_zQK0X0LY'; // chave pública (pode ficar no site)
 const DOMINIO = 'usuarios.agenda-barbearia.app'; // login por usuário vira e-mail interno
@@ -223,12 +248,37 @@ let telaAtual = 'agenda';
   finally { carregando(false); }
 })();
 
+const VITRINE = [
+  {img:'img/barba.jpg',     t:'Seus clientes marcam sozinhos, 24 horas por dia', d:'Um link na bio do Instagram e a agenda enche sem você parar o corte para responder mensagem.'},
+  {img:'img/cortes.jpg', pos:'50% 30%', t:'Uma página bonita para a sua barbearia',          d:'Serviços, preços e horários livres em um só lugar, no celular do cliente.'},
+  {img:'img/espelho.jpg', pos:'50% 20%', t:'Confirme pelo WhatsApp com um toque',             d:'A mensagem já vai pronta. Menos faltas e menos horário vazio.'},
+  {img:'img/ferramentas.jpg',t:'Saiba quanto faturou no mês',                    d:'Resumo com faturamento, faltas, horários mais vazios e clientes que sumiram.'},
+  {img:'img/lavagem.jpg',   t:'Teste grátis por 30 dias',                        d:'Sem cartão e sem complicação. Funciona para barbearias e salões.'},
+];
+function montarVitrine(){
+  const v = $('#vitrine'); if (!v) return;
+  v.innerHTML = `<div class="marca">💈 Agenda<span>Barbearia</span></div>` + VITRINE.map((x,i) => `<div class="slide ${i===0?'on':''}">
+      <img src="${x.img}" alt="" style="object-position:${x.pos||'50% 35%'}" ${i===0?'fetchpriority="high"':'loading="lazy"'}>
+      <div class="legenda"><h2>${x.t}</h2><p>${x.d}</p></div></div>`).join('') +
+    `<div class="pontos">${VITRINE.map((_,i) => `<button aria-label="Foto ${i+1}" class="${i===0?'on':''}" data-i="${i}"></button>`).join('')}</div>`;
+  let atual = 0;
+  const ir = (n) => { atual = (n + VITRINE.length) % VITRINE.length;
+    v.querySelectorAll('.slide').forEach((s,i) => s.classList.toggle('on', i===atual));
+    v.querySelectorAll('.pontos button').forEach((b,i) => b.classList.toggle('on', i===atual)); };
+  clearInterval(montarVitrine.t); montarVitrine.t = setInterval(() => { if (!document.body.contains(v)) return clearInterval(montarVitrine.t); ir(atual+1); }, 5000);
+  v.querySelectorAll('.pontos button').forEach(b => b.onclick = () => { ir(+b.dataset.i); clearInterval(montarVitrine.t); montarVitrine.t = setInterval(() => ir(atual+1), 5000); });
+  let x0 = null;
+  v.addEventListener('touchstart', e => x0 = e.touches[0].clientX, {passive:true});
+  v.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) ir(atual + (dx < 0 ? 1 : -1)); x0 = null; });
+}
+
 // ================== LOGIN ==================
 async function telaLogin(){
   let temAdmin = true;
   try { temAdmin = (await q(sb.rpc('existe_admin'))) === true; } catch(_){}
   $('#raiz').innerHTML = `
-  <div class="centro"><div class="card" style="width:100%;max-width:380px;padding:26px">
+  <div class="entrada"><section class="vitrine" id="vitrine"></section>
+  <div class="ladoLogin"><div class="card" style="width:100%;max-width:380px;padding:26px">
     <div class="logo" style="text-align:center">💈 Agenda<span>Barbearia</span></div>
     <p class="mut" style="text-align:center;margin:6px 0 18px">${temAdmin ? 'Entre com seu usuário e senha' : 'Primeiro acesso: crie o usuário administrador'}</p>
     <form id="fLogin">
@@ -238,7 +288,8 @@ async function telaLogin(){
       <button class="btn" style="width:100%;margin-top:18px">${temAdmin ? 'Entrar' : 'Criar administrador e entrar'}</button>
     </form>
     <p class="legal">Versão ${VERSAO} · <a href="#" onclick="abrirPrivacidade();return false">Privacidade e termos</a></p>
-  </div></div>`;
+  </div></div></div>`;
+  montarVitrine();
   $('#fLogin').onsubmit = (ev) => {
     ev.preventDefault();
     const f = Object.fromEntries(new FormData(ev.target));
