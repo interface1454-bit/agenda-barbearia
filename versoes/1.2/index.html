@@ -152,6 +152,39 @@ input,select,textarea{background:#18120f;border-color:#43362d}
 .capa .ic{background:linear-gradient(180deg,#d9ad5f,#b9873a);box-shadow:0 0 0 6px #c99a4b22,0 10px 30px #0008}
 .opcao{background:linear-gradient(90deg,#2b221b,#231c17)}
 .pub .capa{background:linear-gradient(180deg,#140e0a99,#14100d),url('../../img/barba.jpg') center 30%/cover;margin:0 -14px;padding:40px 18px 26px;border-bottom:1px solid #3b3029}
+
+/* ===== página do cliente: simples, letras e botões grandes ===== */
+.modoCliente{font-size:18px}
+.cli{max-width:520px}
+.cliCapa h1{font-size:26px;margin:0} .cliEnd{color:var(--txt2);font-size:16px;margin-top:6px}
+.cliTopo{display:flex;justify-content:space-between;align-items:center;margin-top:14px;min-height:44px}
+.cliVoltar{background:none;border:1px solid #4a3c32;color:var(--txt);font-size:18px;padding:10px 16px;border-radius:12px;cursor:pointer}
+.cliPasso{color:var(--txt2);font-size:16px}
+.cliBarra{height:8px;background:#120d0a;border-radius:9px;overflow:hidden;margin:10px 0 18px} .cliBarra i{display:block;height:100%;background:linear-gradient(90deg,#b9873a,#e4bd74);transition:width .3s}
+.cliPergunta{font-size:26px;line-height:1.2;margin:0 0 16px}
+.cliTexto{font-size:19px;color:var(--txt2);margin:6px 0 12px}
+.cliGrande{font-size:24px;font-weight:700;margin:6px 0}
+.cliBotao{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:70px;padding:18px 20px;margin:0 0 12px;
+  font-size:22px;font-weight:600;color:var(--txt);background:linear-gradient(90deg,#2b221b,#231c17);border:2px solid #4a3c32;border-radius:16px;cursor:pointer;text-align:left;text-decoration:none}
+.cliBotao b{color:var(--ouro2);font-size:21px} .cliBotao small{color:var(--txt2);font-size:16px;font-weight:400}
+.cliBotao:active{transform:scale(.98)}
+.cliBotao.destaque{background:linear-gradient(180deg,#d9ad5f,#b9873a);color:#1d1206;border-color:#d9ad5f} .cliBotao.destaque small{color:#3d2a0c}
+.cliBotao.zapG{background:linear-gradient(180deg,#2fdc72,#1fb257);color:#04210f;border-color:#2fdc72}
+.cliCentro{justify-content:center;text-align:center}
+.cliBotao:disabled{opacity:.6}
+.cliGrupo{font-size:20px;color:var(--ouro2);margin:18px 0 10px}
+.cliHoras{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cliHora{min-height:64px;font-size:22px;font-weight:700;color:var(--txt);background:#2b221b;border:2px solid #4a3c32;border-radius:14px;cursor:pointer}
+.cliForm label{font-size:19px;color:var(--txt);margin:16px 0 8px}
+.cliForm input{font-size:22px;padding:16px;border-radius:14px;border-width:2px}
+.cliErro{color:#ff9b85;font-size:18px;min-height:24px;margin:10px 0}
+.cliResumo{background:#231c17;border:2px solid #4a3c32;border-radius:16px;padding:6px 18px;margin-bottom:16px}
+.cliResumo div{display:flex;flex-direction:column;padding:12px 0;border-bottom:1px solid #3b3029} .cliResumo div:last-child{border:0}
+.cliResumo small{color:var(--txt2);font-size:15px} .cliResumo b{font-size:21px}
+.cliLink{display:block;width:100%;background:none;border:0;color:var(--ouro2);font-size:19px;text-decoration:underline;padding:16px;cursor:pointer}
+.cliOk{text-align:center;padding-top:10px}
+.cliZapAjuda{display:block;text-align:center;margin:28px 0 0;padding:16px;border-radius:14px;border:2px dashed #2f8f55;color:#9be6b8;font-size:17px;text-decoration:none}
+
 #seloTeste{position:fixed;top:10px;right:10px;z-index:70;background:#d8654f;color:#fff;font-weight:800;font-size:12px;letter-spacing:1px;padding:5px 10px;border-radius:8px;box-shadow:0 4px 14px #0008}
 @media(max-width:820px){#topo{padding:16px;border-radius:14px} #topo h2{font-size:21px} #seloTeste{top:4px;right:50%;transform:translateX(50%);font-size:10px;padding:3px 8px}}
 
@@ -848,66 +881,110 @@ async function admVersoes(){
 }
 
 // ================== PÁGINA PÚBLICA (cliente marca horário) ==================
+// Feita para ser o mais simples possível: um passo por tela, letras e botões grandes.
 async function paginaPublica(slug){
   const B = await q(sb.rpc('pagina_publica', { p_slug: slug }));
   document.title = B ? `${B.nome} · Marcar horário` : 'Página não encontrada';
-  if (!B) { $('#raiz').innerHTML = `<div class="centro"><div class="card vazio" style="max-width:380px">💈<br><br>Esta página não existe ou está fora do ar.</div></div>`; return; }
-  const est = { serv:null, prof:null, dia:null, hora:null };
+  document.body.classList.add('modoCliente');
+  if (!B) { $('#raiz').innerHTML = `<div class="centro"><div class="card vazio" style="max-width:380px;font-size:20px">💈<br><br>Esta página não existe ou está fora do ar.</div></div>`; return; }
+  const est = { passo:'servico', serv:null, prof:null, dia:null, hora:null, nome:'', tel:'', maisDias:false };
   const diasAbertos = new Set(B.horarios.map(h => h.dia));
-  const dias = Array.from({length:21}, (_, i) => somaDias(hojeISO(), i)).filter(d => diasAbertos.has(diaSemana(d)));
+  const todosDias = Array.from({length:30}, (_, i) => somaDias(hojeISO(), i)).filter(d => diasAbertos.has(diaSemana(d)));
   const iniciais = B.nome.split(/\s+/).filter(Boolean).slice(0,2).map(p => p[0]).join('').toUpperCase();
+  const variosProf = B.profissionais.length > 1;
+  const ordem = ['servico', ...(variosProf ? ['prof'] : []), 'dia', 'hora', 'dados', 'conferir'];
+  const zapBarb = B.whatsapp ? linkZap(B.whatsapp, `Olá! Quero marcar um horário na ${B.nome}.`) : null;
+  const nomeDia = (d) => d === hojeISO() ? 'Hoje' : d === somaDias(hojeISO(),1) ? 'Amanhã' : DIAS[diaSemana(d)];
+  const mascara = (v) => { const d = soDigitos(v).slice(0,11); if (d.length > 6) return `(${d.slice(0,2)}) ${d.slice(2, d.length===11?7:6)}-${d.slice(d.length===11?7:6)}`; if (d.length > 2) return `(${d.slice(0,2)}) ${d.slice(2)}`; return d; };
 
-  $('#raiz').innerHTML = `<div class="pub">
-    <div class="capa"><div class="ic">${esc(iniciais)}</div><h1 style="font-size:24px">${esc(B.nome)}</h1>
-      ${B.sobre ? `<p class="mut" style="margin:4px 0">${esc(B.sobre)}</p>` : ''}
-      <div class="mut peq">${B.endereco ? '📍 ' + esc(B.endereco) : ''}${B.instagram ? ` · <a target="_blank" href="https://instagram.com/${encodeURIComponent(B.instagram)}">@${esc(B.instagram)}</a>` : ''}</div></div>
+  $('#raiz').innerHTML = `<div class="pub cli">
+    <div class="capa cliCapa"><div class="ic">${esc(iniciais)}</div><h1>${esc(B.nome)}</h1>
+      ${B.endereco ? `<div class="cliEnd">📍 ${esc(B.endereco)}</div>` : ''}</div>
     <div id="fluxo"></div>
+    ${zapBarb ? `<a class="cliZapAjuda" target="_blank" href="${zapBarb}">Prefere falar com uma pessoa?<br><b>Toque aqui para chamar no WhatsApp</b></a>` : ''}
     <p class="legal">Agendamento online · <a href="#" onclick="abrirPrivacidade();return false">Privacidade</a></p></div>`;
 
-  function desenhar(){
+  function ir(passo){ est.passo = passo; desenhar(); window.scrollTo({top: $('#fluxo').offsetTop - 10, behavior:'smooth'}); }
+  function voltar(){ const i = ordem.indexOf(est.passo); if (i > 0) ir(ordem[i-1]); }
+  function topo(pergunta){
+    const i = ordem.indexOf(est.passo) + 1;
+    return `<div class="cliTopo">${i > 1 ? '<button class="cliVoltar" id="bVoltar">◀ Voltar</button>' : '<span></span>'}<span class="cliPasso">Passo ${i} de ${ordem.length}</span></div>
+      <div class="cliBarra"><i style="width:${i/ordem.length*100}%"></i></div><h2 class="cliPergunta">${pergunta}</h2>`;
+  }
+  async function desenhar(){
+    const f = $('#fluxo');
     const s = B.servicos.find(x => x.id === est.serv);
-    $('#fluxo').innerHTML = `
-      <div class="passo"><h3><i>1</i>Escolha o serviço</h3>
-        ${B.servicos.map(x => `<div class="opcao ${x.id===est.serv?'ativo':''}" data-s="${x.id}"><div><b>${esc(x.nome)}</b><div class="mut peq">${x.duracao_min} min</div></div><b>${reais(x.preco)}</b></div>`).join('') || '<p class="mut">Nenhum serviço disponível.</p>'}</div>
-      ${s && B.profissionais.length > 1 ? `<div class="passo"><h3><i>2</i>Com quem?</h3><div class="chips">
-        <span class="chip ${!est.prof?'ativo':''}" data-p="">Qualquer um</span>${B.profissionais.map(p => `<span class="chip ${p.id===est.prof?'ativo':''}" data-p="${p.id}">${esc(p.nome)}</span>`).join('')}</div></div>` : ''}
-      ${s ? `<div class="passo"><h3><i>${B.profissionais.length>1?3:2}</i>Escolha o dia e a hora</h3>
-        <div class="dias">${dias.map(d => `<div class="dia ${d===est.dia?'ativo':''}" data-d="${d}"><small>${DIAS_C[diaSemana(d)]}</small><b>${d.slice(8)}</b><small>${d.slice(5,7)}</small></div>`).join('')}</div>
-        <div id="horas">${est.dia ? '<div class="giro" style="margin:16px auto"></div>' : '<p class="mut peq">Toque em um dia para ver os horários livres.</p>'}</div></div>` : ''}
-      ${s && est.hora ? `<div class="passo card" style="margin-top:18px"><h3>Seus dados</h3>
-        <p class="mut peq" style="margin:0 0 6px">${esc(s.nome)} · ${dataLonga(est.dia)} às ${est.hora}</p>
-        <form id="fCli"><label>Seu nome</label><input name="nome" required maxlength="80" autocomplete="name">
-        <label>Seu WhatsApp (com DDD)</label><input name="tel" required inputmode="tel" autocomplete="tel" placeholder="(11) 99999-9999">
-        <button class="btn" style="width:100%;margin-top:14px;padding:14px">Confirmar horário</button>
-        <p class="mut peq" style="text-align:center">Usamos seu nome e WhatsApp só para este agendamento.</p></form></div>` : ''}`;
-    document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { est.serv = b.dataset.s; est.hora = null; desenhar(); });
-    document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { est.prof = b.dataset.p || null; est.hora = null; desenhar(); });
-    document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { est.dia = b.dataset.d; est.hora = null; desenhar(); });
-    const dAtivo = $('#fluxo .dia.ativo'); if (dAtivo) dAtivo.scrollIntoView({inline:'center', block:'nearest'});
-    if (s && est.dia) carregarHoras();
-    const fc = $('#fCli'); if (fc) { fc.scrollIntoView({behavior:'smooth', block:'center'}); fc.onsubmit = (ev) => { ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target));
-      comBotao(ev.target.querySelector('button'), async () => {
-        if (soDigitos(d.tel).length < 10) throw new Error('Informe o WhatsApp com DDD.');
-        const r = await q(sb.rpc('marcar_horario', { p_slug: slug, p_servico: est.serv, p_prof: est.prof, p_data: est.dia, p_hora: est.hora, p_nome: d.nome, p_telefone: d.tel }));
-        sucesso(r, d.nome);
-      }); }; }
+    const p = B.profissionais.find(x => x.id === est.prof);
+    if (est.passo === 'servico') {
+      f.innerHTML = topo('O que você quer fazer?') + (B.servicos.map(x => `<button class="cliBotao" data-s="${x.id}"><span>${esc(x.nome)}</span><b>${reais(x.preco)}</b></button>`).join('') || '<p class="cliTexto">Nenhum serviço disponível no momento.</p>');
+      f.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { est.serv = b.dataset.s; est.hora = null; ir(variosProf ? 'prof' : 'dia'); });
+    }
+    if (est.passo === 'prof') {
+      f.innerHTML = topo('Com quem você quer ser atendido?') +
+        `<button class="cliBotao destaque" data-p=""><span>Tanto faz</span><small>o primeiro livre</small></button>` +
+        B.profissionais.map(x => `<button class="cliBotao" data-p="${x.id}"><span>${esc(x.nome)}</span></button>`).join('');
+      f.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { est.prof = b.dataset.p || null; est.hora = null; ir('dia'); });
+    }
+    if (est.passo === 'dia') {
+      const lista = est.maisDias ? todosDias : todosDias.slice(0, 7);
+      f.innerHTML = topo('Qual dia?') + lista.map(d => `<button class="cliBotao" data-d="${d}"><span>${nomeDia(d)}</span><b>${d.slice(8)}/${d.slice(5,7)}</b></button>`).join('') +
+        (!est.maisDias && todosDias.length > 7 ? '<button class="cliLink" id="bMais">Ver mais dias ▼</button>' : '');
+      f.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { est.dia = b.dataset.d; est.hora = null; ir('hora'); });
+      if ($('#bMais')) $('#bMais').onclick = () => { est.maisDias = true; desenhar(); };
+    }
+    if (est.passo === 'hora') {
+      f.innerHTML = topo(`Qual horário?`) + `<p class="cliTexto">${nomeDia(est.dia)}, ${dataBR(est.dia).slice(0,5)}</p><div id="horas"><div class="giro" style="margin:24px auto"></div></div>`;
+      try {
+        const hs = (await q(sb.rpc('horarios_livres', { p_slug: slug, p_data: est.dia, p_servico: est.serv, p_prof: est.prof }))).map(h => h.hora);
+        if (est.passo !== 'hora') return;
+        const grupos = [['Manhã', hs.filter(h => h < '12:00')], ['Tarde', hs.filter(h => h >= '12:00' && h < '18:00')], ['Noite', hs.filter(h => h >= '18:00')]].filter(g => g[1].length);
+        $('#horas').innerHTML = hs.length ? grupos.map(([n, l]) => `<h3 class="cliGrupo">${n}</h3><div class="cliHoras">${l.map(h => `<button class="cliHora" data-h="${h}">${h}</button>`).join('')}</div>`).join('')
+          : `<p class="cliTexto">Não tem horário livre neste dia.</p><button class="cliBotao destaque" id="bOutroDia"><span>Escolher outro dia</span></button>`;
+        $('#horas').querySelectorAll('[data-h]').forEach(b => b.onclick = () => { est.hora = b.dataset.h; ir('dados'); });
+        if ($('#bOutroDia')) $('#bOutroDia').onclick = () => ir('dia');
+      } catch(e){ $('#horas').innerHTML = `<p class="cliTexto" style="color:var(--vermelho)">${esc(erroAmigavel(e))}</p>`; }
+    }
+    if (est.passo === 'dados') {
+      f.innerHTML = topo('Seu nome e telefone') + `<form id="fCli" class="cliForm" novalidate>
+        <label>Seu nome</label><input name="nome" value="${esc(est.nome)}" maxlength="80" autocomplete="name" autocapitalize="words">
+        <label>Seu WhatsApp (com DDD)</label><input name="tel" value="${esc(est.tel)}" inputmode="numeric" autocomplete="tel" placeholder="(11) 99999-9999">
+        <p class="cliErro" id="cliErro"></p>
+        <button class="cliBotao destaque cliCentro"><span>Continuar</span></button></form>`;
+      const tel = f.querySelector('[name=tel]'); tel.oninput = () => { tel.value = mascara(tel.value); };
+      $('#fCli').onsubmit = (ev) => { ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target));
+        if (d.nome.trim().length < 2) return $('#cliErro').textContent = 'Escreva o seu nome.';
+        if (soDigitos(d.tel).length < 10) return $('#cliErro').textContent = 'Escreva o telefone com o DDD. Exemplo: (11) 99999-9999';
+        est.nome = d.nome.trim(); est.tel = d.tel; ir('conferir'); };
+    }
+    if (est.passo === 'conferir') {
+      f.innerHTML = topo('Confira e confirme') + `<div class="cliResumo">
+        <div><small>Serviço</small><b>${esc(s.nome)} · ${reais(s.preco)}</b></div>
+        <div><small>Dia</small><b>${nomeDia(est.dia)}, ${dataBR(est.dia).slice(0,5)}</b></div>
+        <div><small>Horário</small><b>${est.hora}</b></div>
+        ${variosProf ? `<div><small>Com</small><b>${p ? esc(p.nome) : 'Tanto faz'}</b></div>` : ''}
+        <div><small>Nome</small><b>${esc(est.nome)}</b></div>
+        <div><small>WhatsApp</small><b>${esc(mascara(est.tel))}</b></div></div>
+        <button class="cliBotao destaque cliCentro" id="bConfirmar"><span>✓ Confirmar horário</span></button>`;
+      $('#bConfirmar').onclick = (ev) => comBotao(ev.currentTarget, async () => {
+        try {
+          const r = await q(sb.rpc('marcar_horario', { p_slug: slug, p_servico: est.serv, p_prof: est.prof, p_data: est.dia, p_hora: est.hora, p_nome: est.nome, p_telefone: est.tel }));
+          sucesso(r);
+        } catch(e) {
+          if (/ocupado/i.test(e.message || '')) { aviso('Esse horário acabou de ser ocupado. Escolha outro.', true); est.hora = null; ir('hora'); return; }
+          throw e;
+        }
+      });
+    }
+    const bv = $('#bVoltar'); if (bv) bv.onclick = voltar;
   }
-  async function carregarHoras(){
-    const alvo = $('#horas');
-    try {
-      const hs = await q(sb.rpc('horarios_livres', { p_slug: slug, p_data: est.dia, p_servico: est.serv, p_prof: est.prof }));
-      alvo.innerHTML = hs.length ? `<div class="horas">${hs.map(h => `<span class="chip ${h.hora===est.hora?'ativo':''}" data-h="${h.hora}">${h.hora}</span>`).join('')}</div>` : '<p class="mut">Sem horários livres neste dia. Escolha outro.</p>';
-      alvo.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { est.hora = b.dataset.h; desenhar(); });
-    } catch(e){ alvo.innerHTML = `<p style="color:var(--vermelho)">${esc(erroAmigavel(e))}</p>`; }
-  }
-  function sucesso(r, nome){
-    const quando = `${dataLonga(dataDe(r.inicio))} às ${horaDe(r.inicio)}`;
-    const msg = `Olá! Sou ${nome} e acabei de marcar pelo link: ${r.servico} com ${r.profissional}, ${quando}.`;
-    $('#fluxo').innerHTML = `<div class="card" style="text-align:center;margin-top:10px"><div class="ok-grande">✅</div><h2>Horário marcado!</h2>
-      <p class="primeira" style="margin:4px 0"><b>${quando}</b></p><p class="mut">${esc(r.servico)} com ${esc(r.profissional)} · ${reais(r.preco)}</p>
-      <p class="mut peq">A barbearia vai confirmar pelo WhatsApp.</p>
-      ${B.whatsapp ? `<a class="btn zap" style="display:block;margin-top:12px;padding:14px;text-decoration:none" target="_blank" href="${linkZap(B.whatsapp, msg)}">Avisar a barbearia no WhatsApp</a>` : ''}
-      <button class="btn sec" style="width:100%;margin-top:10px" onclick="location.reload()">Marcar outro horário</button></div>`;
+  function sucesso(r){
+    const quando = `${nomeDia(dataDe(r.inicio))}, ${dataBR(dataDe(r.inicio)).slice(0,5)}, às ${horaDe(r.inicio)}`;
+    const msg = `Olá! Sou ${est.nome} e marquei pelo link: ${r.servico} com ${r.profissional}, ${quando}.`;
+    $('#fluxo').innerHTML = `<div class="cliOk"><div class="ok-grande">✅</div><h2 class="cliPergunta">Pronto! Horário marcado.</h2>
+      <p class="cliGrande">${quando}</p><p class="cliTexto">${esc(r.servico)} com ${esc(r.profissional)}</p>
+      <p class="cliTexto">A barbearia vai confirmar pelo WhatsApp.</p>
+      ${B.whatsapp ? `<a class="cliBotao zapG cliCentro" target="_blank" href="${linkZap(B.whatsapp, msg)}"><span>Avisar a barbearia no WhatsApp</span></a>` : ''}
+      <button class="cliLink" onclick="location.reload()">Marcar outro horário</button></div>`;
     window.scrollTo({top:0, behavior:'smooth'});
   }
   desenhar();
