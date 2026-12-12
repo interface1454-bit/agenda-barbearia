@@ -260,7 +260,7 @@ input,select,textarea{background:#18120f;border-color:#43362d}
 
 <script>
 // ================== CONFIGURAÇÃO ==================
-const VERSAO = '1.5';
+const VERSAO = '1.6';
 const SUPABASE_URL = 'https://fpuwocbfybenpfctsblb.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_uda-g2RRbWfzwEEnjP6BHQ_zQK0X0LY'; // chave pública (pode ficar no site)
 const DOMINIO = 'usuarios.agenda-barbearia.app'; // login por usuário vira e-mail interno
@@ -273,6 +273,7 @@ const TELAS = {
   servicos: {nome:'Serviços',        ic:'✂️'},
   equipe:   {nome:'Equipe',          ic:'👥'},
   config:   {nome:'Minha barbearia', ic:'🏠'},
+  custos:   {nome:'Custos e preços', ic:'💰'},
   admin:    {nome:'Admin',           ic:'⚙️'},
 };
 const STATUS = {pendente:'Pendente', confirmado:'Confirmado', concluido:'Concluído', cancelado:'Cancelado', faltou:'Faltou'};
@@ -438,7 +439,7 @@ async function entrar(){
 }
 function minhasTelas(){
   const t = (EU.telas && EU.telas.length) ? EU.telas : ['agenda'];
-  return Object.keys(TELAS).filter(k => t.includes(k) && (k !== 'admin' || EU.papel === 'admin'));
+  return Object.keys(TELAS).filter(k => t.includes(k) && (k !== 'admin' || EU.papel === 'admin') && (k !== 'custos' || EU.papel !== 'barbeiro'));
 }
 async function sair(){ await sb.auth.signOut(); EU = null; BARB = null; telaLogin(); }
 
@@ -491,7 +492,7 @@ function irPara(tela){
   const c = $('#conteudo');
   if (tela !== 'admin' && !BARB) { c.innerHTML = `<div class="card vazio">Nenhuma barbearia cadastrada ainda.<br><br><button class="btn" onclick="irPara('admin')">Cadastrar a primeira</button></div>`; return; }
   c.innerHTML = '<div class="vazio"><div class="giro" style="margin:auto"></div></div>';
-  ({agenda:telaAgenda, resumo:telaResumo, servicos:telaServicos, equipe:telaEquipe, config:telaConfig, admin:telaAdmin})[tela]()
+  ({agenda:telaAgenda, resumo:telaResumo, servicos:telaServicos, equipe:telaEquipe, config:telaConfig, custos:telaCustos, admin:telaAdmin})[tela]()
     .catch(e => { console.error(e); c.innerHTML = `<div class="card vazio">Não foi possível carregar.<br>${esc(erroAmigavel(e))}<br><br><button class="btn sec" onclick="irPara('${tela}')">Tentar de novo</button></div>`; });
 }
 
@@ -963,6 +964,105 @@ function trocarSenhaDe(id, depois){
   });
 }
 
+// ================== CUSTOS E PREÇOS ==================
+// Rateio dos custos fixos pelo tempo de cadeira, custo de cada serviço, preço sugerido com margem e ponto de equilíbrio.
+// Só dono e admin (regra no banco). É uma sugestão de cálculo: a decisão do preço é do dono.
+const FIXOS_PADRAO = ['Aluguel','Luz','Água','Internet e telefone','Contador','Sistema de agenda','Produtos de limpeza','Seu salário (pró-labore)'];
+const n2 = (v) => Number(String(v ?? '').replace(',', '.')) || 0;
+async function telaCustos(){
+  const [cst, hs, servs, profs] = await Promise.all([
+    q(sb.from('custos').select('*').eq('barbearia_id', BARB.id).maybeSingle()),
+    q(sb.from('horarios_funcionamento').select('*').eq('barbearia_id', BARB.id)),
+    q(sb.from('servicos').select('*').eq('barbearia_id', BARB.id).order('nome')),
+    q(sb.from('profissionais').select('id, ativo').eq('barbearia_id', BARB.id)),
+  ]);
+  const C = cst || { fixos: FIXOS_PADRAO.map(nome => ({ nome, valor: '' })), cadeiras: Math.max(1, profs.filter(p => p.ativo).length), ocupacao: 60, comissao: 40, maquininha: 3, imposto: 6, margem: 20, materiais: {} };
+  // minutos abertos por mês (semana x 52/12), descontando o almoço
+  const minSemana = hs.filter(h => h.ativo).reduce((t, h) => t + Math.max(0, minDe(h.fecha) - minDe(h.abre) - (h.almoco_ini && h.almoco_fim ? minDe(h.almoco_fim) - minDe(h.almoco_ini) : 0)), 0);
+  const minMes = minSemana * 52 / 12;
+  const servAtivos = servs.filter(x => x.ativo);
+  $('#conteudo').innerHTML = `
+    <p class="mut peq" style="margin-top:0">Preencha o que a barbearia gasta todo mês. O sistema divide esses custos pelo tempo de cadeira e mostra quanto custa cada serviço, o lucro e um preço sugerido. Só o dono vê esta tela. <b>É uma sugestão de cálculo: a decisão do preço é sua.</b></p>
+    <div class="grade g4" id="cTotais" style="margin-bottom:12px"></div>
+    <div class="grade g2">
+      <div class="card"><h3>Custos fixos do mês</h3><p class="mut peq" style="margin-top:0">O que você paga todo mês, tendo cliente ou não.</p>
+        <div id="cFixos">${C.fixos.map(f => linhaFixo(f)).join('')}</div>
+        <button class="btn sec peq" id="bMaisFixo" style="margin-top:8px">+ Outro custo</button>
+        <div class="linha entre" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--linha)"><b>Total por mês</b><b id="cTotFixo"></b></div></div>
+      <div class="card"><h3>Como a barbearia trabalha</h3>
+        <div class="grade g2" style="gap:0 12px">
+          <div><label>Cadeiras atendendo</label><input class="cIn" id="cCad" type="number" min="1" max="50" value="${C.cadeiras}"></div>
+          <div><label>Ocupação esperada (%)</label><input class="cIn" id="cOcu" type="number" min="1" max="100" value="${C.ocupacao}"></div>
+          <div><label>Comissão do barbeiro (%)</label><input class="cIn" id="cCom" type="number" min="0" max="90" step="0.5" value="${C.comissao}"></div>
+          <div><label>Taxa da maquininha (%)</label><input class="cIn" id="cMaq" type="number" min="0" max="30" step="0.1" value="${C.maquininha}"></div>
+          <div><label>Imposto (%)</label><input class="cIn" id="cImp" type="number" min="0" max="40" step="0.1" value="${C.imposto}"></div>
+          <div><label>Lucro que você quer (%)</label><input class="cIn" id="cMar" type="number" min="0" max="80" step="1" value="${C.margem}"></div>
+        </div>
+        <p class="mut peq">Horas abertas no mês (pela tela Minha barbearia, sem o almoço): <b>${Math.round(minMes/60)} h</b> por cadeira. Ocupação = quanto desse tempo tem cliente de verdade (60% é um bom chute no começo). Se a comissão já inclui tudo o que o barbeiro recebe, deixe o pró-labore só com o seu salário.</p></div>
+    </div>
+    <h3 style="margin:18px 0 8px">Custo, lucro e preço sugerido por serviço</h3>
+    <div class="grade g2" id="cServ"></div>
+    <div class="linha" style="margin-top:16px"><button class="btn" id="bSalvaCustos">Salvar custos</button><span class="mut peq">Os números mudam na hora enquanto você digita; salve para guardar.</span></div>`;
+  const ler = () => ({
+    fixos: [...document.querySelectorAll('#cFixos .cFixo')].map(l => ({ nome: $('.fN', l).value.trim(), valor: n2($('.fV', l).value) })).filter(f => f.nome || f.valor),
+    cadeiras: Math.max(1, Math.round(n2($('#cCad').value))), ocupacao: Math.min(100, Math.max(1, n2($('#cOcu').value))),
+    comissao: n2($('#cCom').value), maquininha: n2($('#cMaq').value), imposto: n2($('#cImp').value), margem: n2($('#cMar').value),
+    materiais: Object.fromEntries([...document.querySelectorAll('.cMat')].map(i => [i.dataset.s, n2(i.value)])),
+  });
+  const calcular = () => {
+    const d = ler();
+    const totFixo = d.fixos.reduce((t, f) => t + f.valor, 0);
+    const minVendidos = d.cadeiras * minMes * d.ocupacao / 100;
+    const porMin = minVendidos > 0 ? totFixo / minVendidos : 0;
+    const pct = (d.comissao + d.maquininha + d.imposto) / 100;
+    const conta = (s) => { const mat = d.materiais[s.id] ?? n2(C.materiais?.[s.id]); const fixo = porMin * s.duracao_min; const custo = fixo + mat;
+      const den = 1 - pct - d.margem / 100; const sug = den > 0.05 ? custo / den : null;
+      const lucro = Number(s.preco) * (1 - pct) - custo; return { mat, fixo, custo, sug, lucro, lucroPct: Number(s.preco) > 0 ? lucro / Number(s.preco) * 100 : 0, contrib: Number(s.preco) * (1 - pct) - mat }; };
+    $('#cTotFixo').textContent = reais(totFixo);
+    // ponto de equilíbrio pela média dos serviços ativos
+    const cs = servAtivos.map(conta); const contribMed = cs.length ? cs.reduce((t, x) => t + x.contrib, 0) / cs.length : 0;
+    const precoMed = servAtivos.length ? servAtivos.reduce((t, x) => t + Number(x.preco), 0) / servAtivos.length : 0;
+    const atend = contribMed > 0 ? Math.ceil(totFixo / contribMed) : null;
+    const diasMes = hs.filter(h => h.ativo).length * 52 / 12;
+    $('#cTotais').innerHTML = `
+      <div class="card"><div class="mut peq">Custo fixo por hora de cadeira</div><div class="num">${reais(porMin * 60)}</div><div class="mut peq">${reais(porMin)} por minuto</div></div>
+      <div class="card"><div class="mut peq">Atendimentos para pagar as contas</div><div class="num">${atend ?? '-'}</div><div class="mut peq">${atend ? `por mês · cerca de ${Math.ceil(atend / Math.max(1, diasMes))} por dia` : 'preencha os custos'}</div></div>
+      <div class="card"><div class="mut peq">Faturamento mínimo no mês</div><div class="num">${atend ? reais(atend * precoMed) : '-'}</div><div class="mut peq">para empatar (sem lucro)</div></div>
+      <div class="card"><div class="mut peq">Custos fixos</div><div class="num">${reais(totFixo)}</div><div class="mut peq">por mês</div></div>`;
+    $('#cServ').innerHTML = servs.map(s => { const x = conta(s); const ruim = x.lucro < 0; const abaixo = x.sug !== null && Number(s.preco) < x.sug;
+      return `<div class="card"><div class="linha entre"><h3 style="margin:0">${esc(s.nome)}${s.ativo ? '' : ' <span class="selo s-cancelado">Oculto</span>'}</h3><span class="mut peq">${s.duracao_min} min</span></div>
+        <div class="linha entre peq" style="margin-top:10px"><span>Material gasto (lâmina, toalha, produto)</span><input class="cMat cIn" data-s="${s.id}" type="number" min="0" step="0.5" value="${x.mat || ''}" placeholder="0,00" style="width:100px;padding:6px 8px"></div>
+        <div class="linha entre peq" style="margin-top:6px"><span>Parte do custo fixo (${s.duracao_min} min)</span><span>${reais(x.fixo)}</span></div>
+        <div class="linha entre peq" style="margin-top:6px"><span>Custo antes de comissão e taxas</span><b>${reais(x.custo)}</b></div>
+        <div class="linha entre peq" style="margin-top:6px"><span>Preço atual</span><b>${reais(s.preco)}</b></div>
+        <div class="linha entre peq" style="margin-top:6px"><span>Lucro por atendimento</span><b style="color:${ruim ? 'var(--vermelho)' : 'var(--verde)'}">${reais(x.lucro)} (${x.lucroPct.toFixed(0)}%)</b></div>
+        <div class="linha entre" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--linha)"><span>Preço mínimo sugerido<br><span class="mut peq">para ter ${n2($('#cMar').value)}% de lucro</span></span>
+          ${x.sug === null ? '<span class="peq" style="color:var(--vermelho);text-align:right">Comissão, taxas e lucro<br>somam demais</span>' : `<div class="linha"><b class="num" style="font-size:22px;color:${abaixo ? 'var(--ouro2)' : 'var(--txt)'}">${reais(Math.ceil(x.sug))}</b>${abaixo ? `<button class="btn sec peq" data-usar="${s.id}" data-v="${Math.ceil(x.sug)}">Usar</button>` : ''}</div>`}</div>
+        ${ruim ? '<p class="peq" style="color:var(--vermelho);margin:8px 0 0">Esse serviço está dando prejuízo com o preço atual.</p>' : abaixo ? '<p class="peq mut" style="margin:8px 0 0">Preço atual abaixo do sugerido: o lucro fica menor do que você quer.</p>' : (x.sug !== null ? '<p class="peq" style="color:var(--verde);margin:8px 0 0">✓ Seu preço já cobre os custos e o lucro que você quer.</p>' : '')}
+      </div>`; }).join('') || '<div class="card vazio">Cadastre serviços na tela Serviços.</div>';
+    document.querySelectorAll('.cMat').forEach(i => i.oninput = () => { C.materiais = { ...C.materiais, [i.dataset.s]: i.value }; agendaCalc(i); });
+    document.querySelectorAll('[data-usar]').forEach(b => b.onclick = () => comBotao(b, async () => {
+      const s = servs.find(x => x.id === b.dataset.usar); const v = Number(b.dataset.v);
+      if (!confirm(`Mudar o preço de "${s.nome}" de ${reais(s.preco)} para ${reais(v)}? O novo preço aparece na hora para os clientes.`)) return;
+      await q(sb.from('servicos').update({ preco: v }).eq('id', s.id)); s.preco = v; cacheBase = {}; aviso('Preço atualizado!'); calcular(); }));
+  };
+  // recalcula sem perder o foco do campo de material que está sendo digitado
+  const agendaCalc = (el) => { clearTimeout(agendaCalc.t); agendaCalc.t = setTimeout(() => { const id = el && el.dataset.s; const pos = el && el.selectionStart; calcular(); if (id) { const n = document.querySelector(`.cMat[data-s="${id}"]`); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch(_){} } } }, 350); };
+  const ligar = () => { document.querySelectorAll('#cFixos .cIn').forEach(i => i.oninput = () => calcular());
+    document.querySelectorAll('#cFixos [data-tira]').forEach(b => b.onclick = () => { b.closest('.cFixo').remove(); calcular(); }); };
+  $('#bMaisFixo').onclick = () => { $('#cFixos').insertAdjacentHTML('beforeend', linhaFixo({ nome:'', valor:'' })); ligar(); $('#cFixos .cFixo:last-child .fN').focus(); };
+  ['#cCad','#cOcu','#cCom','#cMaq','#cImp','#cMar'].forEach(id => $(id).oninput = () => calcular());
+  $('#bSalvaCustos').onclick = (ev) => comBotao(ev.currentTarget, async () => {
+    const d = ler();
+    if (d.comissao + d.maquininha + d.imposto + d.margem >= 95) throw new Error('Comissão, taxas, imposto e lucro somados passam de 95%. Revise as porcentagens.');
+    await q(sb.from('custos').upsert({ barbearia_id: BARB.id, ...d, atualizado_em: new Date().toISOString() }));
+    aviso('Custos salvos!');
+  });
+  calcular(); ligar();
+}
+const linhaFixo = (f) => `<div class="linha cFixo" style="margin:6px 0;flex-wrap:nowrap"><input class="fN cIn" value="${esc(f.nome)}" placeholder="Nome do custo" maxlength="60" style="flex:1;min-width:0">
+  <input class="fV cIn" type="number" min="0" step="0.01" value="${f.valor === '' || f.valor == null ? '' : f.valor}" placeholder="R$ 0,00" style="width:110px;flex-shrink:0"><button type="button" class="btn sec peq" data-tira title="Tirar">✕</button></div>`;
+
 // ================== MINHA BARBEARIA ==================
 // QR Code gerado no próprio site (biblioteca js/qrcode.js, licença MIT), sem depender de outro site
 function carregarScript(src){ return new Promise((ok, erro) => { if (document.querySelector(`script[src="${src}"]`) && window.qrcode) return ok(); const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = erro; document.head.appendChild(el); }); }
@@ -1112,7 +1212,7 @@ async function admUsuarios(){
     <label>Barbearia</label><select name="barbearia_id">${BARBS_ADMIN.map(b => `<option value="${b.id}">${esc(b.nome)}</option>`).join('')}</select>
     <label>Telas que pode ver</label><div id="dTelas">${checks(['agenda'],'barbeiro')}</div>
     <div class="linha" style="margin-top:16px"><button class="btn">Criar</button><button type="button" class="btn sec" data-fechar>Cancelar</button></div></form>`, (f) => {
-    const padrao = {admin:['agenda','resumo','servicos','equipe','config','admin'], dono:['agenda','resumo','servicos','equipe','config'], barbeiro:['agenda']};
+    const padrao = {admin:['agenda','resumo','servicos','equipe','config','custos','admin'], dono:['agenda','resumo','servicos','equipe','config','custos'], barbeiro:['agenda']};
     $('#sPapel', f).onchange = (e) => { $('#dTelas', f).innerHTML = checks(padrao[e.target.value], e.target.value); };
     $('#fNU', f).onsubmit = (ev) => { ev.preventDefault(); const d = new FormData(ev.target);
       comBotao(ev.target.querySelector('button'), async () => {
