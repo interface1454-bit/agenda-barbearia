@@ -215,6 +215,9 @@ input,select,textarea{background:#18120f;border-color:#43362d}
 .gAg.concluido{background:linear-gradient(180deg,#1d5139,#163b2a);border-left-color:var(--verde)} .gAg.concluido em{color:#8fe0b5}
 .gAg.cancelado,.gAg.faltou{background:#2a2420;border-left-color:var(--cinza);opacity:.6} .gAg.cancelado b{text-decoration:line-through}
 .gAg:hover{filter:brightness(1.15)}
+.gAg.bloq{background:repeating-linear-gradient(135deg,#2a2420 0 8px,#231e1a 8px 16px);border-left-color:var(--cinza);color:var(--txt2)} .gAg.bloq b{color:var(--txt2)}
+.ag.bloq{border-left-color:var(--cinza);background:repeating-linear-gradient(135deg,#251f1b 0 10px,#211b17 10px 20px)}
+.semana .mini.bloq{border-left-color:var(--cinza);color:var(--txt2)}
 .gAg.curto{justify-content:center;gap:2px;padding:4px 8px}
 .agora{position:absolute;left:56px;right:0;height:2px;background:#e8553f;z-index:3;pointer-events:none}
 .agora span{position:absolute;left:-54px;top:-9px;background:#e8553f;color:#fff;font-size:11px;font-weight:700;padding:1px 5px;border-radius:6px}
@@ -257,7 +260,7 @@ input,select,textarea{background:#18120f;border-color:#43362d}
 
 <script>
 // ================== CONFIGURAÇÃO ==================
-const VERSAO = '1.3';
+const VERSAO = '1.4';
 const SUPABASE_URL = 'https://fpuwocbfybenpfctsblb.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_uda-g2RRbWfzwEEnjP6BHQ_zQK0X0LY'; // chave pública (pode ficar no site)
 const DOMINIO = 'usuarios.agenda-barbearia.app'; // login por usuário vira e-mail interno
@@ -513,11 +516,33 @@ function minhaConta(){
 // para a tela abrir rápido; ao mudar status, a tela atualiza na hora sem buscar tudo de novo.
 let agDia = hojeISO(), agModo = 'grade', agProf = '', AG_TODAS = false;
 let cacheBase = {};
-let AG = { profs:[], servs:[], horarios:[], ags:[], ini:null, fim:null };
+let AG = { profs:[], servs:[], horarios:[], ags:[], bloqs:[], ini:null, fim:null };
 const SLOT_PX = 60; // altura de 30 minutos na grade
 const barbDe = (id) => BARBS_ADMIN.find(b => b.id === id) || BARB;
 const minDe = (hhmm) => { const [h,m] = String(hhmm).slice(0,5).split(':').map(Number); return h*60+m; };
 const hhmm = (min) => `${String(Math.floor(min/60)).padStart(2,'0')}:${String(min%60).padStart(2,'0')}`;
+// Disponibilidade de um profissional (mesma regra do banco: funcionamento, almoço, folga, entrada/saída)
+function trabalhaP(p, iso, m){
+  const dia = diaSemana(iso);
+  const h = AG.horarios.find(x => x.barbearia_id === p.barbearia_id && x.dia_semana === dia && x.ativo);
+  if (!h || m < minDe(h.abre) || m >= minDe(h.fecha)) return false;
+  if ((p.folgas||[]).includes(dia)) return false;
+  if (p.entra && m < minDe(p.entra)) return false;
+  if (p.sai && m >= minDe(p.sai)) return false;
+  if (h.almoco_ini && h.almoco_fim && m >= minDe(h.almoco_ini) && m < minDe(h.almoco_fim)) return false;
+  return true;
+}
+// Bloqueios que valem para o profissional no dia, recortados em minutos do dia
+function bloqsDoDia(p, iso){
+  const ini0 = new Date(inicioDia(iso)).getTime();
+  return AG.bloqs.filter(b => b.barbearia_id === p.barbearia_id && (!b.profissional_id || b.profissional_id === p.id))
+    .map(b => ({ b, de: Math.max(0, (new Date(b.inicio).getTime() - ini0) / 60000), ate: Math.min(24*60, (new Date(b.fim).getTime() - ini0) / 60000) }))
+    .filter(x => x.ate > 0 && x.de < 24*60);
+}
+const emBloqueio = (p, iso, m) => bloqsDoDia(p, iso).some(x => m < x.ate && m + 30 > x.de);
+const textoBloq = (b) => { const di = dataDe(b.inicio), df = dataDe(new Date(new Date(b.fim).getTime() - 1)); const nomeP = b.profissional_id ? (AG.profs.find(p => p.id === b.profissional_id)?.nome || '') : 'Barbearia toda';
+  const diaTodo = horaDe(b.inicio) === '00:00' && horaDe(b.fim) === '00:00';
+  return `${nomeP} · ${di === df ? dataBR(di).slice(0,5) : dataBR(di).slice(0,5) + ' a ' + dataBR(df).slice(0,5)}${diaTodo ? ' · dia inteiro' : ' · ' + horaDe(b.inicio) + ' às ' + horaDe(b.fim)}`; };
 async function carregarBase(){
   const chave = AG_TODAS ? 'todas' : BARB.id;
   if (cacheBase[chave] && Date.now() - cacheBase[chave].t < 5*60*1000) return cacheBase[chave];
@@ -538,7 +563,11 @@ async function telaAgenda(){
   let c = sb.from('agendamentos').select('*, profissionais(nome)').gte('inicio', inicioDia(AG.ini)).lt('inicio', inicioDia(AG.fim)).order('inicio');
   if (!AG_TODAS) c = c.eq('barbearia_id', BARB.id);
   if (agProf) c = c.eq('profissional_id', agProf);
-  AG.ags = await q(c);
+  let cb = sb.from('bloqueios').select('*').lt('inicio', inicioDia(AG.fim)).gt('fim', inicioDia(AG.ini)).order('inicio');
+  if (!AG_TODAS) cb = cb.eq('barbearia_id', BARB.id);
+  const [ags, bloqs] = await Promise.all([q(c), q(cb)]);
+  AG.ags = ags;
+  AG.bloqs = bloqs.filter(b => !agProf || !b.profissional_id || b.profissional_id === agProf);
   renderAgenda();
 }
 function renderAgenda(){
@@ -564,6 +593,7 @@ function renderAgenda(){
         <select id="fProf" style="width:auto"><option value="">Todos os profissionais</option>${profs.filter(p=>p.ativo).map(p => `<option value="${p.id}" ${p.id===agProf?'selected':''}>${esc(nomeProf(p))}</option>`).join('')}</select>
         <button class="btn sec" id="bHoje">Hoje</button>
         <input type="date" id="fData" value="${agDia}" style="width:auto">
+        <button class="btn sec" id="bBloq">⛔ Bloquear</button>
         <button class="btn" id="bNovo">+ Novo horário</button>
       </div>
     </div>`;
@@ -572,12 +602,13 @@ function renderAgenda(){
     corpo = `<div class="dias" id="faixa">${faixa.map(d => `<div class="dia ${d===agDia?'ativo':''} ${fechado(d)?'fechado':''}" data-d="${d}"><small>${DIAS_C[diaSemana(d)]}</small><b>${d.slice(8)}</b></div>`).join('')}</div>
       <h3 style="margin:16px 0 10px" class="primeira">${dataLonga(agDia)}${agDia===hojeISO()?' · hoje':''}</h3>`;
     corpo += agModo === 'grade' ? gradeDia(fechado(agDia)) :
-      `<div class="grade" id="lista">${ags.length ? ags.map(cartaoAg).join('') : `<div class="card vazio">${fechado(agDia)?'Fechado neste dia.':'Nenhum horário marcado neste dia.'}</div>`}</div>`;
+      `<div class="grade" id="lista">${AG.bloqs.map(b => `<div class="ag bloq" data-bloq="${b.id}" style="cursor:pointer"><div class="hora">⛔</div><div style="flex:1"><b>Bloqueado${b.motivo ? ': ' + esc(b.motivo) : ''}</b><div class="mut peq">${esc(textoBloq(b))}</div></div></div>`).join('')}${ags.length ? ags.map(cartaoAg).join('') : `<div class="card vazio">${fechado(agDia)?'Fechado neste dia.':'Nenhum horário marcado neste dia.'}</div>`}</div>`;
   } else {
     corpo = `<div class="linha" style="margin-bottom:10px"><button class="btn sec peq" id="semAnt">◀ Semana anterior</button><button class="btn sec peq" id="semProx">Próxima semana ▶</button>
         <span class="mut peq">${dataBR(AG.ini)} a ${dataBR(somaDias(AG.ini,6))}</span></div>
       <div class="semana">${Array.from({length:7},(_,i)=>somaDias(AG.ini,i)).map(d => `
         <div class="col ${d===hojeISO()?'hoje':''}"><div class="peq" style="font-weight:600;cursor:pointer" data-irdia="${d}">${DIAS_C[diaSemana(d)]} ${d.slice(8)}/${d.slice(5,7)}</div>
+        ${AG.bloqs.filter(b => dataDe(b.inicio) <= d && dataDe(new Date(new Date(b.fim).getTime()-1)) >= d).map(b => `<div class="mini bloq" data-bloq="${b.id}">⛔ ${b.profissional_id ? esc(AG.profs.find(p=>p.id===b.profissional_id)?.nome||'') : 'Todos'}<br><span class="mut">${esc(b.motivo||'Bloqueado')}</span></div>`).join('')}
         ${ags.filter(a => dataDe(a.inicio)===d).map(a => `<div class="mini ${a.status}" data-ag="${a.id}" style="border-left-color:${corStatus(a.status)}">${horaDe(a.inicio)} ${esc(a.cliente_nome)}<br><span class="mut">${esc(a.servico_nome)}${AG_TODAS?' · '+esc(barbDe(a.barbearia_id)?.nome||''):''}</span></div>`).join('') || (fechado(d)?'<div class="mut peq" style="margin-top:6px">Fechado</div>':'')}
         </div>`).join('')}</div>`;
   }
@@ -591,6 +622,8 @@ function renderAgenda(){
   $('#fProf').onchange = (e) => { agProf = e.target.value; telaAgenda(); };
   $('#bHoje').onclick = () => { agDia = hojeISO(); telaAgenda(); };
   $('#bNovo').onclick = () => novoAgendamento(agProf || null);
+  $('#bBloq').onclick = () => novoBloqueio();
+  document.querySelectorAll('[data-bloq]').forEach(b => b.onclick = () => verBloqueio(AG.bloqs.find(x => x.id === b.dataset.bloq)));
   if ($('#semAnt')) { $('#semAnt').onclick = () => { agDia = somaDias(agDia,-7); telaAgenda(); }; $('#semProx').onclick = () => { agDia = somaDias(agDia,7); telaAgenda(); }; }
   const d = $('#faixa .dia.ativo'); if (d) d.scrollIntoView({inline:'center', block:'nearest'});
   const ag = $('#gradeCorpo .agora'); if (ag) $('#gradeRolar').scrollTop = Math.max(0, ag.offsetTop - 120);
@@ -610,7 +643,13 @@ function gradeDia(estaFechado){
   const linhas = (fim - ini) / 30;
   const altura = linhas * SLOT_PX;
   const agoraMin = agDia === hojeISO() ? minDe(new Date().toLocaleTimeString('pt-BR',{timeZone:TZ,hour:'2-digit',minute:'2-digit'})) : null;
-  const abertoP = (p, m) => { const h = AG.horarios.find(x => x.barbearia_id === p.barbearia_id && x.dia_semana === dia && x.ativo); return h && m >= minDe(h.abre) && m < minDe(h.fecha); };
+  const abertoP = (p, m) => trabalhaP(p, agDia, m) && !emBloqueio(p, agDia, m);
+  const blocoCinza = (top, h, titulo, sub, id) => `<div class="gAg bloq ${h < 80 ? 'curto' : ''}" ${id ? `data-bloq="${id}"` : ''} style="top:${top+2}px;height:${Math.max(SLOT_PX/2 - 4, h - 4)}px${id ? '' : ';cursor:default'}"><b>${titulo}</b>${sub ? `<span>${sub}</span>` : ''}</div>`;
+  const cinzas = (p) => { const hf = AG.horarios.find(x => x.barbearia_id === p.barbearia_id && x.dia_semana === dia && x.ativo); let out = '';
+    if (hf && hf.almoco_ini && hf.almoco_fim && !(p.folgas||[]).includes(dia)) { const de = Math.max(ini, minDe(hf.almoco_ini)), ate = Math.min(fim, minDe(hf.almoco_fim)); if (ate > de) out += blocoCinza((de-ini)/30*SLOT_PX, (ate-de)/30*SLOT_PX, '🍽 Almoço', '', null); }
+    if ((p.folgas||[]).includes(dia)) out += blocoCinza(0, (fim-ini)/30*SLOT_PX, 'Folga', 'dia de folga fixo', null);
+    bloqsDoDia(p, agDia).forEach(x => { const de = Math.max(ini, x.de), ate = Math.min(fim, x.ate); if (ate > de) out += blocoCinza((de-ini)/30*SLOT_PX, (ate-de)/30*SLOT_PX, '⛔ ' + esc(x.b.motivo || 'Bloqueado'), x.b.profissional_id ? '' : 'barbearia toda', x.b.id); });
+    return out; };
   const nomeCol = (p) => AG_TODAS ? `${esc(p.nome)}<small>${esc(barbDe(p.barbearia_id)?.nome||'')}</small>` : esc(p.nome);
   return `<div class="gradeAg" id="gradeRolar" style="--cols:${profs.length}">
     <div class="gradeCab"><div class="gHoraCab"></div>${profs.map(p => `<div class="gProfCab">${nomeCol(p)}<small>${ags.filter(a => a.profissional_id===p.id && !['cancelado','faltou'].includes(a.status)).length} horário(s)</small></div>`).join('')}</div>
@@ -619,6 +658,7 @@ function gradeDia(estaFechado){
       ${profs.map(p => `<div class="gCol">
         ${Array.from({length:linhas},(_,i) => { const m = ini+i*30; const passou = agoraMin!==null && m+30 <= agoraMin; const ab = abertoP(p, m);
           return `<div class="gSlot ${ab?'':'fora'} ${m%60===0?'cheia':''}" style="height:${SLOT_PX}px" ${ab && !passou ? `data-slot="${p.id}|${hhmm(m)}" title="Marcar ${hhmm(m)} com ${esc(p.nome)}"` : ''}>${ab && !passou ? '<span>+ marcar</span>' : ''}</div>`; }).join('')}
+        ${cinzas(p)}
         ${ags.filter(a => a.profissional_id === p.id).map(a => { const top = (minDe(horaDe(a.inicio)) - ini) / 30 * SLOT_PX; const h = Math.max(SLOT_PX - 4, (new Date(a.fim) - new Date(a.inicio)) / 60000 / 30 * SLOT_PX - 4);
           return h < 80 ? `<div class="gAg curto ${a.status}" data-ag="${a.id}" style="top:${top+2}px;height:${h}px"><b>${horaDe(a.inicio)} ${esc(a.cliente_nome)}</b><span>${esc(a.servico_nome)} · <em>${STATUS[a.status]}</em></span></div>`
             : `<div class="gAg ${a.status}" data-ag="${a.id}" style="top:${top+2}px;height:${h}px"><b>${horaDe(a.inicio)} ${esc(a.cliente_nome)}</b><span>${esc(a.servico_nome)}</span><em>${STATUS[a.status]}</em></div>`; }).join('')}
@@ -675,6 +715,52 @@ function acaoAg(btn, a, depois){
     aviso('Atualizado!'); depois && depois(); renderAgenda();
   });
 }
+// ---------- Bloqueios (folga, médico, feriado, férias) ----------
+function novoBloqueio(){
+  const souBarbeiro = EU.papel === 'barbeiro';
+  const ativos = AG.profs.filter(p => p.ativo && (!souBarbeiro || p.perfil_id === EU.id));
+  if (souBarbeiro && !ativos.length) return aviso('Seu login não está ligado a um profissional. Fale com o dono.', true);
+  const nomeP = (p) => AG_TODAS ? `${p.nome} · ${barbDe(p.barbearia_id)?.nome||''}` : p.nome;
+  const barbs = AG_TODAS ? BARBS_ADMIN : [BARB];
+  abrirModal(`<h2>Bloquear horário</h2>
+  <p class="mut peq" style="margin-top:0">Nesse período os clientes não conseguem marcar pelo link.</p>
+  <form id="fBl">
+    <label>Para quem</label><select name="quem">${souBarbeiro ? '' : barbs.map(b => `<option value="todos|${b.id}">Barbearia toda${AG_TODAS ? ' · ' + esc(b.nome) : ''} (feriado, fechado)</option>`).join('')}
+      ${ativos.map(p => `<option value="${p.id}|${p.barbearia_id}" ${p.id===agProf?'selected':''}>${esc(nomeP(p))}</option>`).join('')}</select>
+    <label style="color:var(--txt);margin-top:14px"><input type="checkbox" name="todo" id="cTodo" style="width:auto"> Dia inteiro (ou vários dias, como férias)</label>
+    <div class="grade g2"><div><label>Dia</label><input type="date" name="dia" value="${agDia}" required></div>
+      <div id="dAte" class="escondido"><label>Até o dia</label><input type="date" name="ate" value="${agDia}"></div></div>
+    <div class="grade g2" id="dHoras"><div><label>Das</label><input type="time" name="de" value="12:00" step="300"></div><div><label>Até</label><input type="time" name="ateh" value="13:00" step="300"></div></div>
+    <label>Motivo (opcional)</label><input name="motivo" maxlength="100" list="motivosBl" placeholder="Folga, médico, feriado...">
+    <datalist id="motivosBl"><option value="Folga"><option value="Médico"><option value="Feriado"><option value="Férias"><option value="Almoço"><option value="Compromisso"></datalist>
+    <div class="linha" style="margin-top:16px"><button class="btn">Bloquear</button><button type="button" class="btn sec" data-fechar>Cancelar</button></div>
+  </form>`, (f) => {
+    const cTodo = $('#cTodo', f);
+    cTodo.onchange = () => { $('#dAte', f).classList.toggle('escondido', !cTodo.checked); $('#dHoras', f).classList.toggle('escondido', cTodo.checked); };
+    $('#fBl', f).onsubmit = (ev) => { ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target));
+      comBotao(ev.target.querySelector('button'), async () => {
+        const [quem, barbId] = d.quem.split('|');
+        let ini, fim;
+        if (d.todo) { const ate = d.ate && d.ate >= d.dia ? d.ate : d.dia; ini = new Date(inicioDia(d.dia)); fim = new Date(inicioDia(somaDias(ate, 1))); }
+        else { if (!d.de || !d.ateh || d.ateh <= d.de) throw new Error('O horário final precisa ser depois do inicial.'); ini = new Date(`${d.dia}T${d.de}:00-03:00`); fim = new Date(`${d.dia}T${d.ateh}:00-03:00`); }
+        await q(sb.from('bloqueios').insert({ barbearia_id: barbId, profissional_id: quem === 'todos' ? null : quem, inicio: ini.toISOString(), fim: fim.toISOString(), motivo: d.motivo.trim() || null }));
+        let c = sb.from('agendamentos').select('id', { count:'exact', head:true }).eq('barbearia_id', barbId).in('status', ['pendente','confirmado']).lt('inicio', fim.toISOString()).gt('fim', ini.toISOString());
+        if (quem !== 'todos') c = c.eq('profissional_id', quem);
+        const { count } = await c;
+        f.remove(); agDia = d.dia; await telaAgenda();
+        if (count) aviso(`Bloqueado. Atenção: já existem ${count} cliente(s) marcados nesse período. Avise e remarque.`, true); else aviso('Horário bloqueado!');
+      }); };
+  });
+}
+function verBloqueio(b){
+  if (!b) return;
+  const pode = EU.papel !== 'barbeiro' || (b.profissional_id && AG.profs.find(p => p.id === b.profissional_id)?.perfil_id === EU.id);
+  abrirModal(`<h2>⛔ Bloqueado${b.motivo ? ': ' + esc(b.motivo) : ''}</h2><p>${esc(textoBloq(b))}</p>
+    <div class="linha" style="margin-top:16px">${pode ? '<button class="btn verm" id="bTiraBl">Liberar este período</button>' : ''}<button type="button" class="btn sec" data-fechar>Fechar</button></div>`, (f) => {
+    if ($('#bTiraBl', f)) $('#bTiraBl', f).onclick = (ev) => comBotao(ev.currentTarget, async () => {
+      await q(sb.from('bloqueios').delete().eq('id', b.id)); f.remove(); aviso('Período liberado!'); telaAgenda(); });
+  });
+}
 function novoAgendamento(profId, hora){
   const ativos = AG.profs.filter(p => p.ativo);
   if (!ativos.length) return aviso('Cadastre um profissional na tela Equipe primeiro.', true);
@@ -699,6 +785,9 @@ function novoAgendamento(profId, hora){
         const s = AG.servs.find(x => x.id === d.serv); const p = ativos.find(x => x.id === d.prof);
         if (!s) throw new Error('Cadastre um serviço para essa barbearia.');
         if (soDigitos(d.tel).length < 10) throw new Error('Informe o WhatsApp com DDD.');
+        const mH = minDe(d.hora);
+        const livre = [...Array(Math.ceil(s.duracao_min/30)).keys()].every(i => trabalhaP(p, d.dia, mH + i*30) && !(d.dia === agDia && emBloqueio(p, d.dia, mH + i*30)));
+        if (!livre && !confirm('Esse horário está fora do expediente, no almoço, na folga ou bloqueado. Marcar mesmo assim?')) return;
         const ini = new Date(`${d.dia}T${d.hora}:00-03:00`);
         const fim = new Date(ini.getTime() + s.duracao_min*60000);
         await q(sb.from('agendamentos').insert({ barbearia_id: p.barbearia_id, profissional_id: p.id, servico_id: s.id, servico_nome: s.nome, preco: s.preco,
@@ -795,8 +884,9 @@ async function telaEquipe(){
     <div class="grade g2">
     <div class="card"><div class="linha entre"><h3>Profissionais (aparecem na agenda)</h3>${podeEditar?'<button class="btn peq" id="bNovoProf">+ Adicionar</button>':''}</div>
       ${profs.map(p => `<div class="linha entre" style="padding:10px 0;border-bottom:1px solid var(--linha)"><div><b>${esc(p.nome)}</b> ${p.ativo?'':'<span class="selo s-cancelado">Inativo</span>'}
-        <div class="mut peq">${p.perfil_id ? 'Tem login: ' + esc(usuarios.find(u=>u.id===p.perfil_id)?.usuario||'') : 'Sem login'}</div></div>
-        ${podeEditar?`<button class="btn sec peq" data-prof="${p.id}">${p.ativo?'Desativar':'Ativar'}</button>`:''}</div>`).join('') || '<p class="mut">Nenhum profissional.</p>'}
+        <div class="mut peq">${p.perfil_id ? 'Tem login: ' + esc(usuarios.find(u=>u.id===p.perfil_id)?.usuario||'') : 'Sem login'}</div>
+        <div class="mut peq">${resumoJornada(p)}</div></div>
+        ${podeEditar?`<div class="linha"><button class="btn sec peq" data-jor="${p.id}">Folgas e horário</button><button class="btn sec peq" data-prof="${p.id}">${p.ativo?'Desativar':'Ativar'}</button></div>`:''}</div>`).join('') || '<p class="mut">Nenhum profissional.</p>'}
     </div>
     <div class="card"><div class="linha entre"><h3>Logins da equipe</h3>${podeEditar?'<button class="btn peq" id="bNovoUsu">+ Criar login</button>':''}</div>
       ${usuarios.map(u => `<div class="linha entre" style="padding:10px 0;border-bottom:1px solid var(--linha)"><div><b>${esc(u.nome)}</b> <span class="mut peq">(${esc(u.usuario)})</span>
@@ -824,7 +914,27 @@ async function telaEquipe(){
   });
   document.querySelectorAll('[data-prof]').forEach(b => b.onclick = () => comBotao(b, async () => { const p = profs.find(x => x.id === b.dataset.prof); await q(sb.from('profissionais').update({ ativo: !p.ativo }).eq('id', p.id)); telaEquipe(); }));
   document.querySelectorAll('[data-senha]').forEach(b => b.onclick = () => trocarSenhaDe(b.dataset.senha));
+  document.querySelectorAll('[data-jor]').forEach(b => b.onclick = () => editarJornada(profs.find(x => x.id === b.dataset.jor)));
   document.querySelectorAll('[data-ativo]').forEach(b => b.onclick = () => comBotao(b, async () => { const u = usuarios.find(x => x.id === b.dataset.ativo); await chamarFuncao({ acao:'atualizar_usuario', user_id: u.id, ativo: !u.ativo }); telaEquipe(); }));
+}
+const resumoJornada = (p) => { const f = (p.folgas||[]).slice().sort().map(d => DIAS_C[d]); const partes = [];
+  partes.push(f.length ? 'Folga: ' + f.join(', ') : 'Sem folga fixa');
+  if (p.entra || p.sai) partes.push(`trabalha ${p.entra ? 'das ' + String(p.entra).slice(0,5) : 'da abertura'} ${p.sai ? 'às ' + String(p.sai).slice(0,5) : 'ao fechamento'}`);
+  return partes.join(' · '); };
+function editarJornada(p){
+  abrirModal(`<h2>Folgas e horário · ${esc(p.nome)}</h2><form id="fJ">
+    <label>Dias de folga toda semana</label>
+    <div class="linha">${[1,2,3,4,5,6,0].map(d => `<label style="display:inline-flex;gap:6px;margin:4px 10px 4px 0;color:var(--txt)"><input type="checkbox" name="f${d}" ${(p.folgas||[]).includes(d)?'checked':''} style="width:auto">${DIAS_C[d]}</label>`).join('')}</div>
+    <div class="grade g2"><div><label>Começa a atender às (opcional)</label><input type="time" name="entra" value="${p.entra?String(p.entra).slice(0,5):''}" step="300"></div>
+      <div><label>Para de atender às (opcional)</label><input type="time" name="sai" value="${p.sai?String(p.sai).slice(0,5):''}" step="300"></div></div>
+    <p class="mut peq">Em branco = segue o horário da barbearia. Folgas avulsas (médico, férias): use "⛔ Bloquear" na Agenda.</p>
+    <div class="linha" style="margin-top:16px"><button class="btn">Salvar</button><button type="button" class="btn sec" data-fechar>Cancelar</button></div></form>`, (f) => {
+    $('#fJ', f).onsubmit = (ev) => { ev.preventDefault(); const d = new FormData(ev.target);
+      comBotao(ev.target.querySelector('button'), async () => {
+        const reg = { folgas: [0,1,2,3,4,5,6].filter(n => d.get('f'+n)), entra: d.get('entra') || null, sai: d.get('sai') || null };
+        if (reg.entra && reg.sai && reg.sai <= reg.entra) throw new Error('O horário de parar precisa ser depois do de começar.');
+        await q(sb.from('profissionais').update(reg).eq('id', p.id)); f.remove(); aviso('Salvo!'); telaEquipe(); }); };
+  });
 }
 function trocarSenhaDe(id, depois){
   abrirModal(`<h2>Nova senha</h2><form id="fNS"><label>Nova senha (mínimo 6)</label><input name="s" required minlength="6">
@@ -864,10 +974,12 @@ async function telaConfig(){
     <div class="card"><h3>Horário de funcionamento</h3><form id="fH">
       ${[1,2,3,4,5,6,0].map(d => { const x = h(d); return `<div class="linha" style="margin:8px 0;flex-wrap:nowrap">
         <label style="margin:0;width:92px;flex-shrink:0;color:var(--txt)"><input type="checkbox" name="a${d}" ${x.ativo?'checked':''} style="width:auto" ${podeEditar?'':'disabled'}> ${DIAS[d]}</label>
-        <input type="time" name="i${d}" value="${String(x.abre).slice(0,5)}" style="width:118px;padding:8px" ${podeEditar?'':'disabled'}> às
-        <input type="time" name="f${d}" value="${String(x.fecha).slice(0,5)}" style="width:118px;padding:8px" ${podeEditar?'':'disabled'}></div>`; }).join('')}
+        <input type="time" name="i${d}" value="${String(x.abre).slice(0,5)}" style="flex:1;min-width:0;max-width:118px;padding:8px" ${podeEditar?'':'disabled'}> às
+        <input type="time" name="f${d}" value="${String(x.fecha).slice(0,5)}" style="flex:1;min-width:0;max-width:118px;padding:8px" ${podeEditar?'':'disabled'}></div>
+        <div class="linha peq mut" style="margin:-2px 0 12px 0;padding-left:min(100px,14vw);flex-wrap:nowrap">Almoço <input type="time" name="ai${d}" value="${x.almoco_ini?String(x.almoco_ini).slice(0,5):''}" style="flex:1;min-width:0;max-width:108px;padding:6px" ${podeEditar?'':'disabled'}> às
+        <input type="time" name="af${d}" value="${x.almoco_fim?String(x.almoco_fim).slice(0,5):''}" style="flex:1;min-width:0;max-width:108px;padding:6px" ${podeEditar?'':'disabled'}></div>`; }).join('')}
       ${podeEditar?'<button class="btn" style="margin-top:10px">Salvar horários</button>':''}</form>
-      <p class="mut peq">Os clientes só conseguem marcar dentro desses horários, de 30 em 30 minutos.</p></div>
+      <p class="mut peq">Os clientes só conseguem marcar dentro desses horários (fora do almoço). Deixe o almoço em branco se não fecha. Feriados e folgas: use "⛔ Bloquear" na Agenda.</p></div>
   </div>`;
   $('#bCopiar').onclick = async () => { try { await navigator.clipboard.writeText(link); aviso('Link copiado!'); } catch(_) { $('#iLink').select(); aviso('Selecione e copie o link.'); } };
   if (!podeEditar) return;
@@ -880,8 +992,10 @@ async function telaConfig(){
     }); };
   $('#fH').onsubmit = (ev) => { ev.preventDefault(); const d = new FormData(ev.target);
     comBotao(ev.target.querySelector('button'), async () => {
-      const regs = [0,1,2,3,4,5,6].map(n => ({ barbearia_id: BARB.id, dia_semana: n, abre: d.get('i'+n), fecha: d.get('f'+n), ativo: !!d.get('a'+n) }));
+      const regs = [0,1,2,3,4,5,6].map(n => ({ barbearia_id: BARB.id, dia_semana: n, abre: d.get('i'+n), fecha: d.get('f'+n), ativo: !!d.get('a'+n), almoco_ini: d.get('ai'+n) || null, almoco_fim: d.get('af'+n) || null }));
       if (regs.some(r => r.ativo && r.fecha <= r.abre)) throw new Error('O horário de fechar precisa ser depois do de abrir.');
+      if (regs.some(r => (r.almoco_ini && !r.almoco_fim) || (!r.almoco_ini && r.almoco_fim))) throw new Error('Preencha o começo e o fim do almoço, ou deixe os dois em branco.');
+      if (regs.some(r => r.ativo && r.almoco_ini && (r.almoco_fim <= r.almoco_ini || r.almoco_ini < r.abre || r.almoco_fim > r.fecha))) throw new Error('O almoço precisa ficar dentro do horário de funcionamento.');
       await q(sb.from('horarios_funcionamento').upsert(regs));
       aviso('Horários salvos!');
     }); };
@@ -1007,7 +1121,8 @@ async function paginaPublica(slug){
   if (!B) { $('#raiz').innerHTML = `<div class="centro"><div class="card vazio" style="max-width:380px;font-size:20px">💈<br><br>Esta página não existe ou está fora do ar.</div></div>`; return; }
   const est = { passo:'servico', serv:null, prof:null, dia:null, hora:null, nome:'', tel:'', maisDias:false };
   const diasAbertos = new Set(B.horarios.map(h => h.dia));
-  const todosDias = Array.from({length:30}, (_, i) => somaDias(hojeISO(), i)).filter(d => diasAbertos.has(diaSemana(d)));
+  const fechados = new Set(B.fechados || []);
+  const todosDias = Array.from({length:30}, (_, i) => somaDias(hojeISO(), i)).filter(d => diasAbertos.has(diaSemana(d)) && !fechados.has(d));
   const iniciais = B.nome.split(/\s+/).filter(Boolean).slice(0,2).map(p => p[0]).join('').toUpperCase();
   const variosProf = B.profissionais.length > 1;
   const ordem = ['servico', ...(variosProf ? ['prof'] : []), 'dia', 'hora', 'dados', 'conferir'];
