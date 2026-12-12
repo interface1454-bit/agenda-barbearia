@@ -260,7 +260,7 @@ input,select,textarea{background:#18120f;border-color:#43362d}
 
 <script>
 // ================== CONFIGURAÇÃO ==================
-const VERSAO = '1.4';
+const VERSAO = '1.5';
 const SUPABASE_URL = 'https://fpuwocbfybenpfctsblb.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_uda-g2RRbWfzwEEnjP6BHQ_zQK0X0LY'; // chave pública (pode ficar no site)
 const DOMINIO = 'usuarios.agenda-barbearia.app'; // login por usuário vira e-mail interno
@@ -399,7 +399,7 @@ async function telaLogin(){
     <form id="fLogin">
       ${temAdmin ? '' : '<label>Seu nome</label><input name="nome" required maxlength="80">'}
       <label>Usuário</label><input name="usuario" autocomplete="username" autocapitalize="none" required>
-      <label>Senha</label><input name="senha" type="password" autocomplete="${temAdmin?'current-password':'new-password'}" required minlength="6">
+      <label>Senha</label><input name="senha" type="password" autocomplete="${temAdmin?'current-password':'new-password'}" required minlength="${temAdmin?6:8}">
       <button class="btn" style="width:100%;margin-top:18px">${temAdmin ? 'Entrar' : 'Criar administrador e entrar'}</button>
     </form>
     <p class="legal">Versão ${VERSAO} · <a href="#" onclick="abrirPrivacidade();return false">Privacidade e termos</a></p>
@@ -429,6 +429,7 @@ async function entrar(){
     BARB = BARBS_ADMIN.find(b => b.id === salva) || BARBS_ADMIN[0] || null;
   } else {
     BARB = await q(sb.from('barbearias').select('*').eq('id', EU.barbearia_id).maybeSingle());
+    if (!BARB || BARB.status_cobranca === 'cancelado') { await sb.auth.signOut(); EU = null; BARB = null; aviso('Acesso suspenso. Fale com o responsável pelo sistema.', true); return telaLogin(); }
   }
   const telas = minhasTelas();
   telaAtual = telas.includes(telaAtual) ? telaAtual : telas[0];
@@ -497,14 +498,15 @@ function irPara(tela){
 function minhaConta(){
   abrirModal(`<h2>Minha conta</h2>
     <p class="mut">${esc(EU.nome)} · usuário <b>${esc(EU.usuario)}</b></p>
-    <form id="fSenha"><label>Nova senha</label><input type="password" name="s1" minlength="6" required autocomplete="new-password">
-    <label>Repita a nova senha</label><input type="password" name="s2" minlength="6" required autocomplete="new-password">
+    <form id="fSenha"><label>Nova senha</label><input type="password" name="s1" minlength="8" required autocomplete="new-password">
+    <label>Repita a nova senha</label><input type="password" name="s2" minlength="8" required autocomplete="new-password">
     <div class="linha" style="margin-top:16px"><button class="btn">Trocar senha</button><button type="button" class="btn sec" data-fechar>Fechar</button>
     <button type="button" class="btn verm" id="bSair" style="margin-left:auto">Sair</button></div></form>`, (f) => {
     $('#bSair', f).onclick = () => { f.remove(); sair(); };
     $('#fSenha', f).onsubmit = (ev) => { ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target));
       comBotao(ev.target.querySelector('button'), async () => {
         if (d.s1 !== d.s2) throw new Error('As senhas não são iguais.');
+        if (d.s1.length < 8) throw new Error('A senha precisa ter pelo menos 8 caracteres.');
         const { error } = await sb.auth.updateUser({ password: d.s1 }); if (error) throw error;
         aviso('Senha trocada!'); f.remove();
       }); };
@@ -557,7 +559,7 @@ async function carregarBase(){
 async function telaAgenda(){
   const base = await carregarBase();
   Object.assign(AG, base);
-  if (!agProf && EU.papel === 'barbeiro') { const meu = AG.profs.find(p => p.perfil_id === EU.id); if (meu) agProf = meu.id; }
+  if (EU.papel === 'barbeiro') { const meu = AG.profs.find(p => p.perfil_id === EU.id); agProf = meu ? meu.id : '00000000-0000-0000-0000-000000000000'; }
   AG.ini = agModo === 'semana' ? somaDias(agDia, -diaSemana(agDia)) : agDia;
   AG.fim = agModo === 'semana' ? somaDias(AG.ini, 7) : somaDias(agDia, 1);
   let c = sb.from('agendamentos').select('*, profissionais(nome)').gte('inicio', inicioDia(AG.ini)).lt('inicio', inicioDia(AG.fim)).order('inicio');
@@ -565,8 +567,14 @@ async function telaAgenda(){
   if (agProf) c = c.eq('profissional_id', agProf);
   let cb = sb.from('bloqueios').select('*').lt('inicio', inicioDia(AG.fim)).gt('fim', inicioDia(AG.ini)).order('inicio');
   if (!AG_TODAS) cb = cb.eq('barbearia_id', BARB.id);
-  const [ags, bloqs] = await Promise.all([q(c), q(cb)]);
-  AG.ags = ags;
+  // pendências: marcações pelo link sem confirmar e horários que já passaram sem baixa (últimos 14 dias)
+  const agoraISO = new Date().toISOString();
+  let cpend = sb.from('agendamentos').select('*, profissionais(nome)').eq('status', 'pendente').gte('fim', agoraISO).order('inicio').limit(50);
+  let cbaixa = sb.from('agendamentos').select('*, profissionais(nome)').in('status', ['pendente','confirmado']).lt('fim', agoraISO).gte('inicio', new Date(Date.now() - 14*864e5).toISOString()).order('inicio').limit(50);
+  if (!AG_TODAS) { cpend = cpend.eq('barbearia_id', BARB.id); cbaixa = cbaixa.eq('barbearia_id', BARB.id); }
+  if (agProf) { cpend = cpend.eq('profissional_id', agProf); cbaixa = cbaixa.eq('profissional_id', agProf); }
+  const [ags, bloqs, pend, semBaixa] = await Promise.all([q(c), q(cb), q(cpend).catch(() => []), q(cbaixa).catch(() => [])]);
+  AG.ags = ags; AG.pend = pend; AG.semBaixa = semBaixa;
   AG.bloqs = bloqs.filter(b => !agProf || !b.profissional_id || b.profissional_id === agProf);
   renderAgenda();
 }
@@ -577,7 +585,9 @@ function renderAgenda(){
   const ativos = ags.filter(a => !['cancelado','faltou'].includes(a.status));
   const pend = ags.filter(a => a.status === 'pendente').length;
   const nomeProf = (p) => AG_TODAS ? `${p.nome} · ${barbDe(p.barbearia_id)?.nome||''}` : p.nome;
-  const cab = `
+  const np = (AG.pend||[]).length, nb = (AG.semBaixa||[]).length;
+  const alerta = (np || nb) ? `<div class="card linha entre" style="margin-bottom:12px;border-color:var(--ouro)"><div>⚠️ ${[np ? `<b>${np}</b> marcação(ões) esperando confirmação` : '', nb ? `<b>${nb}</b> horário(s) que já passaram sem baixa (Atendido ou Faltou)` : ''].filter(Boolean).join(' · ')}</div><button class="btn peq" id="bPend">Resolver</button></div>` : '';
+  const cab = alerta + `
     <div class="agResumo">
       <div><small>${agModo==='semana'?'Na semana':'No dia'}</small><b>${ativos.length}</b><span>horário(s)</span></div>
       <div class="${pend?'alerta':''}"><small>A confirmar</small><b>${pend}</b><span>pendente(s)</span></div>
@@ -590,7 +600,7 @@ function renderAgenda(){
         <span class="chip ${agModo==='semana'?'ativo':''}" data-modo="semana">Semana</span>
       </div>
       <div class="linha">
-        <select id="fProf" style="width:auto"><option value="">Todos os profissionais</option>${profs.filter(p=>p.ativo).map(p => `<option value="${p.id}" ${p.id===agProf?'selected':''}>${esc(nomeProf(p))}</option>`).join('')}</select>
+        <select id="fProf" style="width:auto" class="${EU.papel==='barbeiro'?'escondido':''}"><option value="">Todos os profissionais</option>${profs.filter(p=>p.ativo).map(p => `<option value="${p.id}" ${p.id===agProf?'selected':''}>${esc(nomeProf(p))}</option>`).join('')}</select>
         <button class="btn sec" id="bHoje">Hoje</button>
         <input type="date" id="fData" value="${agDia}" style="width:auto">
         <button class="btn sec" id="bBloq">⛔ Bloquear</button>
@@ -623,6 +633,7 @@ function renderAgenda(){
   $('#bHoje').onclick = () => { agDia = hojeISO(); telaAgenda(); };
   $('#bNovo').onclick = () => novoAgendamento(agProf || null);
   $('#bBloq').onclick = () => novoBloqueio();
+  if ($('#bPend')) $('#bPend').onclick = () => verPendencias();
   document.querySelectorAll('[data-bloq]').forEach(b => b.onclick = () => verBloqueio(AG.bloqs.find(x => x.id === b.dataset.bloq)));
   if ($('#semAnt')) { $('#semAnt').onclick = () => { agDia = somaDias(agDia,-7); telaAgenda(); }; $('#semProx').onclick = () => { agDia = somaDias(agDia,7); telaAgenda(); }; }
   const d = $('#faixa .dia.ativo'); if (d) d.scrollIntoView({inline:'center', block:'nearest'});
@@ -715,6 +726,14 @@ function acaoAg(btn, a, depois){
     aviso('Atualizado!'); depois && depois(); renderAgenda();
   });
 }
+function verPendencias(){
+  const lista = [...(AG.semBaixa||[]), ...(AG.pend||[])];
+  const bloco = (titulo, arr) => arr.length ? `<h3 style="margin:14px 0 8px">${titulo}</h3><div class="grade">${arr.map(a => `<div><div class="mut peq" style="margin-bottom:4px">${dataLonga(dataDe(a.inicio))}</div>${cartaoAg(a)}</div>`).join('')}</div>` : '';
+  abrirModal(`<div class="linha entre"><h2 style="margin:0">Pendências</h2><button class="btn sec peq" data-fechar>Fechar</button></div>
+    ${bloco('Já passaram: deram baixa?', AG.semBaixa||[])}${bloco('Esperando confirmação', AG.pend||[])}`, (f) => {
+    f.querySelectorAll('[data-acao]').forEach(b => b.onclick = () => acaoAg(b, lista.find(a => a.id === b.dataset.id), () => { f.remove(); telaAgenda(); }));
+  });
+}
 // ---------- Bloqueios (folga, médico, feriado, férias) ----------
 function novoBloqueio(){
   const souBarbeiro = EU.papel === 'barbeiro';
@@ -762,8 +781,8 @@ function verBloqueio(b){
   });
 }
 function novoAgendamento(profId, hora){
-  const ativos = AG.profs.filter(p => p.ativo);
-  if (!ativos.length) return aviso('Cadastre um profissional na tela Equipe primeiro.', true);
+  const ativos = AG.profs.filter(p => p.ativo && (EU.papel !== 'barbeiro' || p.perfil_id === EU.id));
+  if (!ativos.length) return aviso(EU.papel === 'barbeiro' ? 'Seu login não está ligado a um profissional. Fale com o dono.' : 'Cadastre um profissional na tela Equipe primeiro.', true);
   const nomeP = (p) => AG_TODAS ? `${p.nome} · ${barbDe(p.barbearia_id)?.nome||''}` : p.nome;
   const servsDe = (pid) => { const p = ativos.find(x => x.id === pid) || ativos[0]; return AG.servs.filter(s => s.barbearia_id === p.barbearia_id); };
   const opServ = (pid) => servsDe(pid).map(s => `<option value="${s.id}">${esc(s.nome)} · ${s.duracao_min} min · ${reais(s.preco)}</option>`).join('');
@@ -904,7 +923,7 @@ async function telaEquipe(){
   $('#bNovoUsu').onclick = () => abrirModal(`<h2>Criar login de barbeiro</h2><form id="fU">
     <label>Nome</label><input name="nome" required maxlength="60">
     <label>Usuário (sem espaço)</label><input name="usuario" required autocapitalize="none" pattern="[a-zA-Z0-9._\\-]{3,30}">
-    <label>Senha (mínimo 6)</label><input name="senha" required minlength="6">
+    <label>Senha (mínimo 8)</label><input name="senha" required minlength="8">
     <label><input type="checkbox" name="cp" checked style="width:auto"> Também adicionar como profissional na agenda</label>
     <div class="linha" style="margin-top:16px"><button class="btn">Criar</button><button type="button" class="btn sec" data-fechar>Cancelar</button></div></form>`, (f) => {
     $('#fU', f).onsubmit = (ev) => { ev.preventDefault(); const d = new FormData(ev.target);
@@ -937,7 +956,7 @@ function editarJornada(p){
   });
 }
 function trocarSenhaDe(id, depois){
-  abrirModal(`<h2>Nova senha</h2><form id="fNS"><label>Nova senha (mínimo 6)</label><input name="s" required minlength="6">
+  abrirModal(`<h2>Nova senha</h2><form id="fNS"><label>Nova senha (mínimo 8)</label><input name="s" required minlength="8">
     <div class="linha" style="margin-top:16px"><button class="btn">Salvar</button><button type="button" class="btn sec" data-fechar>Cancelar</button></div></form>`, (f) => {
     $('#fNS', f).onsubmit = (ev) => { ev.preventDefault(); const s = new FormData(ev.target).get('s');
       comBotao(ev.target.querySelector('button'), async () => { await chamarFuncao({ acao:'trocar_senha', user_id: id, senha: s }); f.remove(); aviso('Senha trocada!'); depois && depois(); }); };
@@ -945,6 +964,18 @@ function trocarSenhaDe(id, depois){
 }
 
 // ================== MINHA BARBEARIA ==================
+// QR Code gerado no próprio site (biblioteca js/qrcode.js, licença MIT), sem depender de outro site
+function carregarScript(src){ return new Promise((ok, erro) => { if (document.querySelector(`script[src="${src}"]`) && window.qrcode) return ok(); const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = erro; document.head.appendChild(el); }); }
+async function montarQR(link){
+  try {
+    await carregarScript('js/qrcode.js');
+    const qr = qrcode(0, 'M'); qr.addData(link); qr.make();
+    const box = $('#qrBox'); if (!box) return;
+    box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    const svg = box.querySelector('svg'); if (svg) { svg.style.width = '100%'; svg.style.height = '100%'; }
+    $('#bQrBaixar').onclick = (e) => { e.preventDefault(); const a = document.createElement('a'); a.href = qr.createDataURL(12, 16); a.download = `qrcode-${BARB.slug}.gif`; a.click(); };
+  } catch(_) { const box = $('#qrBox'); if (box) box.innerHTML = '<span class="peq" style="color:#333">QR indisponível</span>'; }
+}
 const linkPublico = (b = BARB) => `${location.origin}${location.pathname}?b=${b.slug}`;
 async function telaConfig(){
   cacheBase = {};
@@ -957,7 +988,7 @@ async function telaConfig(){
     <div class="card" style="grid-column:1/-1">
       <h3>Link para seus clientes marcarem</h3>
       <div class="linha" style="align-items:flex-start;gap:16px">
-        <img alt="QR Code" width="130" height="130" style="background:#fff;border-radius:10px;padding:6px" src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(link)}">
+        <div style="text-align:center"><div id="qrBox" style="width:130px;height:130px;background:#fff;border-radius:10px;padding:6px"></div><a href="#" id="bQrBaixar" class="peq" style="display:inline-block;margin-top:6px">Baixar QR Code</a></div>
         <div style="flex:1;min-width:220px"><input readonly value="${esc(link)}" id="iLink">
           <div class="linha" style="margin-top:10px"><button class="btn" id="bCopiar">Copiar link</button><a class="btn sec" href="${esc(link)}" target="_blank">Abrir página</a>
           <a class="btn zap" target="_blank" href="https://wa.me/?text=${encodeURIComponent('Agora você pode marcar seu horário pela internet: ' + link)}">Enviar no WhatsApp</a></div>
@@ -981,6 +1012,7 @@ async function telaConfig(){
       ${podeEditar?'<button class="btn" style="margin-top:10px">Salvar horários</button>':''}</form>
       <p class="mut peq">Os clientes só conseguem marcar dentro desses horários (fora do almoço). Deixe o almoço em branco se não fecha. Feriados e folgas: use "⛔ Bloquear" na Agenda.</p></div>
   </div>`;
+  montarQR(link);
   $('#bCopiar').onclick = async () => { try { await navigator.clipboard.writeText(link); aviso('Link copiado!'); } catch(_) { $('#iLink').select(); aviso('Selecione e copie o link.'); } };
   if (!podeEditar) return;
   $('#fB').onsubmit = (ev) => { ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target));
@@ -1036,7 +1068,7 @@ async function admBarbearias(){
     <h3 style="margin-top:16px">Login do dono</h3>
     <label>Nome do dono</label><input name="dono_nome" required maxlength="80">
     <label>Usuário</label><input name="dono_usuario" required autocapitalize="none" pattern="[a-zA-Z0-9._\\-]{3,30}">
-    <label>Senha (mínimo 6)</label><input name="dono_senha" required minlength="6">
+    <label>Senha (mínimo 8)</label><input name="dono_senha" required minlength="8">
     <p class="mut peq">Já criamos serviços de exemplo (Corte, Barba, Corte + Barba), horário de seg a sáb e o dono como profissional. 30 dias de teste grátis.</p>
     <div class="linha" style="margin-top:12px"><button class="btn">Criar</button><button type="button" class="btn sec" data-fechar>Cancelar</button></div></form>`, (f) => {
     $('#iNomeB', f).oninput = (e) => { $('#iSlug', f).value = e.target.value.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40); };
@@ -1075,7 +1107,7 @@ async function admUsuarios(){
   $('#bNovoU').onclick = () => abrirModal(`<h2>Novo usuário</h2><form id="fNU">
     <label>Nome</label><input name="nome" required maxlength="80">
     <label>Usuário (sem espaço)</label><input name="usuario" required autocapitalize="none" pattern="[a-zA-Z0-9._\\-]{3,30}">
-    <label>Senha (mínimo 6)</label><input name="senha" required minlength="6">
+    <label>Senha (mínimo 8)</label><input name="senha" required minlength="8">
     <label>Perfil</label><select name="papel" id="sPapel"><option value="barbeiro">Barbeiro</option><option value="dono">Dono</option><option value="admin">Administrador</option></select>
     <label>Barbearia</label><select name="barbearia_id">${BARBS_ADMIN.map(b => `<option value="${b.id}">${esc(b.nome)}</option>`).join('')}</select>
     <label>Telas que pode ver</label><div id="dTelas">${checks(['agenda'],'barbeiro')}</div>
