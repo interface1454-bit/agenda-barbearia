@@ -602,6 +602,59 @@ body:not(.modoCliente) .modal.solta{transition:transform .25s cubic-bezier(.2,.8
   .cxLink .linha .btn{flex:1 1 140px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ===== 1.21 parte artística: ícones, profundidade, brilho e cores por seção ===== */
+body:not(.modoCliente){background:radial-gradient(1100px 520px at 85% -12%,#f2b33d1c,transparent 60%),radial-gradient(900px 500px at -15% 110%,#2fc27a10,transparent 60%),var(--bg);background-attachment:fixed}
+body:not(.modoCliente) .card{background:linear-gradient(180deg,#ffffff08,#ffffff00 45%),var(--card);border-color:#3a322a;box-shadow:0 1px 0 #ffffff0a inset,0 10px 30px -18px #000c}
+.mLista{background:linear-gradient(180deg,#ffffff07,#ffffff00 40%),var(--card);box-shadow:0 1px 0 #ffffff0a inset,0 12px 30px -18px #000c}
+.btn.comIc svg{flex-shrink:0;width:20px;height:20px}
+.btn.peq.comIc svg{width:18px;height:18px}
+body:not(.modoCliente) .btn.zap{background:linear-gradient(180deg,#2fe07a,#1fb85e);color:#03200d}
+body:not(.modoCliente) .btn:not(.sec):not(.verm):not(.zap):not(.verde){background:linear-gradient(180deg,#ffc95c,#eba92e)}
+body:not(.modoCliente) .btn.verde{background:linear-gradient(180deg,#3ad68b,#22ad68)}
+body:not(.modoCliente) .btn.sec.ic-qr svg,body:not(.modoCliente) .btn.sec.ic-copiar svg,body:not(.modoCliente) .btn.sec.ic-abrir svg{color:var(--ouro2)}
+body:not(.modoCliente) .btn.sec.ic-zap svg{color:#2fe07a}
+body:not(.modoCliente) .btn.sec.ic-faltou svg{color:#ff9d6b}
+/* marca com poste de barbeiro */
+.marca{display:flex;align-items:center;gap:9px} .marca span{margin-left:-9px}
+.poste{width:12px;height:26px;border-radius:6px;flex-shrink:0;border:2px solid #e9e2d6;background:repeating-linear-gradient(135deg,#e3463a 0 5px,#f6f1e8 5px 10px,#2f6fd6 10px 15px,#f6f1e8 15px 20px);background-size:100% 28px;animation:poste 2.4s linear infinite;box-shadow:0 0 12px #e3463a55}
+@keyframes poste{to{background-position:0 28px}}
+/* título com detalhe dourado */
+#app #topo h2{background:linear-gradient(90deg,#fff,#ffe2a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+#app #topo{border-bottom:0;position:relative}
+#app #topo::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:100%;background:linear-gradient(90deg,var(--ouro),#f2b33d40 35%,transparent 80%);border-radius:2px}
+/* cores por seção nos ícones das listas */
+.mItem[data-ir="link"] .mIc{background:#f2b33d24;color:#ffcf6e}
+.mItem[data-ir="horarios"] .mIc{background:#4ea8f224;color:#8cc8ff}
+.mItem[data-ir="servicos"] .mIc{background:#f2654f24;color:#ff9b88}
+.mItem[data-ir="equipe"] .mIc{background:#2fc27a24;color:#6ee3a6}
+.mItem[data-ir="clientes"] .mIc{background:#a77bf224;color:#c9a8ff}
+.mItem[data-ir="config"] .mIc{background:#ff8f3a24;color:#ffb27a}
+.mItem[data-ir="custos"] .mIc{background:#c6e04a22;color:#dcef7c}
+.mItem[data-ir="sumidos"] .mIc{background:#2fe07a22;color:#6ff0a4}
+#cSenha .mIc{background:#4ea8f224;color:#8cc8ff} #cRep .mIc{background:#f2654f24;color:#ff9b88} #cPriv .mIc{background:#2fc27a24;color:#6ee3a6}
+/* capa da barbearia no topo da tela Barbearia */
+.heroB{position:relative;display:flex;align-items:center;gap:14px;padding:22px 18px;margin-bottom:14px;border-radius:18px;overflow:hidden;border:1px solid #3a322a;
+  background:linear-gradient(90deg,#120e0bee 0%,#120e0bb0 55%,#120e0b40 100%),var(--capa,linear-gradient(135deg,#3a2a12,#1c1611 60%,#12261c));background-size:cover;background-position:center}
+.heroB::after{content:"";position:absolute;right:-30px;top:-30px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,#f2b33d33,transparent 70%)}
+.heroB b{display:block;font-size:20px} .heroB small{color:#d9cfc2;font-size:14px}
+.heroLogo{width:60px;height:60px;border-radius:16px;flex-shrink:0;display:grid;place-items:center;font-size:26px;font-weight:800;color:#1a1206;background:linear-gradient(135deg,#ffd27a,#e9a42a);background-size:cover;background-position:center;box-shadow:0 6px 20px #0008;border:2px solid #ffffff22}
+/* avatar colorido na grade da agenda */
+.gProfCab{flex-direction:row!important;align-items:center;gap:10px}
+.gNm{display:flex;flex-direction:column;min-width:0}
+.gAv{width:34px;height:34px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(135deg,hsl(var(--h) 70% 55%),hsl(calc(var(--h) + 40) 70% 40%));box-shadow:0 3px 10px #0007}
+/* números do Resumo e do Admin com cor própria */
+.kpis .card,.grade.g4 .card{position:relative;overflow:hidden}
+.kpis .card::before,.grade.g4 .card::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--ouro)}
+.kpis .card:nth-child(2)::before,.grade.g4 .card:nth-child(2)::before{background:var(--azul)} .kpis .card:nth-child(2) .num{color:#8cc8ff!important}
+.kpis .card:nth-child(3)::before,.grade.g4 .card:nth-child(3)::before{background:var(--verde)} .kpis .card:nth-child(3) .num{color:#6ee3a6!important}
+.kpis .card:nth-child(4)::before,.grade.g4 .card:nth-child(4)::before{background:var(--vermelho)} .kpis .card:nth-child(4) .num{color:#ff9b88!important}
+body:not(.modoCliente) .barra i{background:linear-gradient(90deg,#eba92e,#ffd27a)}
+/* botão + com brilho e barra de baixo de vidro */
+.fab{background:linear-gradient(135deg,#ffd27a,#eba92e)!important}
+#app #barraBaixo{background:#17130fe6!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#app #menu{background:linear-gradient(180deg,#1d1814,#15110e)!important}
+.agAviso{background:linear-gradient(90deg,#3a2c10,#2a2110)}
+.voltar{background:#ffffff08}
 </style>
 </head>
 <body>
@@ -611,7 +664,7 @@ body:not(.modoCliente) .modal.solta{transition:transform .25s cubic-bezier(.2,.8
 
 <script>
 // ================== CONFIGURAÇÃO ==================
-const VERSAO = '1.20';
+const VERSAO = '1.21';
 const SUPABASE_URL = 'https://fpuwocbfybenpfctsblb.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_uda-g2RRbWfzwEEnjP6BHQ_zQK0X0LY'; // chave pública (pode ficar no site)
 const DOMINIO = 'usuarios.agenda-barbearia.app'; // login por usuário vira e-mail interno
@@ -620,6 +673,50 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_CHAVE);
 
 // ícones de traço simples (no lugar dos emojis), na cor do texto
 const ICONE = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+// 1.21: ícones de verdade nos botões (colocados sozinhos pelo texto do botão, em todas as telas)
+const ICN = {
+  zap: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 1 1-4.2 15.3l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 0 1 12 3.8Zm-3.3 4.1c-.2 0-.5 0-.7.3-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.2 5 4.4 2.5 1 3 .8 3.5.7.6 0 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4l-.5-.3-1.8-.9c-.3-.1-.5-.1-.6.1l-.9 1c-.1.2-.3.2-.6.1-.3-.1-1.1-.4-2.1-1.3a8 8 0 0 1-1.5-1.8c-.1-.3 0-.4.1-.5l.4-.5.3-.4v-.5l-.8-2c-.2-.5-.4-.5-.6-.5h-.5Z"/></svg>',
+  qr: ICONE('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4"/>'),
+  copiar: ICONE('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>'),
+  abrir: ICONE('<path d="M14 3h7v7M21 3l-9 9M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/>'),
+  ok: ICONE('<path d="M20 6 9 17l-5-5"/>'),
+  x: ICONE('<path d="M18 6 6 18M6 6l12 12"/>'),
+  faltou: ICONE('<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 12.5-4.3M17 14l5 5M22 14l-5 5"/>'),
+  desfazer: ICONE('<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>'),
+  sino: ICONE('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'),
+  cadeado: ICONE('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
+  sair: ICONE('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'),
+  enviar: ICONE('<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>'),
+  mais: ICONE('<path d="M12 5v14M5 12h14"/>'),
+  baixar: ICONE('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>'),
+  agenda: ICONE('<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/>'),
+  editar: ICONE('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
+  celular: ICONE('<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>'),
+  bloq: ICONE('<circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/>'),
+  importar: ICONE('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>'),
+};
+const REGRAS_ICONE = [
+  [/whats|chamar|promo[çc][ãa]o|lembrete/i, 'zap'], [/qr/i, 'qr'], [/^copiar/i, 'copiar'], [/^(abrir|ver agenda|ver o termo)/i, 'abrir'],
+  [/^(atendido|salvar|confirmar|aceitar|criar acesso|marcar como resolvido)/i, 'ok'], [/^faltou/i, 'faltou'], [/^(desfazer|reabrir)/i, 'desfazer'],
+  [/aviso|avisos/i, 'sino'], [/senha/i, 'cadeado'], [/^sair/i, 'sair'], [/^enviar$/i, 'enviar'], [/^baixar/i, 'baixar'],
+  [/^instalar/i, 'celular'], [/^importar/i, 'importar'], [/^editar/i, 'editar'], [/^(\+ ?)?(novo|nova|adicionar|criar|registrar)/i, 'mais'], [/^cancelar$/i, 'x'], [/^bloquear/i, 'bloq'],
+];
+function decorarBotoes(raiz){
+  const lista = [...raiz.querySelectorAll('.btn:not([data-ic])')]; if (raiz.matches && raiz.matches('.btn:not([data-ic])')) lista.push(raiz);
+  lista.forEach(b => {
+    b.dataset.ic = '1';
+    if (b.querySelector('svg') || b.closest('.modoCliente')) return;
+    const t = b.textContent.trim();
+    let k = b.classList.contains('zap') ? 'zap' : (REGRAS_ICONE.find(([r]) => r.test(t)) || [])[1];
+    if (k === 'x' && !b.classList.contains('verm')) return; // "Cancelar" que só fecha a janela fica sem ícone
+    if (!k) return;
+    if (k === 'mais') b.innerHTML = b.innerHTML.replace(/^\s*\+\s*/, '');
+    b.insertAdjacentHTML('afterbegin', ICN[k]);
+    b.classList.add('comIc', 'ic-' + k);
+  });
+}
+new MutationObserver((ms) => { if (document.body.classList.contains('modoCliente')) return; for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) decorarBotoes(n); })
+  .observe(document.documentElement, { childList: true, subtree: true });
 const TELAS = {
   agenda: {nome:'Agenda', ic:ICONE('<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/>')},
   resumo: {nome:'Resumo', ic:ICONE('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')},
@@ -629,7 +726,7 @@ const TELAS = {
   custos: {nome:'Custos e preços', ic:ICONE('<path d="M12 2.5v19M16.5 6H10a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6H7"/>'), desc:'Quanto custa cada corte e o preço certo'},
   admin: {nome:'Admin', ic:ICONE('<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>')},
   // 1.15: telas que não são permissão própria (seguem a permissão de outra ou são de todos)
-  link: {nome:'Link e QR Code', perm:'config', ic:ICONE('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'), desc:'Divulgue para os clientes marcarem sozinhos'},
+  link: {nome:'Link e QR Code', perm:'config', ic:ICONE('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4"/>'), desc:'Divulgue para os clientes marcarem sozinhos'},
   horarios: {nome:'Horário de funcionamento', perm:'config', ic:ICONE('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'), desc:'Dias abertos e horário de almoço'},
   sumidos: {nome:'Clientes sumidos', perm:'resumo', ic:ICONE('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 8h5M19.5 5.5v5"/>'), desc:'Chame de volta com uma promoção no WhatsApp'},
   clientes: {nome:'Clientes', perm:'resumo', ic:ICONE('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 11h-6M19 8v6"/>'), desc:'Nomes e telefones salvos: cadastre ou importe'},
@@ -922,7 +1019,7 @@ function montarApp(){
   $('#raiz').innerHTML = `
   <div id="app">
     <nav id="menu">
-      <div class="logo" style="font-size:19px;padding:4px 10px 16px">Agenda<span>Barbearia</span></div>
+      <div class="logo marca" style="font-size:19px;padding:4px 10px 16px"><i class="poste"></i>Agenda<span>Barbearia</span></div>
       ${grupos.map(g => `<button class="item" data-nav="${g.k}"><span>${TELAS[g.k].ic}</span>${TELAS[g.k].nome}${g.k==='conta'?ponto:''}</button>`).join('')}
       <div class="rodape"><div><b>${esc(EU.nome)}</b> · ${papel}</div><div style="margin-top:4px">Versão ${VERSAO}</div></div>
     </nav>
@@ -981,8 +1078,10 @@ async function telaBarbearia(){
     telas.includes('clientes') ? `<button class="btn sec" data-novo="clientes">${ICONE('<path d="M12 5v14M5 12h14"/>')}Adicionar cliente</button>` : ''].join('');
   $('#conteudo').innerHTML = `<div class="estreito">
     ${atalhos ? `<div class="atalhos">${atalhos}</div>` : ''}
+    <div class="heroB" style="${BARB.capa_url ? `--capa:url('${esc(BARB.capa_url)}')` : ''}"><div class="heroLogo" style="${BARB.logo_url ? `background-image:url('${esc(BARB.logo_url)}')` : ''}">${BARB.logo_url ? '' : esc(BARB.nome.replace(/^barbearia\s+(d[aeo]s?\s+)?/i,'').charAt(0).toUpperCase())}</div>
+      <div style="min-width:0"><b>${esc(BARB.nome)}</b><small>${esc(BARB.endereco || 'Sua barbearia online')}</small></div></div>
     ${podeLink ? `<div class="card cxLink"><div class="mut peq">Link para seus clientes marcarem</div><div class="lk">${esc(link.replace(/^https?:\/\//,''))}</div>
-      <div class="linha"><button class="btn" id="hCopiar">Copiar link</button><a class="btn zap" target="_blank" href="https://wa.me/?text=${encodeURIComponent('Agora você pode marcar seu horário pela internet: ' + link)}">Enviar no WhatsApp</a></div></div>` : ''}
+      <div class="linha"><button class="btn" id="hCopiar">Copiar link</button><a class="btn zap" target="_blank" href="https://wa.me/?text=${encodeURIComponent('Agora você pode marcar seu horário pela internet: ' + link)}">WhatsApp</a><button class="btn sec" data-ir="link">QR Code</button></div></div>` : ''}
     <div class="mLista">${HUB.filter(k => telas.includes(k)).map(k => itemMenu(k)).join('')}</div></div>`;
   ligarItens();
   document.querySelectorAll('[data-novo]').forEach(b => b.onclick = () => { ABRIR_NOVO = b.dataset.novo; irPara(b.dataset.novo); });
@@ -1421,7 +1520,7 @@ function gradeDia(estaFechado){
     return out; };
   const nomeCol = (p) => AG_TODAS ? `${esc(p.nome)}<small>${esc(barbDe(p.barbearia_id)?.nome||'')}</small>` : esc(p.nome);
   return `<div class="gradeAg" id="gradeRolar" style="--cols:${profs.length}">
-    <div class="gradeCab"><div class="gHoraCab"></div>${profs.map(p => `<div class="gProfCab">${nomeCol(p)}<small>${ags.filter(a => a.profissional_id===p.id && !['cancelado','faltou'].includes(a.status)).length} horário(s)</small></div>`).join('')}</div>
+    <div class="gradeCab"><div class="gHoraCab"></div>${profs.map(p => `<div class="gProfCab"><span class="gAv" style="--h:${(p.nome.charCodeAt(0)*47)%360}">${esc(p.nome.trim().charAt(0).toUpperCase())}</span><span class="gNm">${nomeCol(p)}<small>${ags.filter(a => a.profissional_id===p.id && !['cancelado','faltou'].includes(a.status)).length} horário(s)</small></span></div>`).join('')}</div>
     <div class="gradeCorpo" id="gradeCorpo" style="height:${altura}px">
       <div class="gHoras">${Array.from({length:linhas},(_,i) => `<div style="height:${SLOT_PX}px">${(ini+i*30)%60===0?hhmm(ini+i*30):''}</div>`).join('')}</div>
       ${profs.map(p => `<div class="gCol">
@@ -1917,7 +2016,7 @@ async function telaConfig(){
   ${parte === 'link' ? `    <div class="card">
       <h3>Link para seus clientes marcarem</h3>
       <div class="linha" style="align-items:flex-start;gap:16px">
-        <div style="text-align:center"><div id="qrBox" style="width:130px;height:130px;background:#fff;border-radius:10px;padding:6px"></div><a href="#" id="bQrBaixar" class="peq" style="display:inline-block;margin-top:6px">Baixar QR Code</a></div>
+        <div style="text-align:center"><div id="qrBox" style="width:130px;height:130px;background:#fff;border-radius:10px;padding:6px"></div><a href="#" id="bQrBaixar" class="btn sec peq" style="margin-top:10px">Baixar QR Code</a></div>
         <div style="flex:1;min-width:220px"><input readonly value="${esc(link)}" id="iLink">
           <div class="linha" style="margin-top:10px"><button class="btn" id="bCopiar">Copiar link</button><a class="btn sec" href="${esc(link)}" target="_blank">Abrir página</a>
           <a class="btn zap" target="_blank" href="https://wa.me/?text=${encodeURIComponent('Agora você pode marcar seu horário pela internet: ' + link)}">Enviar no WhatsApp</a></div>
