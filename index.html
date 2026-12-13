@@ -401,6 +401,11 @@ body:not(.modoCliente) .barra{background:#100e0d} body:not(.modoCliente) .barra 
   .agBarra{gap:8px} .agBarra .seg{width:100%} .seg button{flex:1}
   .agAcoes{width:100%} .agAcoes select{flex:1 1 100%} .agAcoes #bNovo{flex:1}
 }
+/* 1.14 agenda: retorno imediato enquanto carrega */
+#conteudo.aguardando>*:not(.agBarra){opacity:.45;pointer-events:none;transition:opacity .15s}
+#conteudo{position:relative}
+#conteudo.aguardando::before{content:"";position:absolute;left:0;top:-9px;height:3px;width:35%;background:var(--ouro);border-radius:3px;animation:barraAg 1s ease-in-out infinite}
+@keyframes barraAg{0%{left:0;width:10%}50%{left:30%;width:45%}100%{left:90%;width:10%}}
 /* 1.13 reportar problema */
 .btnRep{display:inline-flex;align-items:center;gap:6px}
 .s-aberto{background:#4a3c17;color:#f2cf7a} .s-resolvido{background:#163d2b;color:#7fdcab}
@@ -416,7 +421,7 @@ body:not(.modoCliente) .barra{background:#100e0d} body:not(.modoCliente) .barra 
 
 <script>
 // ================== CONFIGURAÇÃO ==================
-const VERSAO = '1.13';
+const VERSAO = '1.14';
 const SUPABASE_URL = 'https://fpuwocbfybenpfctsblb.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_uda-g2RRbWfzwEEnjP6BHQ_zQK0X0LY'; // chave pública (pode ficar no site)
 const DOMINIO = 'usuarios.agenda-barbearia.app'; // login por usuário vira e-mail interno
@@ -835,12 +840,24 @@ async function carregarBase(){
   ]);
   return cacheBase[chave] = { profs, servs, horarios, t: Date.now() };
 }
+// 1.14: a agenda carrega a semana inteira de uma vez; trocar Dia/Lista/Semana ou o dia dentro da mesma semana não busca de novo.
+let agSeq = 0;
+const semanaDe = (iso) => somaDias(iso, -diaSemana(iso));
+function agMostrar(){ // troca de modo/dia: usa o que já está na memória quando a semana é a mesma
+  if (AG.semIni && semanaDe(agDia) === AG.semIni && AG.chave === (AG_TODAS ? 'todas' : BARB.id) + '|' + agProf) renderAgenda(); else telaAgenda();
+}
 async function telaAgenda(){
+  const seq = ++agSeq;
+  const cont = $('#conteudo'); if (cont && cont.querySelector('.agBarra')) cont.classList.add('aguardando');
+  try { await carregarAgenda(seq); } finally { if (seq === agSeq && cont) cont.classList.remove('aguardando'); }
+}
+async function carregarAgenda(seq){
   const base = await carregarBase();
+  if (seq !== agSeq) return;
   Object.assign(AG, base);
   if (EU.papel === 'barbeiro') { const meu = AG.profs.find(p => p.perfil_id === EU.id); agProf = meu ? meu.id : '00000000-0000-0000-0000-000000000000'; }
-  AG.ini = agModo === 'semana' ? somaDias(agDia, -diaSemana(agDia)) : agDia;
-  AG.fim = agModo === 'semana' ? somaDias(AG.ini, 7) : somaDias(agDia, 1);
+  AG.ini = semanaDe(agDia);
+  AG.fim = somaDias(AG.ini, 7);
   let c = sb.from('agendamentos').select('*, profissionais(nome)').gte('inicio', inicioDia(AG.ini)).lt('inicio', inicioDia(AG.fim)).order('inicio');
   if (!AG_TODAS) c = c.eq('barbearia_id', BARB.id);
   if (agProf) c = c.eq('profissional_id', agProf);
@@ -853,12 +870,15 @@ async function telaAgenda(){
   if (!AG_TODAS) { cpend = cpend.eq('barbearia_id', BARB.id); cbaixa = cbaixa.eq('barbearia_id', BARB.id); }
   if (agProf) { cpend = cpend.eq('profissional_id', agProf); cbaixa = cbaixa.eq('profissional_id', agProf); }
   const [ags, bloqs, pend, semBaixa] = await Promise.all([q(c), q(cb), q(cpend).catch(() => []), q(cbaixa).catch(() => [])]);
-  AG.ags = ags; AG.pend = pend; AG.semBaixa = semBaixa;
+  if (seq !== agSeq || telaAtual !== 'agenda') return; // chegou resposta velha (a pessoa já trocou de tela/modo): ignora
+  AG.agsSem = ags; AG.pend = pend; AG.semBaixa = semBaixa; AG.semIni = AG.ini; AG.chave = (AG_TODAS ? 'todas' : BARB.id) + '|' + agProf;
   AG.bloqs = bloqs.filter(b => !agProf || !b.profissional_id || b.profissional_id === agProf);
   renderAgenda();
 }
 function renderAgenda(){
+  AG.ags = agModo === 'semana' ? (AG.agsSem||[]) : (AG.agsSem||[]).filter(a => dataDe(a.inicio) === agDia);
   const { profs, horarios, ags } = AG;
+  const bloqsDia = AG.bloqs.filter(b => dataDe(b.inicio) <= agDia && dataDe(new Date(new Date(b.fim).getTime()-1)) >= agDia);
   const fechado = (iso) => !horarios.some(h => h.dia_semana === diaSemana(iso) && h.ativo);
   const faixa = Array.from({length:21}, (_, i) => somaDias(hojeISO(), i - 3));
   const ativos = ags.filter(a => !['cancelado','faltou'].includes(a.status));
@@ -887,7 +907,7 @@ function renderAgenda(){
     corpo = `<div class="dias" id="faixa">${faixa.map(d => `<div class="dia ${d===agDia?'ativo':''} ${fechado(d)?'fechado':''}" data-d="${d}"><small>${DIAS_C[diaSemana(d)]}</small><b>${d.slice(8)}</b></div>`).join('')}</div>
       <div class="agDiaTit"><h3 class="primeira">${dataLonga(agDia)}${agDia===hojeISO()?' <span class="seloHoje">hoje</span>':''}</h3><span class="mut peq">${stats}</span></div>`;
     corpo += agModo === 'grade' ? gradeDia(fechado(agDia)) :
-      `<div class="grade" id="lista">${AG.bloqs.map(b => `<div class="ag bloq" data-bloq="${b.id}" style="cursor:pointer"><div class="hora mut" style="font-size:14px">Bloq.</div><div style="flex:1"><b>Bloqueado${b.motivo ? ': ' + esc(b.motivo) : ''}</b><div class="mut peq">${esc(textoBloq(b))}</div></div></div>`).join('')}${ags.length ? ags.map(cartaoAg).join('') : `<div class="card vazio">${fechado(agDia)?'Fechado neste dia.':'Nenhum horário marcado neste dia.'}</div>`}</div>`;
+      `<div class="grade" id="lista">${bloqsDia.map(b => `<div class="ag bloq" data-bloq="${b.id}" style="cursor:pointer"><div class="hora mut" style="font-size:14px">Bloq.</div><div style="flex:1"><b>Bloqueado${b.motivo ? ': ' + esc(b.motivo) : ''}</b><div class="mut peq">${esc(textoBloq(b))}</div></div></div>`).join('')}${ags.length ? ags.map(cartaoAg).join('') : `<div class="card vazio">${fechado(agDia)?'Fechado neste dia.':'Nenhum horário marcado neste dia.'}</div>`}</div>`;
   } else {
     corpo = `<div class="linha" style="margin-bottom:10px"><button class="btn sec peq" id="semAnt">◀ Semana anterior</button><button class="btn sec peq" id="semProx">Próxima semana ▶</button>
         <span class="mut peq">${dataBR(AG.ini)} a ${dataBR(somaDias(AG.ini,6))} · ${stats}</span></div>
@@ -898,21 +918,21 @@ function renderAgenda(){
         </div>`).join('')}</div>`;
   }
   $('#conteudo').innerHTML = cab + corpo;
-  document.querySelectorAll('[data-modo]').forEach(b => b.onclick = () => { const ant = agModo; agModo = b.dataset.modo; (ant === 'semana' || agModo === 'semana') ? telaAgenda() : renderAgenda(); });
-  document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { agDia = b.dataset.d; telaAgenda(); });
-  document.querySelectorAll('[data-irdia]').forEach(b => b.onclick = () => { agDia = b.dataset.irdia; agModo = 'grade'; telaAgenda(); });
+  document.querySelectorAll('[data-modo]').forEach(b => b.onclick = () => { if (agModo === b.dataset.modo) return; agModo = b.dataset.modo; document.querySelectorAll('[data-modo]').forEach(x => x.classList.toggle('ativo', x === b)); agMostrar(); });
+  document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { agDia = b.dataset.d; agMostrar(); });
+  document.querySelectorAll('[data-irdia]').forEach(b => b.onclick = () => { agDia = b.dataset.irdia; agModo = 'grade'; agMostrar(); });
   document.querySelectorAll('[data-ag]').forEach(b => b.onclick = () => detalheAg(ags.find(a => a.id === b.dataset.ag)));
   document.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => { const [prof, hora] = b.dataset.slot.split('|'); novoAgendamento(prof, hora); });
-  $('#fData').onchange = (e) => { if (e.target.value) { agDia = e.target.value; telaAgenda(); } };
+  $('#fData').onchange = (e) => { if (e.target.value) { agDia = e.target.value; agMostrar(); } };
   $('#fProf').onchange = (e) => { agProf = e.target.value; telaAgenda(); };
-  $('#bHoje').onclick = () => { agDia = hojeISO(); telaAgenda(); };
+  $('#bHoje').onclick = () => { agDia = hojeISO(); agMostrar(); };
   $('#bNovo').onclick = () => novoAgendamento(agProf || null);
   $('#bBloq').onclick = () => novoBloqueio();
   if ($('#bPend')) $('#bPend').onclick = () => verPendencias();
   if ($('#bPushAt')) $('#bPushAt').onclick = (ev) => comBotao(ev.target, async () => { await ativarPush(); renderAgenda(); });
   if ($('#bPushX')) $('#bPushX').onclick = () => { localStorage.setItem('pushBannerFechado', '1'); renderAgenda(); };
   document.querySelectorAll('[data-bloq]').forEach(b => b.onclick = () => verBloqueio(AG.bloqs.find(x => x.id === b.dataset.bloq)));
-  if ($('#semAnt')) { $('#semAnt').onclick = () => { agDia = somaDias(agDia,-7); telaAgenda(); }; $('#semProx').onclick = () => { agDia = somaDias(agDia,7); telaAgenda(); }; }
+  if ($('#semAnt')) { $('#semAnt').onclick = () => { agDia = somaDias(agDia,-7); agMostrar(); }; $('#semProx').onclick = () => { agDia = somaDias(agDia,7); agMostrar(); }; }
   const d = $('#faixa .dia.ativo'); if (d) d.scrollIntoView({inline:'center', block:'nearest'});
   const ag = $('#gradeCorpo .agora'); if (ag) $('#gradeRolar').scrollTop = Math.max(0, ag.offsetTop - 120);
   document.querySelectorAll('#lista [data-acao]').forEach(b => b.onclick = () => acaoAg(b, ags.find(a => a.id === b.dataset.id)));
