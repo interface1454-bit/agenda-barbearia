@@ -685,7 +685,7 @@ body:not(.modoCliente) .barra i{background:linear-gradient(90deg,#eba92e,#ffd27a
 
 <script>
 // ================== CONFIGURAÇÃO ==================
-const VERSAO = '1.22';
+const VERSAO = '1.23';
 const SUPABASE_URL = 'https://fpuwocbfybenpfctsblb.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_uda-g2RRbWfzwEEnjP6BHQ_zQK0X0LY'; // chave pública (pode ficar no site)
 const DOMINIO = 'usuarios.agenda-barbearia.app'; // login por usuário vira e-mail interno
@@ -957,8 +957,12 @@ function montarVitrine(){
 
 // ================== LOGIN ==================
 async function telaLogin(){
-  let temAdmin = true;
-  try { temAdmin = (await q(sb.rpc('existe_admin'))) === true; } catch(_){}
+  // 1.23: a tela de login aparece na hora. A checagem "já existe administrador?" só roda enquanto não houver um (guardado no aparelho).
+  let temAdmin = localStorage.getItem('temAdmin') === '1';
+  if (!temAdmin) {
+    try { temAdmin = (await q(sb.rpc('existe_admin'))) === true; } catch(_){ temAdmin = true; }
+    if (temAdmin) localStorage.setItem('temAdmin', '1');
+  }
   $('#raiz').innerHTML = `
   <div class="entrada"><section class="vitrine" id="vitrine"></section>
   <div class="ladoLogin"><div class="card" style="width:100%;max-width:380px;padding:26px">
@@ -989,14 +993,16 @@ async function telaLogin(){
 async function entrar(){
   const { data: { session } } = await sb.auth.getSession();
   const user = session?.user; if (!user) return telaLogin();
-  EU = await q(sb.from('perfis').select('*').eq('id', user.id).maybeSingle());
+  // 1.23: perfil e barbearia vêm juntos numa consulta só
+  EU = await q(sb.from('perfis').select('*, barb:barbearias(*)').eq('id', user.id).maybeSingle());
+  const barbJunto = EU ? EU.barb : null; if (EU) delete EU.barb;
   if (!EU || !EU.ativo) { await sb.auth.signOut(); aviso('Usuário sem acesso. Fale com o administrador.', true); return telaLogin(); }
   if (EU.papel === 'admin') {
     BARBS_ADMIN = await q(sb.from('barbearias').select('*').order('nome'));
     const salva = localStorage.getItem('barbAdmin');
     BARB = BARBS_ADMIN.find(b => b.id === salva) || BARBS_ADMIN[0] || null;
   } else {
-    BARB = await q(sb.from('barbearias').select('*').eq('id', EU.barbearia_id).maybeSingle());
+    BARB = barbJunto || null;
     if (!BARB || BARB.status_cobranca === 'cancelado') { await sb.auth.signOut(); EU = null; BARB = null; aviso('Acesso suspenso. Fale com o responsável pelo sistema.', true); return telaLogin(); }
   }
   const telas = minhasTelas();
@@ -1019,7 +1025,9 @@ async function sair(){ await sb.auth.signOut(); EU = null; BARB = null; sessionS
 async function boasVindas(){
   if (sessionStorage.getItem('bvVisto') === EU.id) return;
   sessionStorage.setItem('bvVisto', EU.id);
-  let n = 2; try { n = Number(await q(sb.rpc('registrar_acesso'))) || 2; } catch(_){}
+  // 1.23: não espera o banco para abrir; conta o acesso em segundo plano
+  const n = (Number(EU.acessos) || 0) + 1;
+  sb.rpc('registrar_acesso').then(() => {}, () => {});
   const nome = String(EU.nome||'').trim().split(/\s+/)[0] || EU.usuario || '';
   const el = document.createElement('div'); el.id = 'boasVindas'; el.setAttribute('role', 'status');
   el.innerHTML = `<div><div class="bvMarca"><b>Agenda</b><span>Barbearia</span></div>
