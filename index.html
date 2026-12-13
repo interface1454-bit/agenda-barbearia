@@ -2779,7 +2779,7 @@ function abrirSuporte(textoPronto = '', assunto = null, conversa = null){
     finally { status.textContent = 'online'; ocupado = false; fim(); }
   };
   const enviar = async (texto, assuntoMsg) => {
-    const linha = { perfil_id: EU.id, autor: 'usuario', autor_id: EU.id, barbearia_id: BARB?.id || null, texto, tela, aparelho: descreverAparelho(), versao: VERSAO, erros: ERROS_RECENTES.length ? ERROS_RECENTES : null, assunto: assuntoMsg || 'duvida' };
+    const linha = { perfil_id: EU.id, autor: 'usuario', autor_id: EU.id, barbearia_id: BARB?.id || null, texto, tela, aparelho: descreverAparelho(), versao: VERSAO, erros: ERROS_RECENTES.length ? ERROS_RECENTES : null, assunto: ['problema','extra','duvida'].includes(assuntoMsg) ? assuntoMsg : 'duvida' }; // 'melhoria' é guardada como dúvida (o texto da opção fica na conversa)
     const [nova] = await q(sb.from('suporte_msgs').insert(linha).select());
     msgs.push(nova); mostrar(); fim();
     localStorage.setItem('supVisto_' + EU.id, new Date().toISOString());
