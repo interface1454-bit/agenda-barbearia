@@ -1,7 +1,7 @@
-// Service worker da Agenda (revisão 1.32): avisos em push e sempre a versão mais nova.
+// Service worker da Agenda (revisão 1.33): avisos em push e sempre a versão mais nova.
 // A página (index.html) vem SEMPRE da internet, sem cache do navegador nem do GitHub Pages.
 // Só se estiver sem internet usa a última cópia guardada.
-const CACHE = 'agenda-pagina-v1.32';
+const CACHE = 'agenda-pagina-v1.33';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k);

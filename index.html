@@ -339,6 +339,9 @@ body:not(.modoCliente) .tabela th{color:var(--txt2);text-transform:none;letter-s
 .vdPreco{max-width:440px;background:var(--card);border:1px solid var(--ouro);border-radius:14px;padding:26px}
 .vdPreco .valor{font-size:44px;font-weight:700;margin:6px 0}
 .vdPreco .valor small{font-size:16px;color:var(--txt2);font-weight:400}
+.vdPreco .vdDe{color:var(--txt2);font-size:17px;margin-top:4px}
+.vdPreco .vdDe s{color:var(--vermelho);text-decoration-thickness:2px}
+.vdPromo{display:inline-block;background:var(--vermelho);color:#fff;font-weight:700;font-size:13px;padding:4px 12px;border-radius:999px;margin-bottom:8px;letter-spacing:.02em}
 .vdPreco ul{padding-left:20px;margin:14px 0 20px;color:var(--txt2)}
 .vdPassos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:p}
 .vdPassos div{counter-increment:p;padding:16px;border:1px solid var(--linha);border-radius:12px}
@@ -1023,6 +1026,13 @@ body.claro:not(.modoCliente) .zChat .zTopo{background:#2a1e15;color:#f3e6cf} bod
 #avisoVersao span{font-size:13px;color:#e9cf98;opacity:.9}
 @keyframes avIn{from{opacity:0;transform:translate(-50%,20px)}to{opacity:1;transform:translate(-50%,0)}}
 @media(min-width:821px){#avisoVersao{bottom:24px}}
+/* 1.33 clientes parceiros */
+.parc{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--linha);padding-right:12px}
+.parc:last-child{border-bottom:0}
+.parc .mItem{flex:1;min-width:0;border-bottom:0}
+.parc .mTx small{display:block}
+.parc.apagado .mTx{opacity:.5}
+@media(max-width:620px){.parc{flex-wrap:wrap;padding:0 0 12px}.parc .mItem{flex:1 1 100%}.parc .parcZap{margin-left:16px}}
 </style>
 </head>
 <body>
@@ -1032,7 +1042,7 @@ body.claro:not(.modoCliente) .zChat .zTopo{background:#2a1e15;color:#f3e6cf} bod
 
 <script>
 // ================== CONFIGURAÇÃO ==================
-const VERSAO = '1.32';
+const VERSAO = '1.33';
 const SUPABASE_URL = 'https://fpuwocbfybenpfctsblb.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_uda-g2RRbWfzwEEnjP6BHQ_zQK0X0LY'; // chave pública (pode ficar no site)
 const DOMINIO = 'usuarios.agenda-barbearia.app'; // login por usuário vira e-mail interno
@@ -3105,58 +3115,166 @@ async function admReportes(){
 // ================== ADMIN ==================
 let adminAba = 'barbearias';
 async function telaAdmin(){
-  const abas = {barbearias:'Barbearias', cobranca:'Cobrança', usuarios:'Usuários', suporte:'Suporte', versoes:'Versões', sistema:'Sistema'};
+  const abas = {barbearias:'Clientes', precos:'Preços', cobranca:'Cobrança', usuarios:'Usuários', suporte:'Suporte', versoes:'Versões', sistema:'Sistema'};
   const abertos = await sb.from('reportes').select('id', { count:'exact', head:true }).eq('status','aberto').then(r => r.count || 0, () => 0);
   $('#conteudo').innerHTML = `<div class="seg segRolar" style="margin-bottom:14px">${Object.entries(abas).map(([k,v]) => `<button class="${k===adminAba?'ativo':''}" data-aba="${k}">${v}${k==='reportes' && abertos ? ` <i class="contador">${abertos}</i>` : ''}</button>`).join('')}</div><div id="admC"></div>`;
   document.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => { adminAba = b.dataset.aba; telaAdmin(); });
-  await ({barbearias:admBarbearias, usuarios:admUsuarios, suporte:admSuporte, reportes:admReportes, versoes:admVersoes, sistema:admSistema, cobranca:admCobranca})[adminAba]();
+  await ({barbearias:admBarbearias, usuarios:admUsuarios, suporte:admSuporte, reportes:admReportes, versoes:admVersoes, sistema:admSistema, cobranca:admCobranca, precos:admPrecos})[adminAba]();
 }
+// ================== 1.33 PREÇOS DO SITE E CLIENTES PARCEIROS ==================
+// Preço padrão = plano + cadeiras a mais × valor por cadeira. Cada contrato pode ter preço próprio (barbearias.mensalidade é o valor cobrado).
+const precoPadrao = (c, cad) => Number(c.preco_mensal ?? 49) + Math.max(0, Number(cad || 1) - Number(c.cadeiras_incluidas || 1)) * Number(c.preco_cadeira || 0);
+const cadTxt = (n) => `${n} ${Number(n) === 1 ? 'cadeira' : 'cadeiras'}`;
+function cartaoPreco(c){ // mesmo desenho da página de vendas, usado na prévia do Admin
+  const p = Number(c.preco_mensal ?? 49), de = Number(c.preco_de || 0), promo = de > p;
+  return `<div class="vdPreco" style="max-width:none">${promo && c.promo_texto ? `<span class="vdPromo">${esc(c.promo_texto)}</span>` : ''}<div class="mut">Plano completo</div>
+    ${promo ? `<div class="vdDe">de <s>${reais(de)}</s> por</div>` : ''}<div class="valor">${reais(p)}<small> /mês</small></div>
+    ${Number(c.preco_cadeira) > 0 ? `<div class="mut peq">Inclui ${cadTxt(c.cadeiras_incluidas || 1)}. Cada cadeira a mais: + ${reais(c.preco_cadeira)}/mês.</div>` : ''}</div>`;
+}
+async function admPrecos(){
+  CFG = null; const c = { ...(await carregarCfg()) };
+  const [barbs, cts] = await Promise.all([q(sb.from('barbearias').select('id, nome, mensalidade, status_cobranca').order('nome')), q(sb.from('contratos').select('*')).catch(() => [])]);
+  const ctDe = (id) => cts.find(x => x.barbearia_id === id) || { cadeiras: 1, preco_proprio: false };
+  $('#admC').innerHTML = `<div class="grade g2">
+    <div class="card"><h3>Preço do site</h3><p class="mut peq" style="margin-top:0">É o que aparece na página de vendas e o valor sugerido para cliente novo. Mudar aqui <b>não muda</b> o que os clientes atuais pagam.</p>
+      <form id="fPreco">
+        <div class="grade g2"><div><label>Preço por mês (R$)</label><input name="preco_mensal" type="number" min="0" step="0.01" value="${Number(c.preco_mensal ?? 49)}" required></div>
+        <div><label>Preço cortado "de" (R$)</label><input name="preco_de" type="number" min="0" step="0.01" value="${c.preco_de ?? ''}" placeholder="vazio = sem promoção"></div></div>
+        <label>Frase da promoção (opcional)</label><input name="promo_texto" maxlength="40" value="${esc(c.promo_texto || '')}" placeholder="Ex.: Promoção de lançamento">
+        <p class="mut peq">O preço cortado só aparece se for maior que o preço por mês.</p>
+        <h3 style="margin-top:18px">Cadeiras</h3>
+        <div class="grade g2"><div><label>Cadeiras incluídas no preço</label><input name="cadeiras_incluidas" type="number" min="1" max="50" step="1" value="${Number(c.cadeiras_incluidas || 1)}" required></div>
+        <div><label>Cada cadeira a mais (R$/mês)</label><input name="preco_cadeira" type="number" min="0" step="0.01" value="${Number(c.preco_cadeira || 0)}" placeholder="0 = não cobra"></div></div>
+        <p class="mut peq" id="pExCad"></p>
+        <button class="btn" style="margin-top:12px">Salvar preço do site</button></form></div>
+    <div><div class="card"><h3>Como fica no site</h3><div id="pPrev"></div><a class="btn sec peq" href="?p=vendas" target="_blank" style="margin-top:12px">Abrir página de vendas</a></div>
+      <div class="card" style="margin-top:12px"><h3>Clientes atuais</h3><div id="pAtuais"></div></div></div></div>`;
+  const f = $('#fPreco');
+  const ler = () => { const d = Object.fromEntries(new FormData(f)); return { preco_mensal: Number(d.preco_mensal) || 0, preco_de: d.preco_de === '' ? null : Number(d.preco_de), promo_texto: d.promo_texto.trim() || null, cadeiras_incluidas: Math.max(1, parseInt(d.cadeiras_incluidas) || 1), preco_cadeira: Number(d.preco_cadeira) || 0 }; };
+  const atualizar = () => { const n = { ...c, ...ler() };
+    $('#pPrev').innerHTML = cartaoPreco(n);
+    $('#pExCad').innerHTML = n.preco_cadeira > 0 ? [1, 2, 3, 4].map(k => `${cadTxt(k)}: <b>${reais(precoPadrao(n, k))}</b>`).join(' · ') : 'Sem cobrança por cadeira: todo mundo paga o mesmo.';
+    const vivas = barbs.filter(b => b.status_cobranca !== 'cancelado');
+    const seguem = vivas.filter(b => !ctDe(b.id).preco_proprio), dif = seguem.filter(b => Math.abs(Number(b.mensalidade) - precoPadrao(n, ctDe(b.id).cadeiras)) > 0.009);
+    $('#pAtuais').innerHTML = `<p class="mut peq" style="margin-top:0">${vivas.length - seguem.length} com preço próprio de contrato · ${seguem.length} no preço padrão.</p>
+      ${dif.length ? `<p class="peq">${dif.length} ${dif.length === 1 ? 'cliente no preço padrão paga' : 'clientes no preço padrão pagam'} diferente do preço novo:</p>
+        <div class="peq">${dif.map(b => `${esc(b.nome)}: ${reais(b.mensalidade)} → <b>${reais(precoPadrao(n, ctDe(b.id).cadeiras))}</b>`).join('<br>')}</div>
+        <button type="button" class="btn sec peq" id="bAplicar" style="margin-top:10px">Passar esses para o preço novo</button>
+        <p class="mut peq">Só muda a partir da próxima cobrança que você gerar. Avise o cliente antes.</p>` : '<p class="peq">Todos no preço padrão já pagam o valor certo.</p>'}`;
+    const ba = $('#bAplicar'); if (ba) ba.onclick = () => comBotao(ba, async () => {
+      if (!confirm(`Mudar a mensalidade de ${dif.length} cliente(s) para o preço novo? Salve o preço do site antes.`)) return;
+      for (const b of dif) await q(sb.from('barbearias').update({ mensalidade: precoPadrao(n, ctDe(b.id).cadeiras) }).eq('id', b.id));
+      aviso('Mensalidades atualizadas!'); admPrecos(); });
+  };
+  f.oninput = atualizar; atualizar();
+  f.onsubmit = (ev) => { ev.preventDefault(); const d = ler();
+    if (d.preco_de !== null && d.preco_de <= d.preco_mensal && d.preco_de !== 0) { if (!confirm('O preço cortado é menor ou igual ao preço por mês, então não vai aparecer. Salvar assim mesmo?')) return; }
+    comBotao(f.querySelector('button:not([type])'), async () => { await q(sb.from('config_sistema').update({ ...d, atualizado_em: new Date().toISOString() }).eq('id', 1)); CFG = null; aviso('Preço do site salvo!'); admPrecos(); }); };
+}
+
+let parcFiltro = 'vivos', parcBusca = '';
 async function admBarbearias(){
-  BARBS_ADMIN = await q(sb.from('barbearias').select('*').order('nome'));
-  const ativas = BARBS_ADMIN.filter(b => b.status_cobranca === 'ativo');
-  const hoje = hojeISO();
+  CFG = null; const cfg = await carregarCfg();
+  const [barbs, cts, fats] = await Promise.all([q(sb.from('barbearias').select('*').order('nome')), q(sb.from('contratos').select('*')).catch(() => []), q(sb.from('faturas').select('barbearia_id, competencia, valor, vencimento, status, pago_em').order('competencia', { ascending: false }).limit(1000)).catch(() => [])]);
+  BARBS_ADMIN = barbs;
+  const cat = extrasCat(), hoje = hojeISO();
+  const ct = (id) => cts.find(x => x.barbearia_id === id) || { cadeiras: 1, preco_proprio: false };
+  const extrasDe = (b) => cat.filter(x => (b.extras || []).includes(x.k)).reduce((s, x) => s + Number(x.preco || 0), 0);
+  const total = (b) => Number(b.mensalidade || 0) + extrasDe(b);
+  const pagto = (b) => { const fs = fats.filter(x => x.barbearia_id === b.id); const ab = fs.filter(x => x.status === 'aberta').sort((a, z) => a.vencimento < z.vencimento ? -1 : 1)[0]; const pg = fs.filter(x => x.status === 'paga').sort((a, z) => String(z.pago_em) < String(a.pago_em) ? -1 : 1)[0];
+    if (ab) return { txt: `${ab.vencimento < hoje ? 'Atrasada' : 'Em aberto'}: ${mesTxt(ab.competencia)} ${reais(ab.valor)}, vence ${dataBR(ab.vencimento)}`, ruim: ab.vencimento < hoje };
+    if (pg) return { txt: `Último pagamento: ${mesTxt(pg.competencia)} em ${dataBR(String(pg.pago_em).slice(0, 10))}` };
+    return { txt: b.status_cobranca === 'teste' ? `Teste grátis${b.vencimento ? ' até ' + dataBR(b.vencimento) : ''}` : 'Nenhuma cobrança ainda' }; };
+  const SIT = { teste: 'Teste grátis', ativo: 'Pagando', atrasado: 'Atrasado', cancelado: 'Cancelado' };
+  const ativas = barbs.filter(b => b.status_cobranca === 'ativo');
+  const FILT = { vivos: 'Todos', ativo: 'Pagando', teste: 'Em teste', atrasado: 'Atrasados', cancelado: 'Cancelados' };
+  const lista = () => { const t = parcBusca.trim().toLowerCase(), td = soDigitos(t);
+    return barbs.filter(b => parcFiltro === 'vivos' ? b.status_cobranca !== 'cancelado' : b.status_cobranca === parcFiltro)
+      .filter(b => { if (!t) return true; const c = ct(b.id); return [b.nome, b.slug, c.contato_nome].some(x => String(x || '').toLowerCase().includes(t)) || (td.length >= 3 && [b.whatsapp, c.contato_fone].some(x => soDigitos(x).includes(td))); }); };
+  const desenhar = () => { const vs = lista();
+    $('#parcLista').innerHTML = vs.map(b => { const c = ct(b.id), p = pagto(b), fone = c.contato_fone || b.whatsapp;
+      return `<div class="parc ${b.status_cobranca === 'cancelado' ? 'apagado' : ''}"><button class="mItem" data-edb="${b.id}"><span class="mTx"><b>${esc(b.nome)}</b>
+        <small><b style="color:var(--txt)">${reais(total(b))}/mês</b> · ${cadTxt(c.cadeiras)}${c.preco_proprio ? ' · <span class="smSelo" style="margin:0">preço de contrato</span>' : ''}${extrasDe(b) ? ` · com extras` : ''}</small>
+        <small ${p.ruim ? 'style="color:var(--vermelho)"' : ''}>${esc(p.txt)}</small>
+        ${c.contato_nome || fone ? `<small>${esc(c.contato_nome || '')}${c.contato_nome && fone ? ' · ' : ''}${fone ? esc(foneBR(fone)) : ''}</small>` : ''}</span>
+        <span class="selo s-${b.status_cobranca}">${SIT[b.status_cobranca]}</span><span class="mSeta">${SETA}</span></button>
+        ${fone ? `<a class="btn sec peq parcZap" href="${linkZap(fone, `Olá${c.contato_nome ? ' ' + c.contato_nome.split(' ')[0] : ''}! Aqui é da Agenda Barbearia.`)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>`; }).join('') || '<div class="card vazio">Nenhuma barbearia nesse filtro.</div>';
+    document.querySelectorAll('[data-edb]').forEach(btn => btn.onclick = () => editarParceiro(barbs.find(x => x.id === btn.dataset.edb), ct(btn.dataset.edb), cfg, extrasDe));
+  };
   $('#admC').innerHTML = `
     <div class="grade g4" style="margin-bottom:12px">
-      <div class="card"><div class="mut peq">Barbearias</div><div class="num">${BARBS_ADMIN.filter(b=>b.status_cobranca!=='cancelado').length}</div></div>
-      <div class="card"><div class="mut peq">Pagantes</div><div class="num">${ativas.length}</div></div>
-      <div class="card"><div class="mut peq">Receita mensal</div><div class="num">${reais(ativas.reduce((s,b)=>s+Number(b.mensalidade),0))}</div></div>
-      <div class="card"><div class="mut peq">Em teste</div><div class="num">${BARBS_ADMIN.filter(b=>b.status_cobranca==='teste').length}</div></div>
+      <div class="card"><div class="mut peq">Pagando</div><div class="num">${ativas.length}</div></div>
+      <div class="card"><div class="mut peq">Receita por mês</div><div class="num">${reais(ativas.reduce((s, b) => s + total(b), 0))}</div></div>
+      <div class="card"><div class="mut peq">Em teste grátis</div><div class="num">${barbs.filter(b => b.status_cobranca === 'teste').length}</div></div>
+      <div class="card"><div class="mut peq">Atrasados</div><div class="num" ${barbs.some(b => b.status_cobranca === 'atrasado') ? 'style="color:var(--vermelho)"' : ''}>${barbs.filter(b => b.status_cobranca === 'atrasado').length}</div></div>
     </div>
-    <div class="barraAcao"><span class="mut peq">Toque em uma barbearia para cobrança, link ou ver a agenda.</span><button class="btn" id="bNovaB">+ Nova barbearia</button></div>
-    <div class="mLista">${BARBS_ADMIN.map(b => `<button class="mItem ${b.status_cobranca==='cancelado'?'apagado':''}" data-edb="${b.id}"><span class="mTx"><b>${esc(b.nome)}</b><small>${reais(b.mensalidade)}/mês · ${b.vencimento ? `<span ${b.vencimento < hoje && b.status_cobranca!=='cancelado' ? 'style="color:var(--vermelho)"' : ''}>vence ${dataBR(b.vencimento)}</span>` : 'sem vencimento'} · ?b=${esc(b.slug)}</small></span>
-      <span class="selo s-${b.status_cobranca}">${{teste:'Teste grátis',ativo:'Pagando',atrasado:'Atrasado',cancelado:'Cancelado'}[b.status_cobranca]}</span><span class="mSeta">${SETA}</span></button>`).join('') || '<div class="card vazio">Nenhuma barbearia ainda.</div>'}</div>`;
+    <div class="barraAcao"><span class="mut peq">Preço do site hoje: <b>${reais(cfg.preco_mensal ?? 49)}</b>/mês. Toque num cliente para contrato, contato e cobrança.</span><button class="btn" id="bNovaB">+ Nova barbearia</button></div>
+    <div class="linha" style="margin:4px 0 10px;flex-wrap:wrap">${Object.entries(FILT).map(([k, v]) => `<span class="chip ${k === parcFiltro ? 'ativo' : ''}" data-pf="${k}">${v}</span>`).join('')}</div>
+    <div class="cliBusca" style="margin-bottom:10px"><input id="pBusca" type="search" placeholder="Buscar por nome, contato ou telefone" value="${esc(parcBusca)}"></div>
+    <div class="mLista" id="parcLista"></div>`;
+  desenhar();
+  document.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => { parcFiltro = b.dataset.pf; admBarbearias(); });
+  $('#pBusca').oninput = (e) => { parcBusca = e.target.value; desenhar(); };
   $('#bNovaB').onclick = () => abrirModal(`<h2>Nova barbearia</h2><form id="fNB">
     <label>Nome da barbearia</label><input name="nome" required maxlength="80" id="iNomeB">
     <label>Link (endereço da página)</label><input name="slug" required pattern="[a-z0-9\\-]{3,40}" id="iSlug" placeholder="barbearia-do-ze">
     <label>WhatsApp da barbearia</label><input name="whatsapp" inputmode="tel">
-    <label>Mensalidade (R$)</label><input name="mensalidade" type="number" step="0.01" value="49">
+    <div class="grade g2"><div><label>Cadeiras</label><input name="cadeiras" id="iCad" type="number" min="1" max="50" step="1" value="1"></div>
+    <div><label>Mensalidade do contrato (R$)</label><input name="mensalidade" id="iMens" type="number" step="0.01" min="0" value="${precoPadrao(cfg, 1)}"></div></div>
+    <p class="mut peq" id="pMensNB">Preço padrão para 1 cadeira. Pode trocar por um preço combinado.</p>
     <h3 style="margin-top:16px">Login do dono</h3>
     <label>Nome do dono</label><input name="dono_nome" required maxlength="80">
     <label>Usuário</label><input name="dono_usuario" required autocapitalize="none" pattern="[a-zA-Z0-9._\\-]{3,30}">
     <label>Senha (mínimo 8)</label><input name="dono_senha" required minlength="8">
     <p class="mut peq">Já criamos serviços de exemplo (Corte, Barba, Corte + Barba), horário de seg a sáb e o dono como profissional. 30 dias de teste grátis.</p>
     <div class="linha" style="margin-top:12px"><button class="btn">Criar</button><button type="button" class="btn sec" data-fechar>Cancelar</button></div></form>`, (f) => {
+    let mexeu = false;
     $('#iNomeB', f).oninput = (e) => { $('#iSlug', f).value = e.target.value.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40); };
-    $('#fNB', f).onsubmit = (ev) => { ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target));
+    $('#iMens', f).oninput = () => { mexeu = true; $('#pMensNB', f).textContent = 'Preço combinado só com este cliente.'; };
+    $('#iCad', f).oninput = (e) => { if (!mexeu) { $('#iMens', f).value = precoPadrao(cfg, e.target.value); $('#pMensNB', f).textContent = `Preço padrão para ${cadTxt(e.target.value || 1)}.`; } };
+    $('#fNB', f).onsubmit = (ev) => { ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target)); const cad = Math.max(1, parseInt(d.cadeiras) || 1); delete d.cadeiras;
       comBotao(ev.target.querySelector('button'), async () => {
         const r = await chamarFuncao({ acao:'criar_barbearia', ...d, dono_usuario: d.dono_usuario.trim().toLowerCase(), mensalidade: Number(d.mensalidade) });
+        if (r?.id) await q(sb.from('contratos').upsert({ barbearia_id: r.id, cadeiras: cad, preco_proprio: Math.abs(Number(d.mensalidade) - precoPadrao(cfg, cad)) > 0.009, contato_nome: d.dono_nome.trim(), contato_fone: soDigitos(d.whatsapp) || null, inicio: hojeISO() })).catch(() => {});
         f.remove(); aviso('Barbearia criada!');
         BARBS_ADMIN = await q(sb.from('barbearias').select('*').order('nome'));
         BARB = BARBS_ADMIN.find(b => b.id === r.id) || BARB; admBarbearias();
       }); };
   });
-  document.querySelectorAll('[data-edb]').forEach(btn => btn.onclick = () => { const b = BARBS_ADMIN.find(x => x.id === btn.dataset.edb);
-    abrirModal(`<div class="linha entre"><h2 style="margin:0">${esc(b.nome)}</h2><button class="btn sec peq" data-fechar>Fechar</button></div>
-      <div class="linha" style="margin:12px 0 4px"><button class="btn sec peq" id="bVerAg">Ver agenda</button><a class="btn sec peq" href="${esc(linkPublico(b))}" target="_blank">Abrir página do cliente</a></div><form id="fEB">
-      <label>Situação da cobrança</label><select name="status_cobranca">${['teste','ativo','atrasado','cancelado'].map(s => `<option value="${s}" ${s===b.status_cobranca?'selected':''}>${{teste:'Teste grátis',ativo:'Pagando',atrasado:'Atrasado',cancelado:'Cancelado (página sai do ar)'}[s]}</option>`).join('')}</select>
-      <div class="grade g2"><div><label>Mensalidade (R$)</label><input name="mensalidade" type="number" step="0.01" value="${b.mensalidade}"></div>
-      <div><label>Próximo vencimento</label><input name="vencimento" type="date" value="${b.vencimento||''}"></div></div>
-      <label>Link</label><input name="slug" value="${esc(b.slug)}" pattern="[a-z0-9\\-]{3,40}" required>
-      <div class="linha" style="margin-top:16px"><button class="btn">Salvar</button><button type="button" class="btn sec" data-fechar>Cancelar</button></div></form>`, (f) => {
-      $('#bVerAg', f).onclick = () => { f.remove(); AG_TODAS = false; BARB = b; localStorage.setItem('barbAdmin', BARB.id); irPara('agenda'); };
-      $('#fEB', f).onsubmit = (ev) => { ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target));
-        comBotao(ev.target.querySelector('button'), async () => { await q(sb.from('barbearias').update({ ...d, mensalidade: Number(d.mensalidade), vencimento: d.vencimento || null }).eq('id', b.id)); f.remove(); aviso('Salvo!'); admBarbearias(); }); };
-    }); });
+}
+function editarParceiro(b, c, cfg, extrasDe){
+  abrirModal(`<div class="linha entre"><h2 style="margin:0">${esc(b.nome)}</h2><button class="btn sec peq" data-fechar>Fechar</button></div>
+    <div class="linha" style="margin:12px 0 4px;flex-wrap:wrap"><button class="btn sec peq" id="bVerAg">Ver agenda</button><a class="btn sec peq" href="${esc(linkPublico(b))}" target="_blank">Página do cliente</a><button class="btn sec peq" id="bIrCob">Cobranças</button></div>
+    <form id="fEB">
+    <label>Situação</label><select name="status_cobranca">${['teste','ativo','atrasado','cancelado'].map(s => `<option value="${s}" ${s===b.status_cobranca?'selected':''}>${{teste:'Teste grátis',ativo:'Pagando',atrasado:'Atrasado',cancelado:'Cancelado (página sai do ar)'}[s]}</option>`).join('')}</select>
+    <h3 style="margin-top:16px">Contrato</h3>
+    <div class="grade g2"><div><label>Cadeiras</label><input name="cadeiras" id="eCad" type="number" min="1" max="50" step="1" value="${c.cadeiras || 1}"></div>
+    <div><label>Cliente desde</label><input name="inicio" type="date" value="${c.inicio || ''}"></div></div>
+    <label class="opcGrande"><input type="radio" name="modo" value="padrao" ${c.preco_proprio ? '' : 'checked'}> Preço padrão do site <b id="ePad" style="margin-left:auto"></b></label>
+    <label class="opcGrande"><input type="radio" name="modo" value="proprio" ${c.preco_proprio ? 'checked' : ''}> Preço próprio deste contrato</label>
+    <div id="eProp"><label>Mensalidade combinada (R$)</label><input name="mensalidade" id="eMens" type="number" step="0.01" min="0" value="${Number(b.mensalidade)}"></div>
+    <p class="mut peq" id="eTot"></p>
+    <label>Próximo vencimento</label><input name="vencimento" type="date" value="${b.vencimento||''}">
+    <h3 style="margin-top:16px">Contato</h3>
+    <div class="grade g2"><div><label>Nome do responsável</label><input name="contato_nome" maxlength="80" value="${esc(c.contato_nome || '')}"></div>
+    <div><label>WhatsApp do responsável</label><input name="contato_fone" inputmode="tel" value="${esc(foneBR(c.contato_fone || ''))}"></div></div>
+    <label>Anotações (só você vê)</label><textarea name="obs" rows="3" maxlength="1000" placeholder="Ex.: combinado desconto até março; paga sempre dia 10">${esc(c.obs || '')}</textarea>
+    <label>Link</label><input name="slug" value="${esc(b.slug)}" pattern="[a-z0-9\\-]{3,40}" required>
+    <div class="linha" style="margin-top:16px"><button class="btn">Salvar</button><button type="button" class="btn sec" data-fechar>Cancelar</button></div></form>`, (f) => {
+    const fm = $('#fEB', f);
+    const atual = () => { const cad = Math.max(1, parseInt(fm.cadeiras.value) || 1), prop = fm.modo.value === 'proprio', pad = precoPadrao(cfg, cad);
+      $('#ePad', f).textContent = reais(pad); $('#eProp', f).style.display = prop ? '' : 'none';
+      const mens = prop ? Number(fm.mensalidade.value) || 0 : pad, ex = extrasDe(b);
+      $('#eTot', f).innerHTML = `Vai pagar <b>${reais(mens + ex)}</b>/mês${ex ? ` (${reais(mens)} + ${reais(ex)} de extras)` : ''}. Vale a partir da próxima cobrança gerada.`; return { cad, prop, mens }; };
+    fm.oninput = atual; fm.onchange = atual; atual();
+    $('#bVerAg', f).onclick = () => { f.remove(); AG_TODAS = false; BARB = b; localStorage.setItem('barbAdmin', BARB.id); irPara('agenda'); };
+    $('#bIrCob', f).onclick = () => { f.remove(); adminAba = 'cobranca'; telaAdmin(); };
+    fm.onsubmit = (ev) => { ev.preventDefault(); const d = Object.fromEntries(new FormData(fm)), x = atual();
+      comBotao(fm.querySelector('button:not([type])'), async () => {
+        await q(sb.from('barbearias').update({ status_cobranca: d.status_cobranca, slug: d.slug, mensalidade: x.mens, vencimento: d.vencimento || null }).eq('id', b.id));
+        await q(sb.from('contratos').upsert({ barbearia_id: b.id, cadeiras: x.cad, preco_proprio: x.prop, contato_nome: d.contato_nome.trim() || null, contato_fone: soDigitos(d.contato_fone) || null, inicio: d.inicio || null, obs: d.obs.trim() || null, atualizado_em: new Date().toISOString() }));
+        f.remove(); aviso('Salvo!'); admBarbearias(); }); };
+  });
 }
 async function admUsuarios(){
   const us = await q(sb.from('perfis').select('*').order('nome'));
@@ -3204,7 +3322,7 @@ async function admSistema(){
       <label>CPF ou CNPJ (MEI)</label><input name="documento" value="${esc(c.documento||'')}" maxlength="30">
       <label>E-mail de contato</label><input name="email" type="email" value="${esc(c.email||'')}" maxlength="100">
       <label>WhatsApp de vendas e suporte</label><input name="whatsapp" inputmode="tel" value="${esc(foneBR(c.whatsapp||''))}">
-      <label>Mensalidade anunciada (R$)</label><input name="preco_mensal" type="number" min="0" step="1" value="${c.preco_mensal ?? 49}">
+      <p class="mut peq">Preço do site, promoção e cadeiras ficam na aba <b>Preços</b>.</p>
       <button class="btn" style="margin-top:14px">Salvar</button></form>
       <h3 style="margin-top:22px">Página de vendas</h3><p class="mut peq" style="margin-top:0">Mande para barbearias interessadas. Tem a calculadora grátis do preço do corte e o botão de WhatsApp acima.</p>
       <div class="linha"><input readonly id="lnkVendas" value="${location.origin}${location.pathname}?p=vendas" style="flex:1;min-width:0"><button type="button" class="btn sec peq" id="bCopVendas">Copiar</button><a class="btn sec peq" href="?p=vendas" target="_blank">Abrir</a></div></div>
@@ -3215,7 +3333,7 @@ async function admSistema(){
   $('#bVerTermo').onclick = () => abrirModal(`<h2>Termo de uso</h2>${textoTermo(c)}<button class="btn" data-fechar style="width:100%;margin-top:10px">Fechar</button>`);
   $('#fCfg').onsubmit = (ev) => { ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target));
     comBotao(ev.target.querySelector('button'), async () => {
-      await q(sb.from('config_sistema').update({ responsavel: d.responsavel.trim() || null, documento: d.documento.trim() || null, email: d.email.trim() || null, whatsapp: soDigitos(d.whatsapp) || null, preco_mensal: Number(d.preco_mensal) || 0, atualizado_em: new Date().toISOString() }).eq('id', 1));
+      await q(sb.from('config_sistema').update({ responsavel: d.responsavel.trim() || null, documento: d.documento.trim() || null, email: d.email.trim() || null, whatsapp: soDigitos(d.whatsapp) || null, atualizado_em: new Date().toISOString() }).eq('id', 1));
       CFG = null; aviso('Salvo!'); }); };
 }
 async function admVersoes(){
@@ -3235,7 +3353,7 @@ async function admVersoes(){
 async function paginaVendas(){
   document.title = 'Agenda Barbearia · Agenda online para barbearias';
   const c = await carregarCfg();
-  const preco = Number(c.preco_mensal || 49);
+  const preco = Number(c.preco_mensal ?? 49), precoDe = Number(c.preco_de || 0), promo = precoDe > preco;
   const zap = c.whatsapp ? linkZap(c.whatsapp, 'Olá! Vi a página da Agenda Barbearia e quero testar grátis por 30 dias.') : null;
   const cta = (txt, cls = 'btn') => zap ? `<a class="${cls}" href="${zap}" target="_blank" rel="noopener">${txt}</a>` : `<a class="${cls}" href="./">${txt}</a>`;
   const itens = [
@@ -3285,7 +3403,9 @@ async function paginaVendas(){
         <div><b>Receba as marcações</b><p class="mut" style="margin:4px 0 0">O aviso chega no celular e a agenda se organiza sozinha.</p></div></div></section>
 
     <section><h2>Preço simples</h2><p class="mutG">Um valor por barbearia, com tudo incluído.</p>
-      <div class="vdPreco"><div class="mut">Plano completo</div><div class="valor">${reais(preco)}<small> /mês</small></div>
+      <div class="vdPreco">${promo && c.promo_texto ? `<span class="vdPromo">${esc(c.promo_texto)}</span>` : ''}<div class="mut">Plano completo</div>
+        ${promo ? `<div class="vdDe">de <s>${reais(precoDe)}</s> por</div>` : ''}<div class="valor">${reais(preco)}<small> /mês</small></div>
+        ${Number(c.preco_cadeira) > 0 ? `<div class="mut peq">Inclui ${cadTxt(c.cadeiras_incluidas || 1)}. Cada cadeira a mais: + ${reais(c.preco_cadeira)}/mês.</div>` : ''}
         <div class="mut peq">30 dias grátis para testar. Cancele quando quiser.</div>
         <ul><li>Página de marcação com a logo da sua barbearia</li><li>Agenda da equipe, folgas e almoço</li><li>Combos e vários serviços numa marcação</li><li>Avisos no celular e resumo do dia</li><li>Lembrete pelo WhatsApp e cliente troca pelo link</li><li>Clientes sumidos e importação de contatos</li><li>Custos, preço certo e resumo do mês</li><li>Suporte pelo chat dentro do sistema</li></ul>
         ${cta('Quero testar grátis')}</div></section>
