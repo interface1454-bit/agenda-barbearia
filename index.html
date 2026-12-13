@@ -364,7 +364,8 @@ body:not(.modoCliente) .tabela th{color:var(--txt2);text-transform:none;letter-s
 .vdShow button.on{background:var(--ouro);color:#1b1404;border-color:var(--ouro)}
 .vdTela{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--linha);background:#000}
 .vdTela img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;transition:opacity .25s}
-.vdTela figcaption{position:absolute;left:0;right:0;bottom:0;padding:60px 22px 18px;background:linear-gradient(180deg,transparent,#0a0806ee);font-size:17px}
+.vdTela figcaption{position:absolute;left:0;right:0;bottom:0;padding:60px 22px 18px;background:linear-gradient(180deg,transparent,#0a0806ee);font-size:17px;color:#f5eee4}
+.vdTela figcaption b{color:#f2c25a!important}
 .vdTela figcaption b{display:block;font-size:21px;color:var(--ouro2);margin-bottom:2px}
 .vdAD{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .vdAD>div{border-radius:14px;padding:20px;border:1px solid var(--linha);background:var(--card)}
@@ -373,18 +374,49 @@ body:not(.modoCliente) .tabela th{color:var(--txt2);text-transform:none;letter-s
 .vdAD li{padding:8px 0 8px 30px;position:relative;border-top:1px solid var(--linha);color:var(--txt2)}
 .vdAD li:first-child{border-top:0}
 .vdAD li::before{position:absolute;left:0;top:7px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700}
-.vdAD .antes li::before{content:'✕';background:#3a1f1a;color:var(--vermelho)}
+.vdAD .antes li::before{content:'✕';background:#d24a3424;color:var(--vermelho)}
 .vdAD .depois{border-color:var(--ouro)}
 .vdAD .depois li{color:var(--txt)}
-.vdAD .depois li::before{content:'✓';background:#1d3a2c;color:#5fd39a}
+.vdAD .depois li::before{content:'✓';background:#1f9d5c26;color:var(--verde)}
 .vdBarra{display:none}
+.cuIntro{color:var(--txt2);margin:0 0 12px;font-size:15px}
+.cuFrase{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--ouro);border-radius:14px;padding:16px;margin-bottom:12px;font-size:17px;line-height:1.45}
+.cuFrase .cuIc{color:var(--ouro2);flex-shrink:0;margin-top:2px}
+.cuAvanc{margin-top:12px} .cuAvanc summary{cursor:pointer;color:var(--ouro2);font-size:14px;padding:6px 0}
+.cuServ{border-left:4px solid var(--linha)} .cuServ.bom{border-left-color:#3f9a6e} .cuServ.atencao{border-left-color:var(--ouro)} .cuServ.ruim{border-left-color:var(--vermelho)}
+.cuTx{font-size:17px;line-height:1.45;margin:10px 0}
+.cuBom{color:var(--verde)} .cuRuim{color:var(--vermelho)}
+.cuSug{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#f2b33d1f;border:1px solid #c99a4b77;border-radius:10px;padding:10px 12px;font-size:15px}
+.vcBox{max-width:620px;margin:0 auto;background:var(--card);border:1px solid var(--linha);border-radius:18px;padding:24px}
+.vcTopo{display:flex;flex-direction:column;gap:8px;color:var(--txt2);font-size:14px}
+.vcTopo i{display:block;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--ouro) var(--p),var(--linha) var(--p))}
+.vcPerg{font-size:24px;line-height:1.25;margin:18px 0 6px}
+.vcDica{color:var(--txt2);margin:0 0 4px}
+.vcOps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.vcOp{min-height:58px;border-radius:14px;border:1.5px solid var(--linha);background:var(--bg2);color:var(--txt);font-size:19px;font-weight:700;cursor:pointer}
+.vcOp.on{border-color:var(--ouro);background:#f2b33d2e;color:var(--ouro2)}
+.vcOutro{display:block;color:var(--txt2);font-size:15px}
+.vcOutro span{display:flex;align-items:center;gap:8px;margin-top:6px}
+.vcOutro input{flex:1;min-width:0;font-size:20px;padding:12px}
+.vcOutro b{font-size:18px;color:var(--txt)}
+.vcNav{display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap}
+.vcNav .btn{padding:14px 20px;font-size:16px;text-decoration:none}
+.vcFrase{font-size:22px;line-height:1.45;margin:18px 0}
+.vcBom{color:var(--verde)} .vcRuim{color:var(--vermelho)}
+.vcCards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.vcCards>div{background:var(--bg2);border:1px solid var(--linha);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:2px}
+.vcCards small{color:var(--txt2);font-size:13px} .vcCards b{font-size:clamp(20px,5.5vw,26px);white-space:nowrap}
+.vcCards .alertaPreco{border-color:var(--ouro)} .vcCards .alertaPreco b{color:var(--ouro2)}
+.vcComo{margin-top:14px;color:var(--txt2)} .vcComo summary{cursor:pointer;color:var(--ouro2)} .vcComo p{margin:8px 0 0;font-size:15px}
+@media (max-width:800px){.vcBox{padding:18px} .vcPerg{font-size:22px} .vcFrase{font-size:20px} .vcNav .btn{flex:1;text-align:center}}
 @media (max-width:800px){
   .vdHero img{aspect-ratio:1/1;object-position:62% 78%}
   .vdShow{grid-template-columns:1fr 1fr}
   .vdTela img{aspect-ratio:4/3;object-position:100% 50%}
-  .vdTela figcaption{position:static;font-size:15px;padding:14px 16px 16px;background:var(--card)}
+  .vdTela figcaption{position:static;font-size:15px;padding:14px 16px 16px;background:var(--card);color:var(--txt)}
+  .vdTela figcaption b{color:var(--ouro2)!important}
   .vdAD{grid-template-columns:1fr}
-  .vdBarra{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#14100df2;border-top:1px solid var(--linha);gap:10px;backdrop-filter:blur(8px)}
+  .vdBarra{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--bg2);border-top:1px solid var(--linha);gap:10px;box-shadow:0 -6px 20px #0003}
   .vdBarra .btn{flex:1;min-width:0;text-align:center;padding:14px 8px;font-size:16px;text-decoration:none}
   .vd{padding-bottom:90px}
 }
@@ -827,6 +859,7 @@ body:not(.modoCliente) .barra i{background:linear-gradient(90deg,#eba92e,#ffd27a
   .lgNovo .vitrine .legenda{padding-bottom:52px} .lgNovo .pontos{bottom:38px}
 }
 /* ===== 1.26 tema claro (padrão nas telas internas, login e suporte). Creme + madeira + dourado. Em Conta dá para voltar ao escuro. ===== */
+html:has(body.claro:not(.modoCliente)){background:#f7f2ea}
 body.claro:not(.modoCliente){--bg:#f7f2ea;--bg2:#efe6d8;--card:#fffdf9;--linha:#e2d6c4;--txt:#2b2119;--txt2:#6e5f50;--ouro:#c98a14;--ouro2:#a8700a;--verde:#1f9d5c;--vermelho:#d24a34;--azul:#2f7fd0;--cinza:#8b7e70;
   background:radial-gradient(1100px 520px at 85% -12%,#f2b33d26,transparent 60%),radial-gradient(900px 500px at -15% 110%,#2fc27a12,transparent 60%),#f7f2ea!important;color:var(--txt);color-scheme:light}
 body.claro:not(.modoCliente) .card,body.claro:not(.modoCliente) .mLista{background:#fffdf9!important;border-color:var(--linha)!important;box-shadow:0 1px 2px #5a3a1a0f,0 8px 24px -14px #5a3a1a40!important}
@@ -939,7 +972,7 @@ body.claro .vitrine{color:#fff} body.claro .vitrine .legenda h2{color:#fff} body
 
 <script>
 // ================== CONFIGURAÇÃO ==================
-const VERSAO = '1.30';
+const VERSAO = '1.31';
 const SUPABASE_URL = 'https://fpuwocbfybenpfctsblb.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_uda-g2RRbWfzwEEnjP6BHQ_zQK0X0LY'; // chave pública (pode ficar no site)
 const DOMINIO = 'usuarios.agenda-barbearia.app'; // login por usuário vira e-mail interno
@@ -2595,25 +2628,27 @@ async function telaCustos(){
   const minMes = minSemana * 52 / 12;
   const servAtivos = servs.filter(x => x.ativo);
   $('#conteudo').innerHTML = `
-    <p class="mut peq" style="margin-top:0">Preencha o que a barbearia gasta todo mês. O sistema divide esses custos pelo tempo de cadeira e mostra quanto custa cada serviço, o lucro e um preço sugerido. Só o dono vê esta tela. <b>É uma sugestão de cálculo: a decisão do preço é sua.</b></p>
-    <div class="grade g4" id="cTotais" style="margin-bottom:12px"></div>
+    <div class="cuIntro">Coloque as contas do mês e a comissão. O sistema mostra, em cada serviço, <b>quanto ele te custa e quanto sobra para você</b>. Só o dono vê esta tela. É uma sugestão: a decisão do preço é sua.</div>
+    <div id="cTotais" class="cuFrase"></div>
     <div class="grade g2">
-      <div class="card"><h3>Custos fixos do mês</h3><p class="mut peq" style="margin-top:0">O que você paga todo mês, tendo cliente ou não.</p>
+      <div class="card"><h3>1. Contas do mês</h3><p class="mut peq" style="margin-top:0">O que você paga todo mês, tendo cliente ou não. Deixe em branco o que não tem.</p>
         <div id="cFixos">${C.fixos.map(f => linhaFixo(f)).join('')}</div>
-        <button class="btn sec peq" id="bMaisFixo" style="margin-top:8px">+ Outro custo</button>
+        <button class="btn sec peq" id="bMaisFixo" style="margin-top:8px">+ Outra conta</button>
         <div class="linha entre" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--linha)"><b>Total por mês</b><b id="cTotFixo"></b></div></div>
-      <div class="card"><h3>Como a barbearia trabalha</h3>
-        <div class="grade g2" style="gap:0 12px">
-          <div><label>Cadeiras atendendo</label><input class="cIn" id="cCad" type="number" min="1" max="50" value="${C.cadeiras}"></div>
-          <div><label>Ocupação esperada (%)</label><input class="cIn" id="cOcu" type="number" min="1" max="100" value="${C.ocupacao}"></div>
-          <div><label>Comissão do barbeiro (%)</label><input class="cIn" id="cCom" type="number" min="0" max="90" step="0.5" value="${C.comissao}"></div>
-          <div><label>Taxa da maquininha (%)</label><input class="cIn" id="cMaq" type="number" min="0" max="30" step="0.1" value="${C.maquininha}"></div>
-          <div><label>Imposto (%)</label><input class="cIn" id="cImp" type="number" min="0" max="40" step="0.1" value="${C.imposto}"></div>
-          <div><label>Lucro que você quer (%)</label><input class="cIn" id="cMar" type="number" min="0" max="80" step="1" value="${C.margem}"></div>
-        </div>
-        <p class="mut peq">Horas abertas no mês (pela tela Minha barbearia, sem o almoço): <b>${Math.round(minMes/60)} h</b> por cadeira. Ocupação = quanto desse tempo tem cliente de verdade (60% é um bom chute no começo). Se a comissão já inclui tudo o que o barbeiro recebe, deixe o pró-labore só com o seu salário.</p></div>
+      <div class="card"><h3>2. Sua equipe</h3>
+        <label>Quantos barbeiros atendem ao mesmo tempo?</label><input class="cIn" id="cCad" type="number" min="1" max="50" value="${C.cadeiras}">
+        <label>Quanto do serviço fica com o barbeiro? (%)</label><input class="cIn" id="cCom" type="number" min="0" max="90" step="0.5" value="${C.comissao}">
+        <p class="mut peq" style="margin:6px 0 0">Se você trabalha sozinho, coloque 0.</p>
+        <details class="cuAvanc"><summary>Ajustes avançados (pode deixar como está)</summary>
+          <div class="grade g2" style="gap:0 12px">
+            <div><label>Cadeira ocupada (%)</label><input class="cIn" id="cOcu" type="number" min="1" max="100" value="${C.ocupacao}"></div>
+            <div><label>Taxa da maquininha (%)</label><input class="cIn" id="cMaq" type="number" min="0" max="30" step="0.1" value="${C.maquininha}"></div>
+            <div><label>Imposto (%)</label><input class="cIn" id="cImp" type="number" min="0" max="40" step="0.1" value="${C.imposto}"></div>
+            <div><label>Lucro que você quer (%)</label><input class="cIn" id="cMar" type="number" min="0" max="80" step="1" value="${C.margem}"></div>
+          </div>
+          <p class="mut peq">Cadeira ocupada = quanto do tempo aberto tem cliente de verdade (60% é um bom chute). A barbearia fica aberta <b>${Math.round(minMes/60)} h</b> por mês, sem o almoço.</p></details></div>
     </div>
-    <h3 style="margin:18px 0 8px">Custo, lucro e preço sugerido por serviço</h3>
+    <h3 style="margin:18px 0 8px">3. Quanto sobra em cada serviço</h3>
     <div class="grade g2" id="cServ"></div>
     <div class="linha" style="margin-top:16px"><button class="btn" id="bSalvaCustos">Salvar custos</button><span class="mut peq">Os números mudam na hora enquanto você digita; salve para guardar.</span></div>`;
   const ler = () => ({
@@ -2637,21 +2672,18 @@ async function telaCustos(){
     const precoMed = servAtivos.length ? servAtivos.reduce((t, x) => t + Number(x.preco), 0) / servAtivos.length : 0;
     const atend = contribMed > 0 ? Math.ceil(totFixo / contribMed) : null;
     const diasMes = hs.filter(h => h.ativo).length * 52 / 12;
-    $('#cTotais').innerHTML = `
-      <div class="card"><div class="mut peq">Custo fixo por hora de cadeira</div><div class="num">${reais(porMin * 60)}</div><div class="mut peq">${reais(porMin)} por minuto</div></div>
-      <div class="card"><div class="mut peq">Atendimentos para pagar as contas</div><div class="num">${atend ?? '-'}</div><div class="mut peq">${atend ? `por mês · cerca de ${Math.ceil(atend / Math.max(1, diasMes))} por dia` : 'preencha os custos'}</div></div>
-      <div class="card"><div class="mut peq">Faturamento mínimo no mês</div><div class="num">${atend ? reais(atend * precoMed) : '-'}</div><div class="mut peq">para empatar (sem lucro)</div></div>
-      <div class="card"><div class="mut peq">Custos fixos</div><div class="num">${reais(totFixo)}</div><div class="mut peq">por mês</div></div>`;
-    $('#cServ').innerHTML = servs.map(s => { const x = conta(s); const ruim = x.lucro < 0; const abaixo = x.sug !== null && Number(s.preco) < x.sug;
-      return `<div class="card"><div class="linha entre"><h3 style="margin:0">${esc(s.nome)}${s.ativo ? '' : ' <span class="selo s-cancelado">Oculto</span>'}</h3><span class="mut peq">${s.duracao_min} min</span></div>
-        <div class="linha entre peq" style="margin-top:10px"><span>Material gasto (lâmina, toalha, produto)</span><input class="cMat cIn" data-s="${s.id}" type="number" min="0" step="0.5" value="${x.mat || ''}" placeholder="0,00" style="width:100px;padding:6px 8px"></div>
-        <div class="linha entre peq" style="margin-top:6px"><span>Parte do custo fixo (${s.duracao_min} min)</span><span>${reais(x.fixo)}</span></div>
-        <div class="linha entre peq" style="margin-top:6px"><span>Custo antes de comissão e taxas</span><b>${reais(x.custo)}</b></div>
-        <div class="linha entre peq" style="margin-top:6px"><span>Preço atual</span><b>${reais(s.preco)}</b></div>
-        <div class="linha entre peq" style="margin-top:6px"><span>Lucro por atendimento</span><b style="color:${ruim ? 'var(--vermelho)' : 'var(--verde)'}">${reais(x.lucro)} (${x.lucroPct.toFixed(0)}%)</b></div>
-        <div class="linha entre" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--linha)"><span>Preço mínimo sugerido<br><span class="mut peq">para ter ${n2($('#cMar').value)}% de lucro</span></span>
-          ${x.sug === null ? '<span class="peq" style="color:var(--vermelho);text-align:right">Comissão, taxas e lucro<br>somam demais</span>' : `<div class="linha"><b class="num" style="font-size:22px;color:${abaixo ? 'var(--ouro2)' : 'var(--txt)'}">${reais(Math.ceil(x.sug))}</b>${abaixo ? `<button class="btn sec peq" data-usar="${s.id}" data-v="${Math.ceil(x.sug)}">Usar</button>` : ''}</div>`}</div>
-        ${ruim ? '<p class="peq" style="color:var(--vermelho);margin:8px 0 0">Esse serviço está dando prejuízo com o preço atual.</p>' : abaixo ? '<p class="peq mut" style="margin:8px 0 0">Preço atual abaixo do sugerido: o lucro fica menor do que você quer.</p>' : (x.sug !== null ? '<p class="peq" style="color:var(--verde);margin:8px 0 0">✓ Seu preço já cobre os custos e o lucro que você quer.</p>' : '')}
+    $('#cTotais').innerHTML = totFixo > 0 && atend
+      ? `<span class="cuIc">${ICONE('<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>')}</span><div>Suas contas somam <b>${reais(totFixo)}</b> por mês. Para pagar tudo, a barbearia precisa de <b>${atend} atendimentos no mês</b>, uns <b>${Math.ceil(atend / Math.max(1, diasMes))} por dia</b>. Depois disso, cada atendimento a mais vira lucro.</div>`
+      : `<span class="cuIc">${ICONE('<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>')}</span><div>Comece colocando as contas do mês aqui embaixo (aluguel, luz, água...). As contas aparecem na hora.</div>`;
+    $('#cServ').innerHTML = servs.map(s => { const x = conta(s); const preco = Number(s.preco); const ruim = x.lucro < 0; const abaixo = x.sug !== null && preco < x.sug;
+      const custoTotal = preco - x.lucro; const sug = x.sug === null ? null : Math.ceil(x.sug);
+      return `<div class="card cuServ ${ruim ? 'ruim' : abaixo ? 'atencao' : 'bom'}"><div class="linha entre"><h3 style="margin:0">${esc(s.nome)}${s.ativo ? '' : ' <span class="selo s-cancelado">Oculto</span>'}</h3><span class="mut peq">${s.duracao_min} min · ${reais(preco)}</span></div>
+        <p class="cuTx">Cada ${esc(s.nome.toLowerCase())} te custa <b>${reais(custoTotal)}</b>. Cobrando <b>${reais(preco)}</b>, ${ruim ? `você <b class="cuRuim">perde ${reais(-x.lucro)}</b>.` : `sobram <b class="cuBom">${reais(x.lucro)}</b> para você.`}</p>
+        ${sug === null ? '<p class="peq" style="color:var(--vermelho);margin:0">A comissão e as taxas somam demais. Abra os ajustes avançados e confira as porcentagens.</p>'
+          : abaixo ? `<div class="cuSug"><span>Para ter ${n2($('#cMar').value)}% de lucro, cobre pelo menos <b>${reais(sug)}</b>.</span><button class="btn sec peq" data-usar="${s.id}" data-v="${sug}">Usar ${reais(sug)}</button></div>`
+          : '<p class="peq cuBom" style="margin:0">Preço bom: dá lucro e cobre os custos.</p>'}
+        <details class="cuAvanc"><summary>Gasta produto neste serviço?</summary><div class="linha entre peq" style="margin-top:8px"><span>Lâmina, toalha, produto (R$)</span><input class="cMat cIn" data-s="${s.id}" type="number" min="0" step="0.5" value="${x.mat || ''}" placeholder="0,00" style="width:100px;padding:6px 8px"></div>
+          <p class="mut peq" style="margin:6px 0 0">Na conta: ${reais(x.fixo)} das contas do mês + ${reais(x.mat)} de produto + ${reais(custoTotal - x.custo)} de comissão e taxas.</p></details>
       </div>`; }).join('') || '<div class="card vazio">Cadastre serviços na tela Serviços.</div>';
     document.querySelectorAll('.cMat').forEach(i => i.oninput = () => { C.materiais = { ...C.materiais, [i.dataset.s]: i.value }; agendaCalc(i); });
     document.querySelectorAll('[data-usar]').forEach(b => b.onclick = () => comBotao(b, async () => {
@@ -3164,20 +3196,8 @@ async function paginaVendas(){
     <section><h2>Tudo que a barbearia precisa, sem complicação</h2><p class="mutG">Feito para quem passa o dia na cadeira, não no computador.</p>
       <div class="vdGrade">${itens.map(([i, t, d]) => `<div class="vdItem"><div class="ic">${i}</div><h3>${t}</h3><p>${d}</p></div>`).join('')}</div></section>
 
-    <section id="calc"><h2>Calculadora grátis: quanto custa o seu corte?</h2><p class="mutG">Preencha com os números da sua barbearia. Nada é salvo, a conta é feita aqui no seu celular.</p>
-      <div class="vdCalc"><div class="campos">
-        <div style="grid-column:1/-1"><label>Gastos fixos do mês (aluguel, luz, água, internet, contador…)</label><input class="vc" id="vFixos" type="number" inputmode="decimal" value="3000" min="0"></div>
-        <div><label>Cadeiras</label><input class="vc" id="vCad" type="number" value="2" min="1"></div>
-        <div><label>Dias abertos por semana</label><input class="vc" id="vDias" type="number" value="6" min="1" max="7"></div>
-        <div><label>Horas abertas por dia</label><input class="vc" id="vHoras" type="number" value="9" min="1" max="24"></div>
-        <div><label>Duração do corte (min)</label><input class="vc" id="vDur" type="number" value="30" min="5"></div>
-        <div><label>Preço que você cobra (R$)</label><input class="vc" id="vPreco" type="number" inputmode="decimal" value="35" min="0"></div>
-        <div><label>Produto por corte (R$)</label><input class="vc" id="vMat" type="number" inputmode="decimal" value="2" min="0"></div>
-        <div><label>Comissão do barbeiro (%)</label><input class="vc" id="vCom" type="number" value="40" min="0" max="90"></div>
-        <div><label>Taxa da maquininha (%)</label><input class="vc" id="vMaq" type="number" value="3" min="0" max="20"></div>
-        <div><label>Faltas por semana</label><input class="vc" id="vFal" type="number" value="4" min="0"></div>
-        <div><label>Cadeira ocupada (%)</label><input class="vc" id="vOcu" type="number" value="60" min="5" max="100"></div>
-      </div><div class="vdRes" id="vRes"></div></div></section>
+    <section id="calc"><h2>Calculadora grátis: quanto sobra no seu corte?</h2><p class="mutG">São 5 perguntas rápidas. Já deixamos valores comuns marcados: troque pelos seus se quiser. Nada é salvo.</p>
+      <div class="vcBox" id="vcBox"></div></section>
 
     <section><h2>Como começar</h2><p class="mutG">Em poucos minutos a sua barbearia está recebendo marcações.</p>
       <div class="vdPassos"><div><b>Chame no WhatsApp</b><p class="mut" style="margin:4px 0 0">A gente cria o seu acesso e cadastra serviços, preços e equipe com você.</p></div>
@@ -3206,30 +3226,51 @@ async function paginaVendas(){
     const im = $('#vtImg'); im.style.opacity = .2;
     setTimeout(() => { im.src = t[1]; im.alt = t[2]; $('#vtTx').innerHTML = `<b>${t[2]}</b>${t[3]}`; im.style.opacity = 1; }, 150);
   });
-  const calc = () => {
-    const v = (id) => Math.max(0, Number($('#' + id).value) || 0);
-    const minMes = v('vHoras') * 60 * v('vDias') * 52 / 12;
-    const ocup = Math.min(1, Math.max(.05, v('vOcu') / 100));
-    const capCortes = v('vDur') ? (minMes * Math.max(1, v('vCad')) * ocup) / v('vDur') : 0;
-    const fixoCorte = capCortes ? v('vFixos') / capCortes : 0;
-    const taxas = (v('vCom') + v('vMaq')) / 100;
-    const custo = fixoCorte + v('vMat') + v('vPreco') * taxas;
-    const lucro = v('vPreco') - custo;
-    const den = 1 - taxas - 0.06 - 0.20; // 6% de imposto (MEI/Simples aproximado) e 20% de lucro
-    const sugerido = den > 0 ? (fixoCorte + v('vMat')) / den : 0;
-    const contrib = v('vPreco') * (1 - taxas) - v('vMat');
-    const equil = contrib > 0 ? Math.ceil(v('vFixos') / contrib) : 0;
-    const perdaFaltas = v('vFal') * v('vPreco') * 52 / 12;
-    $('#vRes').innerHTML = `
-      <div class="lin"><span>Custo de cada corte<br><small class="mut">aluguel e contas rateados + produto + comissão + maquininha</small></span><b>${reais(custo)}</b></div>
-      <div class="lin"><span>Sobra por corte</span><b style="color:${lucro >= 0 ? 'var(--verde)' : 'var(--vermelho)'}">${reais(lucro)}</b></div>
-      <div class="lin destaque"><span>Preço mínimo sugerido<br><small class="mut">com 6% de imposto e 20% de lucro</small></span><b>${sugerido ? reais(Math.ceil(sugerido)) : '—'}</b></div>
-      <div class="lin"><span>Cortes no mês para pagar as contas</span><b>${equil || '—'}</b></div>
-      ${perdaFaltas > 0 ? `<div class="alerta">Com ${v('vFal')} falta${v('vFal') > 1 ? 's' : ''} por semana você deixa de ganhar cerca de <b>${reais(perdaFaltas)}</b> por mês. Confirmação pelo WhatsApp e o cliente trocando o horário sozinho ajudam a recuperar parte disso.</div>` : ''}
-      <div style="margin-top:14px">${cta('Quero isso na minha barbearia', 'btn')}</div>`;
+  // Calculadora simples: uma pergunta por vez, em palavras do dia a dia. Maquininha (3%), produto (R$ 2), imposto (6%) e lucro desejado (20%) já vêm embutidos.
+  const VC = { contas: 3000, cortes: 12, dias: 6, preco: 35, comissao: 40 };
+  const perguntas = [
+    { k:'contas', t:'Quanto você paga de contas por mês?', d:'Some aluguel, luz, água, internet e o que mais paga todo mês, tendo cliente ou não.', pre:'R$', op:[1500, 3000, 5000, 8000], fmt: v => reais(v).replace(',00','') },
+    { k:'cortes', t:'Quantos clientes você atende por dia, mais ou menos?', d:'Conte a barbearia toda, somando todos os barbeiros.', op:[6, 12, 20, 30], fmt: v => v + ' por dia' },
+    { k:'dias', t:'Quantos dias por semana a barbearia abre?', op:[5, 6, 7], fmt: v => v + ' dias' },
+    { k:'preco', t:'Quanto você cobra pelo corte?', pre:'R$', op:[25, 35, 45, 60], fmt: v => reais(v).replace(',00','') },
+    { k:'comissao', t:'Quanto do corte fica com o barbeiro?', d:'É a comissão. Se você trabalha sozinho, escolha "Trabalho sozinho".', op:[0, 40, 50, 60], fmt: v => v ? v + '% fica com ele' : 'Trabalho sozinho', pos:'%' },
+  ];
+  let passo = 0;
+  const contaVC = () => {
+    const cortesMes = Math.max(1, VC.cortes * VC.dias * 52 / 12);
+    const contasPorCorte = VC.contas / cortesMes;
+    const taxas = VC.comissao / 100 + 0.03; // comissão + maquininha
+    const custo = contasPorCorte + 2 + VC.preco * taxas; // + R$ 2 de produto
+    const sobra = VC.preco - custo;
+    const den = 1 - taxas - 0.06 - 0.20;
+    const minimo = den > 0 ? Math.ceil((contasPorCorte + 2) / den) : 0;
+    return { cortesMes, custo, sobra, minimo, sobraMes: sobra * cortesMes };
   };
-  document.querySelectorAll('.vc').forEach(i => i.oninput = calc);
-  calc();
+  const desenharVC = () => {
+    const box = $('#vcBox');
+    if (passo < perguntas.length) {
+      const P = perguntas[passo], v = VC[P.k];
+      box.innerHTML = `<div class="vcTopo"><span>Pergunta ${passo + 1} de ${perguntas.length}</span><i style="--p:${(passo + 1) / perguntas.length * 100}%"></i></div>
+        <h3 class="vcPerg">${P.t}</h3>${P.d ? `<p class="vcDica">${P.d}</p>` : ''}
+        <div class="vcOps">${P.op.map(o => `<button type="button" class="vcOp${o === v ? ' on' : ''}" data-op="${o}">${P.fmt(o)}</button>`).join('')}</div>
+        <label class="vcOutro">Ou escreva o seu número:<span>${P.pre ? `<b>${P.pre}</b>` : ''}<input id="vcIn" type="number" inputmode="decimal" min="0" value="${v}">${P.pos ? `<b>${P.pos}</b>` : ''}</span></label>
+        <div class="vcNav">${passo ? '<button type="button" class="btn sec" id="vcVolta">◀ Voltar</button>' : '<span></span>'}<button type="button" class="btn" id="vcVai">${passo === perguntas.length - 1 ? 'Ver o resultado' : 'Próxima ▶'}</button></div>`;
+      box.querySelectorAll('[data-op]').forEach(b => b.onclick = () => { VC[P.k] = Number(b.dataset.op); passo++; desenharVC(); });
+      $('#vcIn').oninput = (e) => { VC[P.k] = Math.max(0, Number(e.target.value) || 0); box.querySelectorAll('[data-op]').forEach(b => b.classList.toggle('on', Number(b.dataset.op) === VC[P.k])); };
+      $('#vcVai').onclick = () => { passo++; desenharVC(); };
+      if ($('#vcVolta')) $('#vcVolta').onclick = () => { passo--; desenharVC(); };
+      return;
+    }
+    const r = contaVC(), bom = r.sobra > 0, cobraPouco = VC.preco < r.minimo;
+    box.innerHTML = `<div class="vcTopo"><span>Resultado</span><i style="--p:100%"></i></div>
+      <p class="vcFrase">Cada corte te custa <b>${reais(r.custo)}</b>.<br>Cobrando <b>${reais(VC.preco)}</b>, ${bom ? `sobram <b class="vcBom">${reais(r.sobra)}</b> para você em cada corte.` : `você <b class="vcRuim">perde ${reais(-r.sobra)}</b> em cada corte.`}</p>
+      <div class="vcCards"><div><small>No mês ${bom ? 'sobram' : 'faltam'}</small><b class="${bom ? 'vcBom' : 'vcRuim'}">${reais(Math.abs(r.sobraMes))}</b><small>com ${Math.round(r.cortesMes)} clientes</small></div>
+        <div class="${cobraPouco ? 'alertaPreco' : ''}"><small>Preço mínimo para ter lucro</small><b>${r.minimo ? reais(r.minimo) : '—'}</b><small>${cobraPouco ? 'você está cobrando abaixo' : 'seu preço está bom'}</small></div></div>
+      <details class="vcComo"><summary>Como chegamos nesse número?</summary><p>Dividimos as contas do mês pelos clientes do mês (${reais(VC.contas / r.cortesMes)} por corte), somamos R$ 2 de produto, a parte do barbeiro (${VC.comissao}%) e 3% da maquininha. O preço mínimo já guarda 6% para imposto e 20% de lucro.</p></details>
+      <div class="vcNav"><button type="button" class="btn sec" id="vcDeNovo">Refazer a conta</button>${cta('Quero isso na minha barbearia', 'btn')}</div>`;
+    $('#vcDeNovo').onclick = () => { passo = 0; desenharVC(); };
+  };
+  desenharVC();
 }
 
 // ================== PÁGINA PÚBLICA (cliente marca horário) ==================
