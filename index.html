@@ -163,6 +163,12 @@ input,select,textarea{background:#18120f;border-color:#43362d}
 /* ===== página do cliente: simples, letras e botões grandes ===== */
 .modoCliente{font-size:18px}
 .cli{max-width:520px}
+.pub .capa.cliCapa[style]{background-position:center;background-size:cover}
+.cliLogo{width:88px;height:88px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 12px;border:3px solid var(--ouro);background:#fff}
+.fotosB{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.fotosB label.btn{display:inline-block;margin:8px 0 0}
+.fotoLogo{width:96px;height:96px;border-radius:50%;background:var(--bg2) center/cover;border:1px solid var(--linha);display:grid;place-items:center;color:var(--txt2);font-size:13px}
+.fotoCapa{width:100%;aspect-ratio:2/1;max-width:320px;border-radius:10px;background:var(--bg2) center/cover;border:1px solid var(--linha);display:grid;place-items:center;color:var(--txt2);font-size:13px}
 .cliCapa h1{font-size:26px;margin:0} .cliEnd{color:var(--txt2);font-size:16px;margin-top:6px}
 .cliTopo{display:flex;justify-content:space-between;align-items:center;margin-top:14px;min-height:44px}
 .cliVoltar{background:none;border:1px solid #4a3c32;color:var(--txt);font-size:18px;padding:10px 16px;border-radius:12px;cursor:pointer}
@@ -404,7 +410,7 @@ body:not(.modoCliente) .barra{background:#100e0d} body:not(.modoCliente) .barra 
 
 <script>
 // ================== CONFIGURAÇÃO ==================
-const VERSAO = '1.11';
+const VERSAO = '1.12';
 const SUPABASE_URL = 'https://fpuwocbfybenpfctsblb.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_uda-g2RRbWfzwEEnjP6BHQ_zQK0X0LY'; // chave pública (pode ficar no site)
 const DOMINIO = 'usuarios.agenda-barbearia.app'; // login por usuário vira e-mail interno
@@ -1337,6 +1343,19 @@ async function montarQR(link){
   } catch(_) { const box = $('#qrBox'); if (box) box.innerHTML = '<span class="peq" style="color:#333">QR indisponível</span>'; }
 }
 const linkPublico = (b = BARB) => `${location.origin}${location.pathname}?b=${b.slug}`;
+// Reduz e recorta a foto no próprio celular antes de enviar (fica leve e no formato certo)
+async function reduzirFoto(arq, [w, h]){
+  if (!/^image\//.test(arq.type)) throw new Error('Escolha um arquivo de imagem (foto).');
+  const url = URL.createObjectURL(arq);
+  try {
+    const img = await new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => erro(new Error('Não foi possível abrir essa foto. Tente outra.')); i.src = url; });
+    const k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+    const sw = w / k, sh = h / k, sx = (img.naturalWidth - sw) / 2, sy = (img.naturalHeight - sh) / 2;
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+    return await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.85));
+  } finally { URL.revokeObjectURL(url); }
+}
 async function telaConfig(){
   cacheBase = {};
   const hs = await q(sb.from('horarios_funcionamento').select('*').eq('barbearia_id', BARB.id));
@@ -1362,7 +1381,14 @@ async function telaConfig(){
       <label>Instagram (sem @)</label><input name="instagram" value="${esc(BARB.instagram||'')}" maxlength="40" ${podeEditar?'':'disabled'}>
       <label>Cliente pode cancelar ou trocar pelo link até quantas horas antes</label><input name="cancelar_ate_horas" type="number" min="0" max="48" value="${BARB.cancelar_ate_horas ?? 2}" ${podeEditar?'':'disabled'}>
       <label>Sobre (aparece na página)</label><textarea name="sobre" rows="3" maxlength="300" ${podeEditar?'':'disabled'}>${esc(BARB.sobre||'')}</textarea>
-      ${podeEditar?'<button class="btn" style="margin-top:14px">Salvar dados</button>':''}</form></div>
+      ${podeEditar?'<button class="btn" style="margin-top:14px">Salvar dados</button>':''}</form>
+      ${podeEditar ? `<h3 style="margin-top:22px">Logo e foto da página</h3><p class="mut peq" style="margin-top:0">Aparecem no topo da página onde o cliente marca. Use foto da sua barbearia, sem texto por cima.</p>
+      <div class="fotosB">
+        <div><div class="fotoLogo" style="${BARB.logo_url ? `background-image:url('${esc(BARB.logo_url)}')` : ''}">${BARB.logo_url ? '' : 'Logo'}</div>
+          <label class="btn sec peq">Trocar logo<input type="file" accept="image/*" id="upLogo" hidden></label>${BARB.logo_url ? '<button type="button" class="lnk peq" id="tiraLogo">Tirar</button>' : ''}</div>
+        <div style="flex:1;min-width:0"><div class="fotoCapa" style="${BARB.capa_url ? `background-image:url('${esc(BARB.capa_url)}')` : ''}">${BARB.capa_url ? '' : 'Foto de capa'}</div>
+          <label class="btn sec peq">Trocar foto de capa<input type="file" accept="image/*" id="upCapa" hidden></label>${BARB.capa_url ? '<button type="button" class="lnk peq" id="tiraCapa">Tirar</button>' : ''}</div>
+      </div>` : ''}</div>
     <div class="card"><h3>Horário de funcionamento</h3><form id="fH">
       ${[1,2,3,4,5,6,0].map(d => { const x = h(d); return `<div class="linha" style="margin:8px 0;flex-wrap:nowrap">
         <label style="margin:0;width:92px;flex-shrink:0;color:var(--txt)"><input type="checkbox" name="a${d}" ${x.ativo?'checked':''} style="width:auto" ${podeEditar?'':'disabled'}> ${DIAS[d]}</label>
@@ -1376,6 +1402,24 @@ async function telaConfig(){
   montarQR(link);
   $('#bCopiar').onclick = async () => { try { await navigator.clipboard.writeText(link); aviso('Link copiado!'); } catch(_) { $('#iLink').select(); aviso('Selecione e copie o link.'); } };
   if (!podeEditar) return;
+  const trocarFoto = (campo) => async (ev) => {
+    const arq = ev.target.files[0]; if (!arq) return;
+    const lbl = ev.target.closest('label'); const txt = lbl.firstChild.textContent; lbl.firstChild.textContent = 'Enviando...';
+    try {
+      const blob = await reduzirFoto(arq, campo === 'logo_url' ? [400, 400] : [1200, 600]);
+      const nome = `${BARB.id}/${campo === 'logo_url' ? 'logo' : 'capa'}-${Date.now()}.jpg`;
+      const { error } = await sb.storage.from('barbearias').upload(nome, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+      if (error) throw error;
+      const url = sb.storage.from('barbearias').getPublicUrl(nome).data.publicUrl;
+      await q(sb.from('barbearias').update({ [campo]: url }).eq('id', BARB.id));
+      BARB[campo] = url; aviso('Foto atualizada!'); telaConfig();
+    } catch (e) { aviso(erroAmigavel(e), true); lbl.firstChild.textContent = txt; }
+  };
+  const tirarFoto = (campo) => async () => { await q(sb.from('barbearias').update({ [campo]: null }).eq('id', BARB.id)); BARB[campo] = null; aviso('Foto retirada da página.'); telaConfig(); };
+  if ($('#upLogo')) $('#upLogo').onchange = trocarFoto('logo_url');
+  if ($('#upCapa')) $('#upCapa').onchange = trocarFoto('capa_url');
+  if ($('#tiraLogo')) $('#tiraLogo').onclick = tirarFoto('logo_url');
+  if ($('#tiraCapa')) $('#tiraCapa').onclick = tirarFoto('capa_url');
   $('#fB').onsubmit = (ev) => { ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target));
     comBotao(ev.target.querySelector('button'), async () => {
       const reg = { nome: d.nome.trim(), whatsapp: soDigitos(d.whatsapp) || null, endereco: d.endereco.trim() || null, instagram: d.instagram.replace('@','').trim() || null, sobre: d.sobre.trim() || null, cancelar_ate_horas: Math.min(48, Math.max(0, parseInt(d.cancelar_ate_horas) || 0)) };
@@ -1637,7 +1681,7 @@ async function paginaPublica(slug){
   const mascara = (v) => { const d = soDigitos(v).slice(0,11); if (d.length > 6) return `(${d.slice(0,2)}) ${d.slice(2, d.length===11?7:6)}-${d.slice(d.length===11?7:6)}`; if (d.length > 2) return `(${d.slice(0,2)}) ${d.slice(2)}`; return d; };
 
   $('#raiz').innerHTML = `<div class="pub cli">
-    <div class="capa cliCapa"><div class="ic">${esc(iniciais)}</div><h1>${esc(B.nome)}</h1>
+    <div class="capa cliCapa"${B.capa_url ? ` style="background-image:linear-gradient(180deg,#140e0a88,#14100d),url('${esc(B.capa_url)}')"` : ''}>${B.logo_url ? `<img class="cliLogo" src="${esc(B.logo_url)}" alt="">` : `<div class="ic">${esc(iniciais)}</div>`}<h1>${esc(B.nome)}</h1>
       ${B.endereco ? `<div class="cliEnd">📍 ${esc(B.endereco)}</div>` : ''}</div>
     <div id="fluxo"></div>
     ${zapBarb ? `<a class="cliZapAjuda" target="_blank" href="${zapBarb}">Prefere falar com uma pessoa?<br><b>Toque aqui para chamar no WhatsApp</b></a>` : ''}
