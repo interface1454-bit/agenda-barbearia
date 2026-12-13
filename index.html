@@ -406,6 +406,34 @@ body:not(.modoCliente) .barra{background:#100e0d} body:not(.modoCliente) .barra 
 #conteudo{position:relative}
 #conteudo.aguardando::before{content:"";position:absolute;left:0;top:-9px;height:3px;width:35%;background:var(--ouro);border-radius:3px;animation:barraAg 1s ease-in-out infinite}
 @keyframes barraAg{0%{left:0;width:10%}50%{left:30%;width:45%}100%{left:90%;width:10%}}
+/* 1.24 suporte estilo WhatsApp */
+.btnRep{position:relative}
+.supBadge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#25d366;color:#062b14;font:700 11px/18px system-ui;font-style:normal;text-align:center}
+.zFundo{position:fixed;inset:0;z-index:60;background:#000a;display:flex;align-items:center;justify-content:center;animation:fa .15s}
+.zChat{display:flex;flex-direction:column;width:100%;max-width:480px;height:min(720px,100%);background:#0b141a;border:1px solid #222d34;border-radius:16px;overflow:hidden}
+@media(max-width:700px){.zChat{max-width:none;height:100%;border:0;border-radius:0}}
+.zTopo{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#202c33;color:#e9edef;padding-top:max(10px,env(safe-area-inset-top))}
+.zVolta{background:none;border:0;color:#e9edef;padding:6px;margin-left:-4px;cursor:pointer;display:flex}
+.zFoto{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;background:#2a3942}
+.zIni{display:flex;align-items:center;justify-content:center;font-weight:700;color:#e9edef;background:#6a7f8a}
+.zNome{display:flex;flex-direction:column;min-width:0} .zNome b{font-size:16px} .zNome small{color:#8696a0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zCorpo{flex:1;overflow-y:auto;padding:10px 12px 14px;background:#0b141a;background-image:radial-gradient(#ffffff08 1px,transparent 1px);background-size:22px 22px;overscroll-behavior:contain}
+.zDia{text-align:center;margin:10px 0} .zDia span{display:inline-block;background:#182229;color:#8696a0;font-size:12px;padding:5px 12px;border-radius:8px}
+.zMsg{display:flex;margin:3px 0} .zMsg.eu{justify-content:flex-end}
+.zB{max-width:82%;padding:7px 9px 6px;border-radius:9px;font-size:15px;line-height:1.35;color:#e9edef;white-space:pre-wrap;word-wrap:break-word;background:#202c33;box-shadow:0 1px .5px #0006}
+.zMsg.ele .zB{border-top-left-radius:2px} .zMsg.eu .zB{background:#005c4b;border-top-right-radius:2px}
+.zMsg.auto .zB{background:#1e3a33;opacity:.85;font-style:italic}
+.zB small{float:right;margin:6px 0 -3px 10px;font-size:11px;color:#ffffff99;white-space:nowrap;font-style:normal}
+.zTique{font-style:normal;margin-left:3px;color:#ffffff99} .zTique.lido{color:#53bdeb}
+.zInfo{font-size:11.5px;color:#ffffffb0;margin-top:5px;border-top:1px solid #ffffff1f;padding-top:4px;white-space:normal}
+.zRodape{display:flex;align-items:flex-end;gap:8px;padding:8px;background:#202c33;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.zRodape textarea{flex:1;resize:none;background:#2a3942!important;border:0!important;color:#e9edef;border-radius:22px!important;padding:11px 16px;font-size:16px;line-height:1.3;max-height:120px}
+.zEnvia{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:#00a884;color:#0b141a;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.zEnvia:disabled{opacity:.6}
+.zLista{padding:0;overflow:hidden} .zConv{display:flex;gap:12px;width:100%;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--linha);padding:12px 14px;color:var(--txt);cursor:pointer}
+.zConv:last-child{border-bottom:0} .zConv:hover{background:#ffffff08} .zConvTx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.zPrev{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%} .zVerde{color:#25d366}
+.zNum{flex:none;font-style:normal;min-width:20px;height:20px;border-radius:10px;background:#25d366;color:#062b14;font-size:12px;font-weight:700;text-align:center;line-height:20px;padding:0 6px;margin-left:8px}
 /* 1.13 reportar problema */
 .btnRep{display:inline-flex;align-items:center;gap:6px}
 .s-aberto{background:#4a3c17;color:#f2cf7a} .s-resolvido{background:#163d2b;color:#7fdcab}
@@ -685,7 +713,7 @@ body:not(.modoCliente) .barra i{background:linear-gradient(90deg,#eba92e,#ffd27a
 
 <script>
 // ================== CONFIGURAÇÃO ==================
-const VERSAO = '1.23';
+const VERSAO = '1.24';
 const SUPABASE_URL = 'https://fpuwocbfybenpfctsblb.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_uda-g2RRbWfzwEEnjP6BHQ_zQK0X0LY'; // chave pública (pode ficar no site)
 const DOMINIO = 'usuarios.agenda-barbearia.app'; // login por usuário vira e-mail interno
@@ -1057,14 +1085,15 @@ function montarApp(){
         <div class="topoLinha"><button class="voltar escondido" id="bVoltar" aria-label="Voltar">${ICONE('<path d="m15 18-6-6 6-6"/>')}</button>
           <div style="flex:1;min-width:0"><h2 id="titulo" style="margin:0"></h2><div class="mut peq" id="subtitulo"></div></div>
           <div id="topoDir"></div>
-          <button class="btn sec peq btnRep" id="btnReportar" title="Reportar problema">${ICONE('<path d="M4 21V4h11l-1 4h6v9H9l1-4H4"/>')}<span>Reportar</span></button></div>
+          <button class="btn sec peq btnRep" id="btnReportar" title="Falar com o suporte">${ICONE('<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2-5.5A8.4 8.4 0 1 1 21 11.5z"/>')}<span>Suporte</span><i class="supBadge escondido" id="supBadge"></i></button></div>
       </div>
       <div id="conteudo"></div>
     </main>
     <nav id="barraBaixo">${grupos.map(g => `<button data-nav="${g.k}"><b>${TELAS[g.k].ic}</b>${TELAS[g.k].nome}${g.k==='conta'?ponto:''}</button>`).join('')}</nav>
   </div>`;
   document.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => irPara(b.dataset.nav));
-  $('#btnReportar').onclick = reportarProblema;
+  $('#btnReportar').onclick = () => abrirSuporte();
+  setTimeout(contarSuporteNovo, 1500);
   $('#bVoltar').onclick = () => irPara(telaAtual === 'sumidos' ? 'resumo' : 'barbearia');
   ligarGestos();
   irPara(telaAtual);
@@ -1123,10 +1152,10 @@ async function copiarTexto(t, msg){ try { await navigator.clipboard.writeText(t)
 
 // ================== CLIENTES SUMIDOS (1.17): promoção pelo WhatsApp, 1 toque por cliente ==================
 // Só recebe promoção quem autorizou (caixinha na página do cliente ou o barbeiro marca "Autorizou").
+const primeiroNome = (n) => String(n||'').trim().split(/\s+/)[0] || '';
 let smDias = 40, smFiltro = 'aut';
 const smMsgPadrao = () => `Oi {nome}! Aqui é da ${BARB.nome} 💈 Hoje tem promoção: corte por R$ __. Marque seu horário pelo link: {link}\nSe não quiser mais receber, é só responder SAIR.`;
 const smPedido = (nome) => `Oi ${nome}, tudo bem? Aqui é da ${BARB.nome} 💈 Posso te mandar promoções por aqui de vez em quando? É só responder SIM. Se não quiser, tudo certo!`;
-const primeiroNome = (n) => String(n||'').trim().split(/\s+/)[0] || '';
 async function telaSumidos(){
   const chave = 'promoMsg_' + BARB.id;
   const lista = await q(sb.rpc('clientes_sumidos', { p_barb: BARB.id, p_dias: smDias }));
@@ -1280,13 +1309,13 @@ async function telaConta(){
     <div class="card" id="cxAvisos"><div class="mut peq">Carregando avisos…</div></div>
     <div class="mLista">
       <button class="mItem" id="cSenha"><span class="mIc">${ICONE('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>')}</span><span class="mTx"><b>Trocar minha senha</b><small>Mínimo de 8 caracteres</small></span><span class="mSeta">${SETA}</span></button>
-      <button class="mItem" id="cRep"><span class="mIc">${ICONE('<path d="M4 21V4h11l-1 4h6v9H9l1-4H4"/>')}</span><span class="mTx"><b>Reportar um problema</b><small>Conte o que deu errado e veja as respostas</small></span><span class="mSeta">${SETA}</span></button>
+      <button class="mItem" id="cRep"><span class="mIc">${ICONE('<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2-5.5A8.4 8.4 0 1 1 21 11.5z"/>')}</span><span class="mTx"><b>Falar com o suporte</b><small>Problemas, dúvidas e pedidos de novidades</small></span><span class="mSeta">${SETA}</span></button>
       <button class="mItem" id="cPriv"><span class="mIc">${ICONE('<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>')}</span><span class="mTx"><b>Privacidade e termos</b><small>Como os dados são guardados</small></span><span class="mSeta">${SETA}</span></button>
     </div>
     <button class="btn verm" id="cSair" style="width:100%;margin-top:16px">Sair do sistema</button>
     <p class="mut peq" style="text-align:center;margin-top:14px">Versão ${VERSAO}</p></div>`;
   $('#cSenha').onclick = trocarMinhaSenha;
-  $('#cRep').onclick = reportarProblema;
+  $('#cRep').onclick = () => abrirSuporte();
   $('#cPriv').onclick = () => abrirPrivacidade();
   $('#cSair').onclick = () => { if (confirm('Sair do sistema?')) sair(); };
   localStorage.setItem('pushBannerFechado', '1'); document.querySelectorAll('.pontoNav').forEach(x => x.remove());
@@ -2199,29 +2228,113 @@ function descreverAparelho(){
   const nav = /Edg\//.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Outro';
   return `${so} · ${nav} · tela ${innerWidth}x${innerHeight}${EH_APP ? ' · app instalado' : ''} | ${ua}`.slice(0, 500);
 }
-function reportarProblema(){
-  const tela = telaAtual;
-  abrirModal(`<h2>Reportar problema</h2>
-    <p class="mut peq" style="margin-top:0">Conte o que aconteceu ou o que você queria que fosse diferente. A equipe lê e responde aqui mesmo.</p>
-    <form id="fRep"><label>O que aconteceu?</label>
-    <textarea name="texto" rows="5" required minlength="3" maxlength="2000" placeholder="Ex.: Na agenda, cliquei em Novo horário e a tela ficou carregando."></textarea>
-    <p class="mut peq">Vai junto: tela <b>${esc(NOMES_TELA(tela))}</b>${BARB ? ` · ${esc(BARB.nome)}` : ''} · versão ${VERSAO} · seu aparelho.</p>
-    <div class="linha" style="margin-top:12px"><button class="btn">Enviar</button><button type="button" class="btn sec" data-fechar>Fechar</button></div></form>
-    <h3 style="margin-top:22px">Meus reportes</h3><div id="cxMeusRep"><div class="mut peq">Carregando…</div></div>`, (f) => {
-    const listar = async () => {
-      try {
-        const rs = await q(sb.from('reportes').select('*').eq('perfil_id', EU.id).order('criado_em', {ascending:false}).limit(20));
-        $('#cxMeusRep', f).innerHTML = rs.length ? rs.map(r => cardReporte(r)).join('') : '<p class="mut peq">Você ainda não mandou nenhum.</p>';
-      } catch(e) { $('#cxMeusRep', f).innerHTML = `<p class="mut peq">${esc(erroAmigavel(e))}</p>`; }
-    };
-    listar();
-    $('#fRep', f).onsubmit = (ev) => { ev.preventDefault(); const texto = new FormData(ev.target).get('texto').trim();
-      comBotao(ev.target.querySelector('button'), async () => {
-        if (texto.length < 3) throw new Error('Escreva um pouco mais sobre o problema.');
-        await q(sb.from('reportes').insert({ texto, tela, barbearia_id: BARB?.id || null, aparelho: descreverAparelho(), versao: VERSAO, erros: ERROS_RECENTES.length ? ERROS_RECENTES : null }));
-        ev.target.reset(); aviso('Recebido! Obrigado por avisar.'); listar();
-      }); };
+function reportarProblema(){ abrirSuporte(); } // nome antigo (1.13)
+
+// ================== SUPORTE ESTILO WHATSAPP (1.24) ==================
+// Cada usuário tem uma conversa com o "Suporte". O admin responde pela aba Admin > Suporte.
+// abrirSuporte('Quero o extra: X', 'extra') abre o chat com a mensagem já escrita (usado pela tela de extras).
+const SUP_FOTO = 'icones/icone-192.png';
+const horaCurta = (ts) => new Date(ts).toLocaleTimeString('pt-BR',{timeZone:TZ,hour:'2-digit',minute:'2-digit'});
+function rotuloDia(ts){
+  const d = dataDe(ts), h = hojeISO();
+  if (d === h) return 'Hoje'; if (d === somaDias(h, -1)) return 'Ontem';
+  return new Date(ts).toLocaleDateString('pt-BR',{timeZone:TZ,day:'2-digit',month:'long'});
+}
+async function contarSuporteNovo(){
+  try {
+    if (EU.papel === 'admin') {
+      const { count } = await sb.from('suporte_msgs').select('id', {count:'exact', head:true}).eq('autor','usuario').eq('lida_suporte', false);
+      marcarBadgeSup(count || 0);
+    } else {
+      const visto = localStorage.getItem('supVisto_' + EU.id) || '1970-01-01';
+      const { count } = await sb.from('suporte_msgs').select('id', {count:'exact', head:true}).eq('perfil_id', EU.id).eq('autor','suporte').gt('criado_em', visto);
+      marcarBadgeSup(count || 0);
+    }
+  } catch(_) {}
+}
+function marcarBadgeSup(n){ const b = $('#supBadge'); if (!b) return; b.textContent = n > 9 ? '9+' : n; b.classList.toggle('escondido', !n); }
+function bolhasChat(msgs, nome, modoAdmin){
+  const out = modoAdmin ? [] : [`<div class="zDia"><span>Conversa com o suporte</span></div>`];
+  const ola = `<div class="zMsg ele"><div class="zB">Oi, tudo bem? Como posso ajudar${nome ? ', ' + esc(nome) : ''}?<small>${msgs[0] ? horaCurta(msgs[0].criado_em) : horaCurta(Date.now())}</small></div></div>`;
+  if (!modoAdmin) out.push(ola);
+  let diaAnt = '';
+  msgs.forEach((m, i) => {
+    const dia = rotuloDia(m.criado_em); if (dia !== diaAnt) { out.push(`<div class="zDia"><span>${dia}</span></div>`); diaAnt = dia; }
+    const meu = modoAdmin ? m.autor === 'suporte' : m.autor === 'usuario';
+    const tique = m.autor === 'usuario' && !modoAdmin ? `<i class="zTique ${m.lida_suporte ? 'lido' : ''}">${m.lida_suporte ? '✓✓' : '✓'}</i>` : '';
+    const info = modoAdmin && m.autor === 'usuario' && (m.tela || m.aparelho) ? `<div class="zInfo">${m.assunto === 'extra' ? '<b>Pedido de extra</b> · ' : ''}tela ${esc(NOMES_TELA(m.tela))} · v${esc(m.versao||'-')} · ${esc((m.aparelho||'').split(' | ')[0])}${m.erros ? ` · <span style="color:var(--vermelho)">${m.erros.length} erro(s): ${esc(m.erros.map(e => e.m).join(' / '))}</span>` : ''}</div>` : '';
+    out.push(`<div class="zMsg ${meu ? 'eu' : 'ele'}"><div class="zB">${esc(m.texto)}${info}<small>${horaCurta(m.criado_em)}${tique}</small></div></div>`);
+    const prox = msgs[i+1];
+    if (m.autor === 'usuario' && (!prox || prox.autor !== 'usuario'))
+      out.push(`<div class="zMsg ${modoAdmin ? 'eu auto' : 'ele'}"><div class="zB">Sua mensagem foi encaminhada para a nossa equipe. Você será atendido em até 24 horas.<small>${modoAdmin ? 'resposta automática · ' : ''}${horaCurta(m.criado_em)}</small></div></div>`);
   });
+  return out.join('');
+}
+// conversa: perfil dono da conversa. Sem argumento = a minha.
+function abrirSuporte(textoPronto = '', assunto = null, conversa = null){
+  const modoAdmin = !!conversa && EU.papel === 'admin';
+  const dono = conversa || { id: EU.id, nome: EU.nome };
+  const tela = telaAtual;
+  const f = document.createElement('div'); f.className = 'zFundo';
+  f.innerHTML = `<div class="zChat" role="dialog" aria-label="Suporte">
+    <header class="zTopo"><button class="zVolta" data-fechar aria-label="Fechar">${ICONE('<path d="m15 18-6-6 6-6"/>')}</button>
+      ${modoAdmin ? `<div class="zFoto zIni">${esc((dono.nome||'?').charAt(0).toUpperCase())}</div>` : `<img class="zFoto" src="${SUP_FOTO}" alt="">`}
+      <div class="zNome"><b>${modoAdmin ? esc(dono.nome) : 'Suporte'}</b><small>${modoAdmin ? esc(dono.sub || '') : 'Agenda Barbearia · responde em até 24h'}</small></div></header>
+    <div class="zCorpo" id="zCorpo"><div class="mut peq" style="text-align:center;margin-top:30px">Carregando…</div></div>
+    <form class="zRodape" id="zForm"><textarea id="zTxt" rows="1" maxlength="2000" placeholder="Mensagem" aria-label="Mensagem"></textarea>
+      <button class="zEnvia" aria-label="Enviar">${ICONE('<path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/>')}</button></form></div>`;
+  document.body.appendChild(f);
+  const corpo = $('#zCorpo', f), txt = $('#zTxt', f);
+  let fechado = false, ultimo = '';
+  const fechar = () => { fechado = true; clearInterval(timer); f.remove(); contarSuporteNovo(); if (modoAdmin && adminAba === 'suporte' && telaAtual === 'admin') admSuporte(); };
+  f.querySelector('[data-fechar]').onclick = fechar;
+  const ajusta = () => { txt.style.height = 'auto'; txt.style.height = Math.min(120, txt.scrollHeight) + 'px'; };
+  txt.oninput = ajusta;
+  txt.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches) { e.preventDefault(); $('#zForm', f).requestSubmit(); } };
+  if (textoPronto) { txt.value = textoPronto; setTimeout(ajusta); }
+  const carregar = async (rolar) => {
+    try {
+      const ms = await q(sb.from('suporte_msgs').select('*').eq('perfil_id', dono.id).order('criado_em').limit(300));
+      if (fechado) return;
+      const marca = ms.length + '|' + (ms.at(-1)?.id || '') + '|' + ms.filter(m => m.lida_suporte).length;
+      if (marca === ultimo) return; ultimo = marca;
+      const noFim = corpo.scrollHeight - corpo.scrollTop - corpo.clientHeight < 80;
+      corpo.innerHTML = bolhasChat(ms, primeiroNome(dono.nome), modoAdmin);
+      if (rolar || noFim) corpo.scrollTop = corpo.scrollHeight;
+      if (modoAdmin) { const ids = ms.filter(m => m.autor === 'usuario' && !m.lida_suporte).map(m => m.id); if (ids.length) sb.from('suporte_msgs').update({ lida_suporte: true }).in('id', ids).then(() => {}); }
+      else localStorage.setItem('supVisto_' + EU.id, new Date().toISOString());
+    } catch(e) { if (!ultimo) corpo.innerHTML = `<div class="mut peq" style="text-align:center;margin-top:30px">${esc(erroAmigavel(e))}</div>`; }
+  };
+  const timer = setInterval(() => { if (!document.hidden) carregar(false); }, 15000);
+  carregar(true);
+  $('#zForm', f).onsubmit = async (ev) => {
+    ev.preventDefault(); const texto = txt.value.trim(); if (!texto) return;
+    const btn = $('.zEnvia', f); btn.disabled = true;
+    try {
+      const linha = modoAdmin ? { perfil_id: dono.id, autor: 'suporte', autor_id: EU.id, barbearia_id: dono.barbearia_id || null, texto }
+        : { perfil_id: EU.id, autor: 'usuario', autor_id: EU.id, barbearia_id: BARB?.id || null, texto, tela, aparelho: descreverAparelho(), versao: VERSAO, erros: ERROS_RECENTES.length ? ERROS_RECENTES : null, assunto: assunto || 'problema' };
+      await q(sb.from('suporte_msgs').insert(linha));
+      txt.value = ''; ajusta(); assunto = null; await carregar(true);
+    } catch(e) { aviso(erroAmigavel(e), true); } finally { btn.disabled = false; txt.focus(); }
+  };
+  if (matchMedia('(pointer:fine)').matches) setTimeout(() => txt.focus(), 50);
+}
+async function admSuporte(){
+  const ms = await q(sb.from('suporte_msgs').select('id, criado_em, perfil_id, autor, texto, lida_suporte, assunto, barbearia_id, perfil:perfis!perfil_id(nome, usuario, papel, barbearia_id), barbearias(nome)').order('criado_em', {ascending:false}).limit(1000));
+  const convs = new Map();
+  ms.forEach(m => { if (!convs.has(m.perfil_id)) convs.set(m.perfil_id, { id: m.perfil_id, ultima: m, naoLidas: 0, extra: false, p: m.perfil || {}, barb: m.barbearias?.nome || '' });
+    const c = convs.get(m.perfil_id); if (m.autor === 'usuario' && !m.lida_suporte) { c.naoLidas++; if (m.assunto === 'extra') c.extra = true; } if (!c.barb && m.barbearias?.nome) c.barb = m.barbearias.nome; });
+  const lista = [...convs.values()].sort((a, b) => (b.naoLidas > 0) - (a.naoLidas > 0) || new Date(b.ultima.criado_em) - new Date(a.ultima.criado_em));
+  const papel = (p) => ({admin:'Administrador', dono:'Dono', barbeiro:'Barbeiro'})[p] || '';
+  $('#admC').innerHTML = `<p class="mut peq" style="margin-top:0">Conversas do suporte. Toque para abrir e responder. As que esperam resposta ficam no topo.</p>
+    <div class="card zLista">${lista.map(c => `<button class="zConv" data-conv="${c.id}"><span class="zFoto zIni">${esc((c.p.nome||'?').charAt(0).toUpperCase())}</span>
+      <span class="zConvTx"><span class="linha entre"><b>${esc(c.p.nome||'')}</b><small class="${c.naoLidas ? 'zVerde' : 'mut'}">${rotuloDia(c.ultima.criado_em) === 'Hoje' ? horaCurta(c.ultima.criado_em) : rotuloDia(c.ultima.criado_em)}</small></span>
+      <span class="linha entre"><small class="mut zPrev">${c.ultima.autor === 'suporte' ? 'Você: ' : ''}${esc(c.ultima.texto)}</small>${c.naoLidas ? `<i class="zNum">${c.naoLidas}</i>` : ''}</span>
+      <small class="mut">${papel(c.p.papel)}${c.barb ? ' · ' + esc(c.barb) : ''}${c.extra ? ' · <b class="zVerde">pediu extra</b>' : ''}</small></span></button>`).join('') || '<div class="vazio">Nenhuma conversa ainda.</div>'}</div>
+    <p class="peq" style="margin-top:10px"><a href="#" id="lnkRepAnt">Ver reportes antigos (até a versão 1.23)</a></p>`;
+  $('#lnkRepAnt').onclick = (e) => { e.preventDefault(); adminAba = 'reportes'; telaAdmin(); };
+  document.querySelectorAll('[data-conv]').forEach(b => b.onclick = () => { const c = convs.get(b.dataset.conv);
+    abrirSuporte('', null, { id: c.id, nome: c.p.nome || 'Usuário', barbearia_id: c.p.barbearia_id || c.ultima.barbearia_id, sub: `${papel(c.p.papel)} · ${c.p.usuario || ''}${c.barb ? ' · ' + c.barb : ''}` }); });
 }
 function cardReporte(r, admin=false){
   return `<div class="rep"><div class="linha entre"><span class="mut peq">${quandoBR(r.criado_em)} · ${esc(NOMES_TELA(r.tela))}${admin ? ` · ${esc(r.perfis?.nome||'')} (${esc(r.perfis?.usuario||'')})${r.barbearias?.nome ? ' · '+esc(r.barbearias.nome) : ''}` : ''}</span>
@@ -2257,11 +2370,11 @@ async function admReportes(){
 // ================== ADMIN ==================
 let adminAba = 'barbearias';
 async function telaAdmin(){
-  const abas = {barbearias:'Barbearias', usuarios:'Usuários', reportes:'Reportes', versoes:'Versões', sistema:'Sistema'};
+  const abas = {barbearias:'Barbearias', usuarios:'Usuários', suporte:'Suporte', versoes:'Versões', sistema:'Sistema'};
   const abertos = await sb.from('reportes').select('id', { count:'exact', head:true }).eq('status','aberto').then(r => r.count || 0, () => 0);
   $('#conteudo').innerHTML = `<div class="seg segRolar" style="margin-bottom:14px">${Object.entries(abas).map(([k,v]) => `<button class="${k===adminAba?'ativo':''}" data-aba="${k}">${v}${k==='reportes' && abertos ? ` <i class="contador">${abertos}</i>` : ''}</button>`).join('')}</div><div id="admC"></div>`;
   document.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => { adminAba = b.dataset.aba; telaAdmin(); });
-  await ({barbearias:admBarbearias, usuarios:admUsuarios, reportes:admReportes, versoes:admVersoes, sistema:admSistema})[adminAba]();
+  await ({barbearias:admBarbearias, usuarios:admUsuarios, suporte:admSuporte, reportes:admReportes, versoes:admVersoes, sistema:admSistema})[adminAba]();
 }
 async function admBarbearias(){
   BARBS_ADMIN = await q(sb.from('barbearias').select('*').order('nome'));
