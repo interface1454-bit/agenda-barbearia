@@ -412,6 +412,73 @@ body:not(.modoCliente) .barra{background:#100e0d} body:not(.modoCliente) .barra 
 .rep{padding:12px 0;border-bottom:1px solid var(--linha)} .rep:last-child{border-bottom:0}
 .rep .txt{white-space:pre-wrap;margin:6px 0} .rep .resp{background:var(--bg2);border-left:3px solid var(--ouro);padding:8px 10px;border-radius:6px;white-space:pre-wrap;margin-top:6px}
 @media(max-width:820px){.btnRep span{display:none} .btnRep{padding-left:10px;padding-right:10px}}
+/* ===== 1.15: navegação simples (menu curto, listas tocáveis, uma coisa por tela) ===== */
+.topoLinha{display:flex;gap:10px;align-items:center;flex:1;width:100%;min-width:0}
+.topoLinha #topoDir:empty{display:none}
+.voltar{background:none;border:1px solid var(--linha);color:var(--txt);border-radius:10px;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;flex-shrink:0}
+.voltar:hover{background:#ffffff08}
+#app #menu .item{position:relative}
+.pontoNav{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--ouro);right:10px;top:50%;margin-top:-4px}
+#barraBaixo .pontoNav{right:calc(50% - 18px);top:8px;margin:0}
+#barraBaixo button{position:relative}
+.estreito{max-width:760px}
+.mLista{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--linha);border-radius:12px;overflow:hidden}
+.mItem{display:flex;align-items:center;gap:14px;width:100%;padding:15px 16px;background:none;border:0;border-bottom:1px solid var(--linha);color:var(--txt);text-align:left;cursor:pointer;font:inherit}
+.mItem:last-child{border-bottom:0}
+.mItem:hover:not([disabled]){background:#ffffff07}
+.mItem:active:not([disabled]){background:#ffffff0d}
+.mItem[disabled]{cursor:default;opacity:1}
+.mItem.apagado .mTx,.mItem.apagado .mValor{opacity:.5}
+.mIc{width:40px;height:40px;border-radius:10px;background:#ffffff0a;display:grid;place-items:center;color:var(--ouro);flex-shrink:0}
+.mTx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mTx b{font-size:16px;font-weight:600}
+.mTx small{font-size:13px;color:var(--txt2);line-height:1.4}
+.mValor{font-weight:700;font-size:16px;white-space:nowrap}
+.mSeta{color:var(--txt2);display:flex;flex-shrink:0}
+.avatar{width:44px;height:44px;border-radius:50%;background:#2a2418;color:var(--ouro2);display:grid;place-items:center;font-weight:700;font-size:18px;flex-shrink:0}
+.avatar.peq{width:38px;height:38px;font-size:15px}
+.cxEu{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+#cxAvisos{margin-bottom:12px}
+#cxAvisos h3{margin:0 0 6px;font-size:16px}
+#cxAvisos .opc{display:flex;gap:10px;align-items:center;margin:10px 0;font-size:15px;color:var(--txt)}
+#cxAvisos .opc input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--ouro);flex-shrink:0}
+#cxAvisos .opc input[type=time]{width:auto}
+.cxLink{margin-bottom:14px}
+.cxLink .lk{font-size:17px;font-weight:600;margin:4px 0 12px;word-break:break-all}
+.barraAcao{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}
+.opcGrande{display:flex!important;gap:10px;align-items:center;color:var(--txt)!important;margin-top:14px!important}
+.opcGrande input{width:20px!important;height:20px;margin:0}
+.semNav{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.semNav .btn{padding:7px 9px;display:inline-flex}
+.semNav b{min-width:110px;text-align:center}
+.semNav .mesNome{min-width:170px;font-size:17px}
+.kpis .card{padding:14px 16px}
+.seg.segRolar{display:flex;overflow-x:auto;max-width:100%;width:max-content}
+.seg.segRolar button{white-space:nowrap}
+.contador{font-style:normal;background:var(--ouro);color:#1a1206;border-radius:9px;padding:0 6px;font-size:11px;font-weight:700;margin-left:4px}
+.agProfs{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;flex-wrap:nowrap}
+.agProfs .chip{white-space:nowrap;cursor:pointer;font:inherit;font-size:14px;color:var(--txt)}
+.agAcoes .btn{display:inline-flex;gap:6px;align-items:center}
+.faixaLinha{display:flex;gap:8px;align-items:center}
+.faixaLinha .dias{flex:1;min-width:0}
+.calBtn{position:relative;padding:10px!important;display:inline-flex!important;flex-shrink:0;margin:0!important;overflow:hidden}
+.calBtn input{position:absolute!important;inset:0;opacity:0;width:100%!important;height:100%;display:block!important;cursor:pointer;padding:0!important}
+body:not(.modoCliente) .dia.eHoje:not(.ativo) small{color:var(--ouro2);font-weight:700}
+.fab{display:none}
+@media(max-width:820px){
+  .agAcoes{display:none!important}
+  .fab{display:grid;place-items:center;position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;background:var(--ouro);color:#1a1206;border:0;z-index:31;box-shadow:0 6px 20px #0008;cursor:pointer}
+  .fab svg{width:28px;height:28px;stroke-width:2.4}
+  .barraAcao .mut{display:none} .barraAcao .btn{width:100%}
+  .mItem{padding:14px 14px}
+  .kpis{grid-template-columns:1fr 1fr!important}
+  .kpis .num{font-size:20px!important}
+  .semNav .mesNome{flex:1;min-width:0;font-size:16px}
+  .seg.segRolar{width:100%}
+  #app #barraBaixo button{font-size:11.5px;padding:9px 2px 11px}
+  .topoLinha .voltar{width:36px;height:36px}
+  .topoLinha{flex-wrap:wrap} #topoDir{order:5;width:100%} #topoDir select{width:100%!important;max-width:none!important}
+}
 </style>
 </head>
 <body>
@@ -421,7 +488,7 @@ body:not(.modoCliente) .barra{background:#100e0d} body:not(.modoCliente) .barra 
 
 <script>
 // ================== CONFIGURAÇÃO ==================
-const VERSAO = '1.14';
+const VERSAO = '1.15';
 const SUPABASE_URL = 'https://fpuwocbfybenpfctsblb.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_uda-g2RRbWfzwEEnjP6BHQ_zQK0X0LY'; // chave pública (pode ficar no site)
 const DOMINIO = 'usuarios.agenda-barbearia.app'; // login por usuário vira e-mail interno
@@ -433,12 +500,28 @@ const ICONE = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none
 const TELAS = {
   agenda: {nome:'Agenda', ic:ICONE('<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/>')},
   resumo: {nome:'Resumo', ic:ICONE('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')},
-  servicos: {nome:'Serviços', ic:ICONE('<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>')},
-  equipe: {nome:'Equipe', ic:ICONE('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.5a6.5 6.5 0 0 1 3 5.5"/>')},
-  config: {nome:'Minha barbearia', ic:ICONE('<path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9.5 21v-6h5v6"/>')},
-  custos: {nome:'Custos e preços', ic:ICONE('<path d="M12 2.5v19M16.5 6H10a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6H7"/>')},
+  servicos: {nome:'Serviços', ic:ICONE('<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>'), desc:'Corte, barba e outros: preço e duração'},
+  equipe: {nome:'Equipe', ic:ICONE('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.5a6.5 6.5 0 0 1 3 5.5"/>'), desc:'Barbeiros, folgas e logins'},
+  config: {nome:'Dados e fotos', ic:ICONE('<path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9.5 21v-6h5v6"/>'), desc:'Nome, WhatsApp, endereço, logo e capa'},
+  custos: {nome:'Custos e preços', ic:ICONE('<path d="M12 2.5v19M16.5 6H10a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6H7"/>'), desc:'Quanto custa cada corte e o preço certo'},
   admin: {nome:'Admin', ic:ICONE('<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>')},
+  // 1.15: telas que não são permissão própria (seguem a permissão de outra ou são de todos)
+  link: {nome:'Link e QR Code', perm:'config', ic:ICONE('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'), desc:'Divulgue para os clientes marcarem sozinhos'},
+  horarios: {nome:'Horário de funcionamento', perm:'config', ic:ICONE('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'), desc:'Dias abertos e horário de almoço'},
+  barbearia: {nome:'Barbearia', interna:true, ic:ICONE('<path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9.5 21v-6h5v6"/>')},
+  conta: {nome:'Conta', interna:true, ic:ICONE('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')},
 };
+// menu principal: poucos itens; "Barbearia" junta os cadastros
+const NAV = [
+  {k:'agenda', telas:['agenda']},
+  {k:'resumo', telas:['resumo']},
+  {k:'barbearia', telas:['barbearia','link','horarios','servicos','equipe','config','custos']},
+  {k:'admin', telas:['admin']},
+  {k:'conta', telas:['conta']},
+];
+const HUB = ['link','horarios','servicos','equipe','config','custos'];
+const grupoDe = (t) => (NAV.find(g => g.telas.includes(t)) || NAV[0]).k;
+const PERMISSOES = Object.keys(TELAS).filter(k => !TELAS[k].perm && !TELAS[k].interna);
 const STATUS = {pendente:'Pendente', confirmado:'Confirmado', concluido:'Concluído', cancelado:'Cancelado', faltou:'Faltou'};
 const DIAS = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const DIAS_C = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
@@ -473,8 +556,8 @@ function erroAmigavel(e){
 }
 function carregando(on){ $('#carregando').classList.toggle('escondido', !on); }
 async function comBotao(btn, fn){
-  const txt = btn.textContent; btn.disabled = true; btn.textContent = 'Aguarde...';
-  try { await fn(); } catch(e){ aviso(erroAmigavel(e), true); } finally { btn.disabled = false; btn.textContent = txt; }
+  const txt = btn.innerHTML; btn.disabled = true; btn.textContent = 'Aguarde...';
+  try { await fn(); } catch(e){ aviso(erroAmigavel(e), true); } finally { btn.disabled = false; if (btn.isConnected) btn.innerHTML = txt; }
 }
 function abrirModal(html, aoAbrir){
   const f = document.createElement('div'); f.className = 'fundo';
@@ -644,43 +727,41 @@ async function entrar(){
 }
 function minhasTelas(){
   const t = (EU.telas && EU.telas.length) ? EU.telas : ['agenda'];
-  return Object.keys(TELAS).filter(k => t.includes(k) && (k !== 'admin' || EU.papel === 'admin') && (k !== 'custos' || EU.papel !== 'barbeiro'));
+  const pode = (k) => { const perm = TELAS[k].perm || k; return t.includes(perm) && (perm !== 'admin' || EU.papel === 'admin') && (perm !== 'custos' || EU.papel !== 'barbeiro'); };
+  const lista = Object.keys(TELAS).filter(k => !TELAS[k].interna && pode(k));
+  if (lista.some(k => HUB.includes(k))) lista.push('barbearia');
+  lista.push('conta');
+  return lista;
 }
 async function sair(){ await sb.auth.signOut(); EU = null; BARB = null; telaLogin(); }
 
 // ================== ESTRUTURA DO APP ==================
 function montarApp(){
   const telas = minhasTelas();
-  const itens = telas.map(k => `<button class="item" data-tela="${k}"><span>${TELAS[k].ic}</span>${TELAS[k].nome}</button>`).join('');
+  const grupos = NAV.filter(g => g.telas.some(t => telas.includes(t)));
+  const papel = EU.papel === 'admin' ? 'Administrador' : EU.papel === 'dono' ? 'Dono' : 'Barbeiro';
+  const ponto = precisaPush() ? '<i class="pontoNav"></i>' : '';
   $('#raiz').innerHTML = `
   <div id="app">
     <nav id="menu">
       <div class="logo" style="font-size:19px;padding:4px 10px 16px">Agenda<span>Barbearia</span></div>
-      ${itens}
-      <div class="rodape">
-        <div><b>${esc(EU.nome)}</b> · ${EU.papel === 'admin' ? 'Administrador' : EU.papel === 'dono' ? 'Dono' : 'Barbeiro'}</div>
-        <div style="margin:8px 0"><a href="#" id="lnkConta">Minha conta</a> · <a href="#" id="lnkSair">Sair</a></div>
-        <div style="margin:0 0 8px"><a href="#" id="lnkReportar">Reportar problema</a></div>
-        <div>Versão ${VERSAO} · <a href="#" onclick="abrirPrivacidade();return false">Privacidade</a></div>
-      </div>
+      ${grupos.map(g => `<button class="item" data-nav="${g.k}"><span>${TELAS[g.k].ic}</span>${TELAS[g.k].nome}${g.k==='conta'?ponto:''}</button>`).join('')}
+      <div class="rodape"><div><b>${esc(EU.nome)}</b> · ${papel}</div><div style="margin-top:4px">Versão ${VERSAO}</div></div>
     </nav>
     <main>
       <div id="topo">
-        <div style="display:flex;gap:10px;align-items:center;flex:1;min-width:0"><div style="flex:1"><h2 id="titulo" style="margin:0"></h2><div class="mut peq" id="subtitulo"></div></div><button class="btn sec peq btnRep" id="btnReportar" title="Reportar problema">${ICONE('<path d="M4 21V4h11l-1 4h6v9H9l1-4H4"/>')}<span>Reportar</span></button><button class="btn sec peq" id="btnSairTopo">Sair</button></div>
-        <div class="linha" id="topoDir"></div>
+        <div class="topoLinha"><button class="voltar escondido" id="bVoltar" aria-label="Voltar">${ICONE('<path d="m15 18-6-6 6-6"/>')}</button>
+          <div style="flex:1;min-width:0"><h2 id="titulo" style="margin:0"></h2><div class="mut peq" id="subtitulo"></div></div>
+          <div id="topoDir"></div>
+          <button class="btn sec peq btnRep" id="btnReportar" title="Reportar problema">${ICONE('<path d="M4 21V4h11l-1 4h6v9H9l1-4H4"/>')}<span>Reportar</span></button></div>
       </div>
       <div id="conteudo"></div>
     </main>
-    <nav id="barraBaixo">${telas.map(k => `<button data-tela="${k}"><b>${TELAS[k].ic}</b>${TELAS[k].nome.split(' ')[0]}</button>`).join('')}
-      <button id="btnMais"><b>${ICONE('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')}</b>Conta</button></nav>
+    <nav id="barraBaixo">${grupos.map(g => `<button data-nav="${g.k}"><b>${TELAS[g.k].ic}</b>${TELAS[g.k].nome}${g.k==='conta'?ponto:''}</button>`).join('')}</nav>
   </div>`;
-  document.querySelectorAll('[data-tela]').forEach(b => b.onclick = () => irPara(b.dataset.tela));
-  $('#lnkSair').onclick = (e) => { e.preventDefault(); sair(); };
-  $('#lnkConta').onclick = (e) => { e.preventDefault(); minhaConta(); };
-  $('#btnMais').onclick = minhaConta;
-  $('#btnSairTopo').onclick = () => { if (confirm('Sair do sistema?')) sair(); };
+  document.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => irPara(b.dataset.nav));
   $('#btnReportar').onclick = reportarProblema;
-  $('#lnkReportar').onclick = (e) => { e.preventDefault(); reportarProblema(); };
+  $('#bVoltar').onclick = () => irPara('barbearia');
   irPara(telaAtual);
 }
 function seletorBarbearia(){
@@ -689,33 +770,74 @@ function seletorBarbearia(){
   return `<select id="selBarb" style="width:auto;max-width:240px">${todas ? `<option value="todas" ${AG_TODAS?'selected':''}>Todas as barbearias</option>` : ''}${BARBS_ADMIN.map(b => `<option value="${b.id}" ${BARB&&b.id===BARB.id&&!(todas&&AG_TODAS)?'selected':''}>${esc(b.nome)}</option>`).join('')}</select>`;
 }
 function irPara(tela){
+  if (!TELAS[tela]) tela = 'agenda';
   telaAtual = tela;
-  document.querySelectorAll('[data-tela]').forEach(b => b.classList.toggle('ativo', b.dataset.tela === tela));
+  const g = grupoDe(tela);
+  document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('ativo', b.dataset.nav === g));
+  const sub = HUB.includes(tela);
+  $('#bVoltar').classList.toggle('escondido', !sub);
   $('#titulo').textContent = TELAS[tela].nome;
-  $('#subtitulo').textContent = tela === 'admin' ? 'Barbearias, usuários, reportes e versões' : (tela === 'agenda' && AG_TODAS ? 'Todas as barbearias' : (BARB ? BARB.nome : ''));
-  $('#topoDir').innerHTML = tela === 'admin' ? '' : seletorBarbearia();
+  $('#subtitulo').textContent = tela === 'admin' ? 'Barbearias, usuários, reportes e versões' : tela === 'conta' ? '' : (tela === 'agenda' && AG_TODAS ? 'Todas as barbearias' : (BARB ? BARB.nome : ''));
+  $('#topoDir').innerHTML = (tela === 'admin' || tela === 'conta') ? '' : seletorBarbearia();
   const sel = $('#selBarb');
   if (sel) sel.onchange = () => { AG_TODAS = sel.value === 'todas'; if (!AG_TODAS) { BARB = BARBS_ADMIN.find(b => b.id === sel.value); localStorage.setItem('barbAdmin', BARB.id); } agProf = ''; irPara(telaAtual); };
   if (tela !== 'agenda') AG_TODAS = false;
+  document.body.classList.toggle('naAgenda', tela === 'agenda');
+  scrollTo(0, 0);
   const c = $('#conteudo');
-  if (tela !== 'admin' && !BARB) { c.innerHTML = `<div class="card vazio">Nenhuma barbearia cadastrada ainda.<br><br><button class="btn" onclick="irPara('admin')">Cadastrar a primeira</button></div>`; return; }
+  if (tela !== 'admin' && tela !== 'conta' && !BARB) { c.innerHTML = `<div class="card vazio">Nenhuma barbearia cadastrada ainda.<br><br><button class="btn" onclick="irPara('admin')">Cadastrar a primeira</button></div>`; return; }
   c.innerHTML = '<div class="vazio"><div class="giro" style="margin:auto"></div></div>';
-  ({agenda:telaAgenda, resumo:telaResumo, servicos:telaServicos, equipe:telaEquipe, config:telaConfig, custos:telaCustos, admin:telaAdmin})[tela]()
+  ({agenda:telaAgenda, resumo:telaResumo, servicos:telaServicos, equipe:telaEquipe, config:telaConfig, link:telaConfig, horarios:telaConfig, custos:telaCustos, admin:telaAdmin, barbearia:telaBarbearia, conta:telaConta})[tela]()
     .catch(e => { console.error(e); c.innerHTML = `<div class="card vazio">Não foi possível carregar.<br>${esc(erroAmigavel(e))}<br><br><button class="btn sec" onclick="irPara('${tela}')">Tentar de novo</button></div>`; });
 }
 
-function minhaConta(){
-  abrirModal(`<h2>Minha conta</h2>
-    <p class="mut">${esc(EU.nome)} · usuário <b>${esc(EU.usuario)}</b></p>
+// ================== BARBEARIA (1.15): um lugar só para os cadastros ==================
+const SETA = ICONE('<path d="m9 18 6-6-6-6"/>');
+const itemMenu = (k, extra='') => `<button class="mItem" data-ir="${k}"><span class="mIc">${TELAS[k].ic}</span><span class="mTx"><b>${TELAS[k].nome}</b><small>${TELAS[k].desc||''}${extra}</small></span><span class="mSeta">${SETA}</span></button>`;
+async function telaBarbearia(){
+  const telas = minhasTelas();
+  const link = linkPublico();
+  const podeLink = telas.includes('link');
+  $('#conteudo').innerHTML = `<div class="estreito">
+    ${podeLink ? `<div class="card cxLink"><div class="mut peq">Link para seus clientes marcarem</div><div class="lk">${esc(link.replace(/^https?:\/\//,''))}</div>
+      <div class="linha"><button class="btn" id="hCopiar">Copiar link</button><a class="btn zap" target="_blank" href="https://wa.me/?text=${encodeURIComponent('Agora você pode marcar seu horário pela internet: ' + link)}">Enviar no WhatsApp</a></div></div>` : ''}
+    <div class="mLista">${HUB.filter(k => telas.includes(k)).map(k => itemMenu(k)).join('')}</div></div>`;
+  ligarItens();
+  if ($('#hCopiar')) $('#hCopiar').onclick = () => copiarTexto(link, 'Link copiado!');
+}
+function ligarItens(raiz=document){ raiz.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => irPara(b.dataset.ir)); }
+async function copiarTexto(t, msg){ try { await navigator.clipboard.writeText(t); aviso(msg); } catch(_) { prompt('Copie o texto:', t); } }
+
+// ================== CONTA (1.15): era uma janela, agora é tela ==================
+function precisaPush(){
+  if (!PUSH_OK && !(EH_IOS && !EH_APP)) return false;
+  return !localStorage.getItem('pushBannerFechado') && !(PUSH_OK && Notification.permission !== 'default');
+}
+async function telaConta(){
+  const papel = EU.papel === 'admin' ? 'Administrador' : EU.papel === 'dono' ? 'Dono' : 'Barbeiro';
+  $('#conteudo').innerHTML = `<div class="estreito">
+    <div class="card cxEu"><div class="avatar">${esc((EU.nome||'?').trim().charAt(0).toUpperCase())}</div><div><b>${esc(EU.nome)}</b><div class="mut peq">${papel} · usuário ${esc(EU.usuario)}${BARB && EU.papel !== 'admin' ? ' · ' + esc(BARB.nome) : ''}</div></div></div>
+    <div class="card" id="cxAvisos"><div class="mut peq">Carregando avisos…</div></div>
+    <div class="mLista">
+      <button class="mItem" id="cSenha"><span class="mIc">${ICONE('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>')}</span><span class="mTx"><b>Trocar minha senha</b><small>Mínimo de 8 caracteres</small></span><span class="mSeta">${SETA}</span></button>
+      <button class="mItem" id="cRep"><span class="mIc">${ICONE('<path d="M4 21V4h11l-1 4h6v9H9l1-4H4"/>')}</span><span class="mTx"><b>Reportar um problema</b><small>Conte o que deu errado e veja as respostas</small></span><span class="mSeta">${SETA}</span></button>
+      <button class="mItem" id="cPriv"><span class="mIc">${ICONE('<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>')}</span><span class="mTx"><b>Privacidade e termos</b><small>Como os dados são guardados</small></span><span class="mSeta">${SETA}</span></button>
+    </div>
+    <button class="btn verm" id="cSair" style="width:100%;margin-top:16px">Sair do sistema</button>
+    <p class="mut peq" style="text-align:center;margin-top:14px">Versão ${VERSAO}</p></div>`;
+  $('#cSenha').onclick = trocarMinhaSenha;
+  $('#cRep').onclick = reportarProblema;
+  $('#cPriv').onclick = () => abrirPrivacidade();
+  $('#cSair').onclick = () => { if (confirm('Sair do sistema?')) sair(); };
+  localStorage.setItem('pushBannerFechado', '1'); document.querySelectorAll('.pontoNav').forEach(x => x.remove());
+  await montarAvisos($('#cxAvisos'));
+}
+function minhaConta(){ irPara('conta'); }
+function trocarMinhaSenha(){
+  abrirModal(`<h2>Trocar minha senha</h2>
     <form id="fSenha"><label>Nova senha</label><input type="password" name="s1" minlength="8" required autocomplete="new-password">
     <label>Repita a nova senha</label><input type="password" name="s2" minlength="8" required autocomplete="new-password">
-    <div class="linha" style="margin-top:16px"><button class="btn">Trocar senha</button><button type="button" class="btn sec" data-fechar>Fechar</button>
-    <button type="button" class="btn verm" id="bSair" style="margin-left:auto">Sair</button></div></form>
-    <button type="button" class="btn sec" id="bRepConta" style="width:100%;margin-top:12px">Reportar um problema</button>
-    <div id="cxAvisos" class="cxAvisos"><div class="mut peq">Carregando avisos…</div></div>`, (f) => {
-    $('#bSair', f).onclick = () => { f.remove(); sair(); };
-    $('#bRepConta', f).onclick = () => { f.remove(); reportarProblema(); };
-    montarAvisos($('#cxAvisos', f));
+    <div class="linha" style="margin-top:16px"><button class="btn">Trocar senha</button><button type="button" class="btn sec" data-fechar>Cancelar</button></div></form>`, (f) => {
     $('#fSenha', f).onsubmit = (ev) => { ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target));
       comBotao(ev.target.querySelector('button'), async () => {
         if (d.s1 !== d.s2) throw new Error('As senhas não são iguais.');
@@ -887,6 +1009,8 @@ function renderAgenda(){
   const np = (AG.pend||[]).length, nb = (AG.semBaixa||[]).length;
   const alerta = (np || nb) ? `<div class="agAviso"><span class="pontoAviso"></span><span>${[np ? `${np} esperando confirmação` : '', nb ? `${nb} sem baixa (atendido ou faltou)` : ''].filter(Boolean).join(' · ')}</span><button class="lnk" id="bPend">Resolver</button></div>` : '';
   const stats = `${ativos.length} ${ativos.length === 1 ? 'horário' : 'horários'}${pend ? ` · <b class="txtPend">${pend} a confirmar</b>` : ''} · ${reais(ativos.reduce((s,a)=>s+Number(a.preco),0))} previsto`;
+  const profsAt = profs.filter(p => p.ativo);
+  const chipsProf = (EU.papel !== 'barbeiro' && profsAt.length > 1) ? `<div class="chips agProfs">${[{id:'', nome:'Todos'}, ...profsAt].map(p => `<button class="chip ${p.id===agProf?'ativo':''}" data-fp="${p.id}">${esc(p.id ? nomeProf(p) : 'Todos')}</button>`).join('')}</div>` : '';
   const cab = `
     <div class="agBarra">
       <div class="seg">
@@ -895,22 +1019,22 @@ function renderAgenda(){
         <button class="${agModo==='semana'?'ativo':''}" data-modo="semana">Semana</button>
       </div>
       <div class="agAcoes">
-        <select id="fProf" class="${EU.papel==='barbeiro'?'escondido':''}"><option value="">Todos os profissionais</option>${profs.filter(p=>p.ativo).map(p => `<option value="${p.id}" ${p.id===agProf?'selected':''}>${esc(nomeProf(p))}</option>`).join('')}</select>
-        <button class="btn sec" id="bHoje">Hoje</button>
-        <input type="date" id="fData" value="${agDia}">
-        <button class="btn sec" id="bBloq">Bloquear</button>
+        <button class="btn sec" id="bBloq">${ICONE('<circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/>')} Bloquear</button>
         <button class="btn" id="bNovo">+ Novo horário</button>
       </div>
-    </div>${alerta}${bannerPush()}`;
+    </div>${chipsProf}${alerta}
+    <button class="fab" id="bFab" aria-label="Novo horário">${ICONE('<path d="M12 5v14M5 12h14"/>')}</button>`;
   let corpo = '';
   if (agModo !== 'semana') {
-    corpo = `<div class="dias" id="faixa">${faixa.map(d => `<div class="dia ${d===agDia?'ativo':''} ${fechado(d)?'fechado':''}" data-d="${d}"><small>${DIAS_C[diaSemana(d)]}</small><b>${d.slice(8)}</b></div>`).join('')}</div>
-      <div class="agDiaTit"><h3 class="primeira">${dataLonga(agDia)}${agDia===hojeISO()?' <span class="seloHoje">hoje</span>':''}</h3><span class="mut peq">${stats}</span></div>`;
+    const faixa2 = faixa.includes(agDia) ? faixa : [agDia, ...faixa].sort();
+    corpo = `<div class="faixaLinha"><div class="dias" id="faixa">${faixa2.map(d => `<div class="dia ${d===agDia?'ativo':''} ${fechado(d)?'fechado':''} ${d===hojeISO()?'eHoje':''}" data-d="${d}"><small>${d===hojeISO()?'HOJE':DIAS_C[diaSemana(d)]}</small><b>${d.slice(8)}</b></div>`).join('')}</div>
+        <label class="btn sec calBtn" title="Escolher outra data">${ICONE('<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/>')}<input type="date" id="fData" value="${agDia}"></label></div>
+      <div class="agDiaTit"><h3 class="primeira">${dataLonga(agDia)}${agDia===hojeISO()?' <span class="seloHoje">hoje</span>':' <button class="lnk" id="bHoje">voltar para hoje</button>'}</h3><span class="mut peq">${stats}</span></div>`;
     corpo += agModo === 'grade' ? gradeDia(fechado(agDia)) :
       `<div class="grade" id="lista">${bloqsDia.map(b => `<div class="ag bloq" data-bloq="${b.id}" style="cursor:pointer"><div class="hora mut" style="font-size:14px">Bloq.</div><div style="flex:1"><b>Bloqueado${b.motivo ? ': ' + esc(b.motivo) : ''}</b><div class="mut peq">${esc(textoBloq(b))}</div></div></div>`).join('')}${ags.length ? ags.map(cartaoAg).join('') : `<div class="card vazio">${fechado(agDia)?'Fechado neste dia.':'Nenhum horário marcado neste dia.'}</div>`}</div>`;
   } else {
-    corpo = `<div class="linha" style="margin-bottom:10px"><button class="btn sec peq" id="semAnt">◀ Semana anterior</button><button class="btn sec peq" id="semProx">Próxima semana ▶</button>
-        <span class="mut peq">${dataBR(AG.ini)} a ${dataBR(somaDias(AG.ini,6))} · ${stats}</span></div>
+    corpo = `<div class="semNav"><button class="btn sec peq" id="semAnt" aria-label="Semana anterior">${ICONE('<path d="m15 18-6-6 6-6"/>')}</button><b>${dataBR(AG.ini).slice(0,5)} a ${dataBR(somaDias(AG.ini,6)).slice(0,5)}</b><button class="btn sec peq" id="semProx" aria-label="Próxima semana">${ICONE('<path d="m9 18 6-6-6-6"/>')}</button>
+        <span class="mut peq">${stats}</span></div>
       <div class="semana">${Array.from({length:7},(_,i)=>somaDias(AG.ini,i)).map(d => `
         <div class="col ${d===hojeISO()?'hoje':''}"><div class="peq" style="font-weight:600;cursor:pointer" data-irdia="${d}">${DIAS_C[diaSemana(d)]} ${d.slice(8)}/${d.slice(5,7)}</div>
         ${AG.bloqs.filter(b => dataDe(b.inicio) <= d && dataDe(new Date(new Date(b.fim).getTime()-1)) >= d).map(b => `<div class="mini bloq" data-bloq="${b.id}">${b.profissional_id ? esc(AG.profs.find(p=>p.id===b.profissional_id)?.nome||'') : 'Todos'}<br><span class="mut">${esc(b.motivo||'Bloqueado')}</span></div>`).join('')}
@@ -923,14 +1047,19 @@ function renderAgenda(){
   document.querySelectorAll('[data-irdia]').forEach(b => b.onclick = () => { agDia = b.dataset.irdia; agModo = 'grade'; agMostrar(); });
   document.querySelectorAll('[data-ag]').forEach(b => b.onclick = () => detalheAg(ags.find(a => a.id === b.dataset.ag)));
   document.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => { const [prof, hora] = b.dataset.slot.split('|'); novoAgendamento(prof, hora); });
-  $('#fData').onchange = (e) => { if (e.target.value) { agDia = e.target.value; agMostrar(); } };
-  $('#fProf').onchange = (e) => { agProf = e.target.value; telaAgenda(); };
-  $('#bHoje').onclick = () => { agDia = hojeISO(); agMostrar(); };
+  if ($('#fData')) { const fd = $('#fData'); fd.onchange = (e) => { if (e.target.value) { agDia = e.target.value; agMostrar(); } };
+    fd.closest('label').onclick = (e) => { if (fd.showPicker) { e.preventDefault(); try { fd.showPicker(); } catch(_) {} } }; }
+  document.querySelectorAll('[data-fp]').forEach(b => b.onclick = () => { agProf = b.dataset.fp; telaAgenda(); });
+  if ($('#bHoje')) $('#bHoje').onclick = () => { agDia = hojeISO(); agMostrar(); };
   $('#bNovo').onclick = () => novoAgendamento(agProf || null);
   $('#bBloq').onclick = () => novoBloqueio();
+  $('#bFab').onclick = () => abrirModal(`<h2>O que você quer fazer?</h2>
+    <div class="mLista"><button class="mItem" id="fxNovo"><span class="mIc">${ICONE('<path d="M12 5v14M5 12h14"/>')}</span><span class="mTx"><b>Marcar horário</b><small>Para um cliente</small></span><span class="mSeta">${SETA}</span></button>
+    <button class="mItem" id="fxBloq"><span class="mIc">${ICONE('<circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/>')}</span><span class="mTx"><b>Bloquear horário</b><small>Folga, feriado, médico, férias</small></span><span class="mSeta">${SETA}</span></button></div>
+    <button class="btn sec" data-fechar style="width:100%;margin-top:12px">Fechar</button>`, (f) => {
+      $('#fxNovo', f).onclick = () => { f.remove(); novoAgendamento(agProf || null); };
+      $('#fxBloq', f).onclick = () => { f.remove(); novoBloqueio(); }; });
   if ($('#bPend')) $('#bPend').onclick = () => verPendencias();
-  if ($('#bPushAt')) $('#bPushAt').onclick = (ev) => comBotao(ev.target, async () => { await ativarPush(); renderAgenda(); });
-  if ($('#bPushX')) $('#bPushX').onclick = () => { localStorage.setItem('pushBannerFechado', '1'); renderAgenda(); };
   document.querySelectorAll('[data-bloq]').forEach(b => b.onclick = () => verBloqueio(AG.bloqs.find(x => x.id === b.dataset.bloq)));
   if ($('#semAnt')) { $('#semAnt').onclick = () => { agDia = somaDias(agDia,-7); agMostrar(); }; $('#semProx').onclick = () => { agDia = somaDias(agDia,7); agMostrar(); }; }
   const d = $('#faixa .dia.ativo'); if (d) d.scrollIntoView({inline:'center', block:'nearest'});
@@ -1140,13 +1269,12 @@ async function telaResumo(){
     `<div style="margin:8px 0"><div class="linha entre peq"><span>${esc(k)}</span><b>${reais(v)}</b></div><div class="barra"><i style="width:${v/max*100}%"></i></div></div>`).join('') || '<div class="mut peq">Sem atendimentos concluídos ainda.</div>'; };
   const horas = Object.keys(porHora).sort();
   $('#conteudo').innerHTML = `
-    <div class="linha" style="margin-bottom:14px"><label style="margin:0">Mês</label><input type="month" id="fMes" value="${resMes}" style="width:auto"></div>
-    <div class="grade g4">
-      <div class="card"><div class="mut peq">Faturamento (atendidos)</div><div class="num">${reais(fat)}</div></div>
-      <div class="card"><div class="mut peq">Atendimentos</div><div class="num">${conc.length}</div></div>
-      <div class="card"><div class="mut peq">Ticket médio</div><div class="num">${reais(conc.length ? fat/conc.length : 0)}</div></div>
-      <div class="card"><div class="mut peq">Faltas / cancelados</div><div class="num">${faltas} / ${canc}</div></div>
-      <div class="card"><div class="mut peq">Marcados pelo link</div><div class="num">${pelaNet}</div></div>
+    <div class="semNav"><button class="btn sec peq" id="mAnt" aria-label="Mês anterior">${ICONE('<path d="m15 18-6-6 6-6"/>')}</button><b class="mesNome">${['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'][m-1]} de ${a}</b><button class="btn sec peq" id="mProx" aria-label="Próximo mês">${ICONE('<path d="m9 18 6-6-6-6"/>')}</button></div>
+    <div class="grade g4 kpis">
+      <div class="card"><div class="mut peq">Faturamento</div><div class="num">${reais(fat)}</div><div class="mut peq">só atendidos</div></div>
+      <div class="card"><div class="mut peq">Atendimentos</div><div class="num">${conc.length}</div><div class="mut peq">${pelaNet} marcados pelo link</div></div>
+      <div class="card"><div class="mut peq">Ticket médio</div><div class="num">${reais(conc.length ? fat/conc.length : 0)}</div><div class="mut peq">por atendimento</div></div>
+      <div class="card"><div class="mut peq">Faltas</div><div class="num">${faltas}</div><div class="mut peq">${canc} cancelados</div></div>
     </div>
     <div class="grade g2" style="margin-top:12px">
       <div class="card"><h3>Por serviço</h3>${barras(porServ)}</div>
@@ -1157,7 +1285,8 @@ async function telaResumo(){
         ${sumidos.length ? sumidos.map(x => `<div class="linha entre" style="padding:6px 0;border-bottom:1px solid var(--linha)"><div><b>${esc(x.cliente_nome)}</b><div class="mut peq">Última visita ${dataBR(dataDe(x.inicio))}</div></div>
           <a class="btn zap peq" target="_blank" href="${linkZap(x.cliente_telefone, `Olá, ${x.cliente_nome}! Sentimos sua falta na ${BARB.nome} 💈 Que tal marcar seu próximo horário? ${linkPublico()}`)}">Chamar</a></div>`).join('') : '<div class="mut peq">Ninguém sumido. 👏</div>'}</div>
     </div>`;
-  $('#fMes').onchange = (e) => { if (e.target.value) { resMes = e.target.value; telaResumo(); } };
+  const mudaMes = (n) => { const d = new Date(a, m - 1 + n, 1); resMes = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; telaResumo(); };
+  $('#mAnt').onclick = () => mudaMes(-1); $('#mProx').onclick = () => mudaMes(1);
 }
 
 // ================== SERVIÇOS ==================
@@ -1165,12 +1294,9 @@ async function telaServicos(){
   cacheBase = {};
   const servs = await q(sb.from('servicos').select('*').eq('barbearia_id', BARB.id).order('nome'));
   const podeEditar = EU.papel !== 'barbeiro';
-  $('#conteudo').innerHTML = `
-    ${podeEditar ? '<div style="margin-bottom:12px"><button class="btn" id="bNovoServ">+ Novo serviço</button></div>' : ''}
-    <div class="card rolar"><table class="tabela"><thead><tr><th>Serviço</th><th>Duração</th><th>Preço</th><th>Situação</th><th></th></tr></thead><tbody>
-    ${servs.map(s => `<tr><td><b>${esc(s.nome)}</b></td><td>${s.duracao_min} min</td><td>${reais(s.preco)}</td><td>${s.ativo?'<span class="selo s-ativo">Ativo</span>':'<span class="selo s-cancelado">Oculto</span>'}</td>
-      <td>${podeEditar ? `<button class="btn sec peq" data-ed="${s.id}">Editar</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="vazio">Nenhum serviço.</td></tr>'}
-    </tbody></table></div>`;
+  $('#conteudo').innerHTML = `<div class="estreito">
+    ${podeEditar ? '<div class="barraAcao"><span class="mut peq">Toque em um serviço para mudar preço ou duração.</span><button class="btn" id="bNovoServ">+ Novo serviço</button></div>' : ''}
+    <div class="mLista">${servs.map(s => `<button class="mItem ${s.ativo?'':'apagado'}" ${podeEditar ? `data-ed="${s.id}"` : 'disabled'}><span class="mTx"><b>${esc(s.nome)}</b><small>${s.duracao_min} min${s.ativo ? '' : ' · oculto para clientes'}</small></span><span class="mValor">${reais(s.preco)}</span>${podeEditar ? `<span class="mSeta">${SETA}</span>` : ''}</button>`).join('') || '<div class="card vazio">Nenhum serviço ainda.</div>'}</div></div>`;
   const form = (s={ativo:true, duracao_min:30}) => abrirModal(`<h2>${s.id?'Editar':'Novo'} serviço</h2><form id="fS">
     <label>Nome</label><input name="nome" value="${esc(s.nome||'')}" required maxlength="60">
     <div class="grade g2"><div><label>Duração (minutos)</label><input name="dur" type="number" min="5" max="480" step="5" value="${s.duracao_min}" required></div>
@@ -1197,42 +1323,64 @@ async function telaEquipe(){
     q(sb.from('perfis').select('*').eq('barbearia_id', BARB.id).order('nome')),
   ]);
   const podeEditar = EU.papel !== 'barbeiro';
-  $('#conteudo').innerHTML = `
-    <div class="grade g2">
-    <div class="card"><div class="linha entre"><h3>Profissionais (aparecem na agenda)</h3>${podeEditar?'<button class="btn peq" id="bNovoProf">+ Adicionar</button>':''}</div>
-      ${profs.map(p => `<div class="linha entre" style="padding:10px 0;border-bottom:1px solid var(--linha)"><div><b>${esc(p.nome)}</b> ${p.ativo?'':'<span class="selo s-cancelado">Inativo</span>'}
-        <div class="mut peq">${p.perfil_id ? 'Tem login: ' + esc(usuarios.find(u=>u.id===p.perfil_id)?.usuario||'') : 'Sem login'}</div>
-        <div class="mut peq">${resumoJornada(p)}</div></div>
-        ${podeEditar?`<div class="linha"><button class="btn sec peq" data-jor="${p.id}">Folgas e horário</button><button class="btn sec peq" data-prof="${p.id}">${p.ativo?'Desativar':'Ativar'}</button></div>`:''}</div>`).join('') || '<p class="mut">Nenhum profissional.</p>'}
-    </div>
-    <div class="card"><div class="linha entre"><h3>Logins da equipe</h3>${podeEditar?'<button class="btn peq" id="bNovoUsu">+ Criar login</button>':''}</div>
-      ${usuarios.map(u => `<div class="linha entre" style="padding:10px 0;border-bottom:1px solid var(--linha)"><div><b>${esc(u.nome)}</b> <span class="mut peq">(${esc(u.usuario)})</span>
-        <div class="mut peq">${u.papel==='dono'?'Dono':'Barbeiro'} ${u.ativo?'':' · <span style="color:var(--vermelho)">desativado</span>'}</div></div>
-        ${podeEditar && u.papel==='barbeiro' ? `<div class="linha"><button class="btn sec peq" data-senha="${u.id}">Nova senha</button><button class="btn sec peq" data-ativo="${u.id}">${u.ativo?'Desativar':'Ativar'}</button></div>`:''}</div>`).join('')}
-      <p class="mut peq">Barbeiros com login veem só a Agenda.</p>
-    </div></div>`;
+  // 1.15: uma lista só de pessoas (antes eram duas: profissionais e logins)
+  const pessoas = profs.map(p => ({ p, u: usuarios.find(u => u.id === p.perfil_id) || null }))
+    .concat(usuarios.filter(u => !profs.some(p => p.perfil_id === u.id)).map(u => ({ p: null, u })));
+  const sub = ({p, u}) => [
+    u ? (u.papel === 'dono' ? 'Dono' : 'Barbeiro') + ` · entra como "${esc(u.usuario)}"` + (u.ativo ? '' : ' · <span style="color:var(--vermelho)">acesso bloqueado</span>') : 'Sem acesso ao sistema',
+    p ? (p.ativo ? resumoJornada(p) : 'Fora da agenda') : 'Não atende (não aparece na agenda)',
+  ].join('<br>');
+  $('#conteudo').innerHTML = `<div class="estreito">
+    ${podeEditar ? '<div class="barraAcao"><span class="mut peq">Toque em uma pessoa para folgas, senha ou desativar.</span><button class="btn" id="bNovaPessoa">+ Adicionar pessoa</button></div>' : ''}
+    <div class="mLista">${pessoas.map((x, i) => `<button class="mItem ${(x.p && !x.p.ativo) || (x.u && !x.u.ativo) ? 'apagado' : ''}" ${podeEditar ? `data-pes="${i}"` : 'disabled'}>
+      <span class="avatar peq">${esc((x.p?.nome || x.u?.nome || '?').trim().charAt(0).toUpperCase())}</span>
+      <span class="mTx"><b>${esc(x.p?.nome || x.u?.nome)}</b><small>${sub(x)}</small></span>${podeEditar ? `<span class="mSeta">${SETA}</span>` : ''}</button>`).join('') || '<div class="card vazio">Ninguém cadastrado ainda.</div>'}</div></div>`;
   if (!podeEditar) return;
-  $('#bNovoProf').onclick = () => abrirModal(`<h2>Novo profissional</h2><form id="fP"><label>Nome</label><input name="nome" required maxlength="60">
-    <p class="mut peq">Para ele entrar no sistema, use "Criar login" depois.</p>
-    <div class="linha" style="margin-top:16px"><button class="btn">Salvar</button><button type="button" class="btn sec" data-fechar>Cancelar</button></div></form>`, (f) => {
-    $('#fP', f).onsubmit = (ev) => { ev.preventDefault(); const nome = new FormData(ev.target).get('nome').trim();
-      comBotao(ev.target.querySelector('button'), async () => { await q(sb.from('profissionais').insert({ barbearia_id: BARB.id, nome })); f.remove(); aviso('Profissional adicionado!'); telaEquipe(); }); };
-  });
-  $('#bNovoUsu').onclick = () => abrirModal(`<h2>Criar login de barbeiro</h2><form id="fU">
+  $('#bNovaPessoa').onclick = () => abrirModal(`<h2>Adicionar pessoa</h2><form id="fNP">
     <label>Nome</label><input name="nome" required maxlength="60">
-    <label>Usuário (sem espaço)</label><input name="usuario" required autocapitalize="none" pattern="[a-zA-Z0-9._\\-]{3,30}">
-    <label>Senha (mínimo 8)</label><input name="senha" required minlength="8">
-    <label><input type="checkbox" name="cp" checked style="width:auto"> Também adicionar como profissional na agenda</label>
-    <div class="linha" style="margin-top:16px"><button class="btn">Criar</button><button type="button" class="btn sec" data-fechar>Cancelar</button></div></form>`, (f) => {
-    $('#fU', f).onsubmit = (ev) => { ev.preventDefault(); const d = new FormData(ev.target);
+    <label class="opcGrande"><input type="checkbox" name="login" id="cLogin"> Vai entrar no sistema para ver a própria agenda</label>
+    <div id="dLogin" class="escondido"><label>Usuário (sem espaço)</label><input name="usuario" autocapitalize="none" pattern="[a-zA-Z0-9._\-]{3,30}">
+    <label>Senha (mínimo 8)</label><input name="senha" minlength="8"></div>
+    <p class="mut peq">A pessoa aparece na agenda para os clientes marcarem com ela.</p>
+    <div class="linha" style="margin-top:16px"><button class="btn">Adicionar</button><button type="button" class="btn sec" data-fechar>Cancelar</button></div></form>`, (f) => {
+    $('#cLogin', f).onchange = (e) => { $('#dLogin', f).classList.toggle('escondido', !e.target.checked); f.querySelectorAll('#dLogin input').forEach(i => i.required = e.target.checked); };
+    $('#fNP', f).onsubmit = (ev) => { ev.preventDefault(); const d = new FormData(ev.target); const nome = d.get('nome').trim();
       comBotao(ev.target.querySelector('button'), async () => {
-        await chamarFuncao({ acao:'criar_usuario', papel:'barbeiro', barbearia_id: BARB.id, nome: d.get('nome').trim(), usuario: d.get('usuario').trim().toLowerCase(), senha: d.get('senha'), criar_profissional: !!d.get('cp') });
-        f.remove(); aviso('Login criado! Passe o usuário e a senha para o barbeiro.'); telaEquipe(); }); };
+        if (d.get('login')) await chamarFuncao({ acao:'criar_usuario', papel:'barbeiro', barbearia_id: BARB.id, nome, usuario: d.get('usuario').trim().toLowerCase(), senha: d.get('senha'), criar_profissional: true });
+        else await q(sb.from('profissionais').insert({ barbearia_id: BARB.id, nome }));
+        f.remove(); aviso(d.get('login') ? 'Pronto! Passe o usuário e a senha para a pessoa.' : 'Pessoa adicionada!'); telaEquipe(); }); };
   });
-  document.querySelectorAll('[data-prof]').forEach(b => b.onclick = () => comBotao(b, async () => { const p = profs.find(x => x.id === b.dataset.prof); await q(sb.from('profissionais').update({ ativo: !p.ativo }).eq('id', p.id)); telaEquipe(); }));
-  document.querySelectorAll('[data-senha]').forEach(b => b.onclick = () => trocarSenhaDe(b.dataset.senha));
-  document.querySelectorAll('[data-jor]').forEach(b => b.onclick = () => editarJornada(profs.find(x => x.id === b.dataset.jor)));
-  document.querySelectorAll('[data-ativo]').forEach(b => b.onclick = () => comBotao(b, async () => { const u = usuarios.find(x => x.id === b.dataset.ativo); await chamarFuncao({ acao:'atualizar_usuario', user_id: u.id, ativo: !u.ativo }); telaEquipe(); }));
+  document.querySelectorAll('[data-pes]').forEach(b => b.onclick = () => editarPessoa(pessoas[Number(b.dataset.pes)]));
+}
+function editarPessoa({p, u}){
+  const nome = p?.nome || u?.nome;
+  const opc = (id, ic, tit, txt) => `<button class="mItem" id="${id}"><span class="mIc">${ICONE(ic)}</span><span class="mTx"><b>${tit}</b><small>${txt}</small></span><span class="mSeta">${SETA}</span></button>`;
+  const ehBarbeiro = u && u.papel === 'barbeiro';
+  abrirModal(`<div class="linha entre"><h2 style="margin:0">${esc(nome)}</h2><button class="btn sec peq" data-fechar>Fechar</button></div>
+    <div class="mLista" style="margin-top:14px">
+      ${p ? opc('pJor', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 'Folgas e horário', esc(resumoJornada(p))) : ''}
+      ${p && !u ? opc('pLogin', '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', 'Dar acesso ao sistema', 'Cria usuário e senha para ver a própria agenda') : ''}
+      ${ehBarbeiro ? opc('pSenha', '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', 'Trocar a senha', 'Usuário: ' + esc(u.usuario)) : ''}
+      ${p ? opc('pAg', p.ativo ? '<circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/>' : '<path d="M20 6 9 17l-5-5"/>', p.ativo ? 'Tirar da agenda' : 'Voltar para a agenda', p.ativo ? 'Clientes param de marcar com esta pessoa' : 'Clientes voltam a poder marcar') : ''}
+      ${ehBarbeiro ? opc('pAcesso', '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>', u.ativo ? 'Bloquear acesso ao sistema' : 'Liberar acesso ao sistema', u.ativo ? 'O login para de funcionar' : 'O login volta a funcionar') : ''}
+    </div>`, (f) => {
+    const fecha = () => f.remove();
+    if ($('#pJor', f)) $('#pJor', f).onclick = () => { fecha(); editarJornada(p); };
+    if ($('#pSenha', f)) $('#pSenha', f).onclick = () => { fecha(); trocarSenhaDe(u.id); };
+    if ($('#pAg', f)) $('#pAg', f).onclick = (ev) => comBotao(ev.currentTarget, async () => { await q(sb.from('profissionais').update({ ativo: !p.ativo }).eq('id', p.id)); fecha(); aviso('Salvo!'); telaEquipe(); });
+    if ($('#pAcesso', f)) $('#pAcesso', f).onclick = (ev) => comBotao(ev.currentTarget, async () => { await chamarFuncao({ acao:'atualizar_usuario', user_id: u.id, ativo: !u.ativo }); fecha(); aviso('Salvo!'); telaEquipe(); });
+    if ($('#pLogin', f)) $('#pLogin', f).onclick = () => { fecha(); abrirModal(`<h2>Acesso para ${esc(p.nome)}</h2><form id="fU">
+      <label>Usuário (sem espaço)</label><input name="usuario" required autocapitalize="none" pattern="[a-zA-Z0-9._\-]{3,30}">
+      <label>Senha (mínimo 8)</label><input name="senha" required minlength="8">
+      <p class="mut peq">Barbeiro com acesso vê só a própria agenda.</p>
+      <div class="linha" style="margin-top:16px"><button class="btn">Criar acesso</button><button type="button" class="btn sec" data-fechar>Cancelar</button></div></form>`, (g) => {
+      $('#fU', g).onsubmit = (ev) => { ev.preventDefault(); const d = new FormData(ev.target);
+        comBotao(ev.target.querySelector('button'), async () => {
+          const r = await chamarFuncao({ acao:'criar_usuario', papel:'barbeiro', barbearia_id: BARB.id, nome: p.nome, usuario: d.get('usuario').trim().toLowerCase(), senha: d.get('senha'), criar_profissional: false });
+          await q(sb.from('profissionais').update({ perfil_id: r.id }).eq('id', p.id));
+          g.remove(); aviso('Acesso criado! Passe o usuário e a senha para a pessoa.'); telaEquipe(); }); };
+    }); };
+  });
 }
 const resumoJornada = (p) => { const f = (p.folgas||[]).slice().sort().map(d => DIAS_C[d]); const partes = [];
   partes.push(f.length ? 'Folga: ' + f.join(', ') : 'Sem folga fixa');
@@ -1393,9 +1541,9 @@ async function telaConfig(){
   const h = (d) => hs.find(x => x.dia_semana === d) || { dia_semana:d, abre:'09:00', fecha:'19:00', ativo:false };
   const podeEditar = EU.papel !== 'barbeiro';
   const link = linkPublico();
-  $('#conteudo').innerHTML = `
-  <div class="grade g2">
-    <div class="card" style="grid-column:1/-1">
+  const parte = telaAtual;
+  $('#conteudo').innerHTML = `<div class="estreito">
+  ${parte === 'link' ? `    <div class="card">
       <h3>Link para seus clientes marcarem</h3>
       <div class="linha" style="align-items:flex-start;gap:16px">
         <div style="text-align:center"><div id="qrBox" style="width:130px;height:130px;background:#fff;border-radius:10px;padding:6px"></div><a href="#" id="bQrBaixar" class="peq" style="display:inline-block;margin-top:6px">Baixar QR Code</a></div>
@@ -1405,22 +1553,7 @@ async function telaConfig(){
           <p class="mut peq">Coloque o link na bio do Instagram e imprima o QR Code no balcão.</p></div>
       </div>
     </div>
-    <div class="card"><h3>Dados da barbearia</h3><form id="fB">
-      <label>Nome</label><input name="nome" value="${esc(BARB.nome)}" required maxlength="80" ${podeEditar?'':'disabled'}>
-      <label>WhatsApp da barbearia</label><input name="whatsapp" value="${esc(foneBR(BARB.whatsapp))}" inputmode="tel" ${podeEditar?'':'disabled'}>
-      <label>Endereço</label><input name="endereco" value="${esc(BARB.endereco||'')}" maxlength="150" ${podeEditar?'':'disabled'}>
-      <label>Instagram (sem @)</label><input name="instagram" value="${esc(BARB.instagram||'')}" maxlength="40" ${podeEditar?'':'disabled'}>
-      <label>Cliente pode cancelar ou trocar pelo link até quantas horas antes</label><input name="cancelar_ate_horas" type="number" min="0" max="48" value="${BARB.cancelar_ate_horas ?? 2}" ${podeEditar?'':'disabled'}>
-      <label>Sobre (aparece na página)</label><textarea name="sobre" rows="3" maxlength="300" ${podeEditar?'':'disabled'}>${esc(BARB.sobre||'')}</textarea>
-      ${podeEditar?'<button class="btn" style="margin-top:14px">Salvar dados</button>':''}</form>
-      ${podeEditar ? `<h3 style="margin-top:22px">Logo e foto da página</h3><p class="mut peq" style="margin-top:0">Aparecem no topo da página onde o cliente marca. Use foto da sua barbearia, sem texto por cima.</p>
-      <div class="fotosB">
-        <div><div class="fotoLogo" style="${BARB.logo_url ? `background-image:url('${esc(BARB.logo_url)}')` : ''}">${BARB.logo_url ? '' : 'Logo'}</div>
-          <label class="btn sec peq">Trocar logo<input type="file" accept="image/*" id="upLogo" hidden></label>${BARB.logo_url ? '<button type="button" class="lnk peq" id="tiraLogo">Tirar</button>' : ''}</div>
-        <div style="flex:1;min-width:0"><div class="fotoCapa" style="${BARB.capa_url ? `background-image:url('${esc(BARB.capa_url)}')` : ''}">${BARB.capa_url ? '' : 'Foto de capa'}</div>
-          <label class="btn sec peq">Trocar foto de capa<input type="file" accept="image/*" id="upCapa" hidden></label>${BARB.capa_url ? '<button type="button" class="lnk peq" id="tiraCapa">Tirar</button>' : ''}</div>
-      </div>` : ''}</div>
-    <div class="card"><h3>Horário de funcionamento</h3><form id="fH">
+` : parte === 'horarios' ? `    <div class="card"><h3>Horário de funcionamento</h3><form id="fH">
       ${[1,2,3,4,5,6,0].map(d => { const x = h(d); return `<div class="linha" style="margin:8px 0;flex-wrap:nowrap">
         <label style="margin:0;width:92px;flex-shrink:0;color:var(--txt)"><input type="checkbox" name="a${d}" ${x.ativo?'checked':''} style="width:auto" ${podeEditar?'':'disabled'}> ${DIAS[d]}</label>
         <input type="time" name="i${d}" value="${String(x.abre).slice(0,5)}" style="flex:1;min-width:0;max-width:118px;padding:8px" ${podeEditar?'':'disabled'}> às
@@ -1429,9 +1562,25 @@ async function telaConfig(){
         <input type="time" name="af${d}" value="${x.almoco_fim?String(x.almoco_fim).slice(0,5):''}" style="flex:1;min-width:0;max-width:108px;padding:6px" ${podeEditar?'':'disabled'}></div>`; }).join('')}
       ${podeEditar?'<button class="btn" style="margin-top:10px">Salvar horários</button>':''}</form>
       <p class="mut peq">Os clientes só conseguem marcar dentro desses horários (fora do almoço). Deixe o almoço em branco se não fecha. Feriados e folgas: use "Bloquear" na Agenda.</p></div>
+` : `    <div class="card"><h3>Dados que aparecem para o cliente</h3><form id="fB">
+      <label>Nome</label><input name="nome" value="${esc(BARB.nome)}" required maxlength="80" ${podeEditar?'':'disabled'}>
+      <label>WhatsApp da barbearia</label><input name="whatsapp" value="${esc(foneBR(BARB.whatsapp))}" inputmode="tel" ${podeEditar?'':'disabled'}>
+      <label>Endereço</label><input name="endereco" value="${esc(BARB.endereco||'')}" maxlength="150" ${podeEditar?'':'disabled'}>
+      <label>Instagram (sem @)</label><input name="instagram" value="${esc(BARB.instagram||'')}" maxlength="40" ${podeEditar?'':'disabled'}>
+      <label>Cliente pode cancelar ou trocar pelo link até quantas horas antes</label><input name="cancelar_ate_horas" type="number" min="0" max="48" value="${BARB.cancelar_ate_horas ?? 2}" ${podeEditar?'':'disabled'}>
+      <label>Sobre (aparece na página)</label><textarea name="sobre" rows="3" maxlength="300" ${podeEditar?'':'disabled'}>${esc(BARB.sobre||'')}</textarea>
+      ${podeEditar?'<button class="btn" style="margin-top:14px">Salvar dados</button>':''}</form>
+      </div>${podeEditar ? `<div class="card" style="margin-top:12px"><h3>Logo e foto da página</h3><p class="mut peq" style="margin-top:0">Aparecem no topo da página onde o cliente marca. Use foto da sua barbearia, sem texto por cima.</p>
+      <div class="fotosB">
+        <div><div class="fotoLogo" style="${BARB.logo_url ? `background-image:url('${esc(BARB.logo_url)}')` : ''}">${BARB.logo_url ? '' : 'Logo'}</div>
+          <label class="btn sec peq">Trocar logo<input type="file" accept="image/*" id="upLogo" hidden></label>${BARB.logo_url ? '<button type="button" class="lnk peq" id="tiraLogo">Tirar</button>' : ''}</div>
+        <div style="flex:1;min-width:0"><div class="fotoCapa" style="${BARB.capa_url ? `background-image:url('${esc(BARB.capa_url)}')` : ''}">${BARB.capa_url ? '' : 'Foto de capa'}</div>
+          <label class="btn sec peq">Trocar foto de capa<input type="file" accept="image/*" id="upCapa" hidden></label>${BARB.capa_url ? '<button type="button" class="lnk peq" id="tiraCapa">Tirar</button>' : ''}</div>
+      </div></div>` : ''}
+`}
   </div>`;
-  montarQR(link);
-  $('#bCopiar').onclick = async () => { try { await navigator.clipboard.writeText(link); aviso('Link copiado!'); } catch(_) { $('#iLink').select(); aviso('Selecione e copie o link.'); } };
+  if (parte === 'link') montarQR(link);
+  if ($('#bCopiar')) $('#bCopiar').onclick = async () => { try { await navigator.clipboard.writeText(link); aviso('Link copiado!'); } catch(_) { $('#iLink').select(); aviso('Selecione e copie o link.'); } };
   if (!podeEditar) return;
   const trocarFoto = (campo) => async (ev) => {
     const arq = ev.target.files[0]; if (!arq) return;
@@ -1451,14 +1600,14 @@ async function telaConfig(){
   if ($('#upCapa')) $('#upCapa').onchange = trocarFoto('capa_url');
   if ($('#tiraLogo')) $('#tiraLogo').onclick = tirarFoto('logo_url');
   if ($('#tiraCapa')) $('#tiraCapa').onclick = tirarFoto('capa_url');
-  $('#fB').onsubmit = (ev) => { ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target));
+  if ($('#fB')) $('#fB').onsubmit = (ev) => { ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target));
     comBotao(ev.target.querySelector('button'), async () => {
       const reg = { nome: d.nome.trim(), whatsapp: soDigitos(d.whatsapp) || null, endereco: d.endereco.trim() || null, instagram: d.instagram.replace('@','').trim() || null, sobre: d.sobre.trim() || null, cancelar_ate_horas: Math.min(48, Math.max(0, parseInt(d.cancelar_ate_horas) || 0)) };
       BARB = await q(sb.from('barbearias').update(reg).eq('id', BARB.id).select().single());
       const i = BARBS_ADMIN.findIndex(b => b.id === BARB.id); if (i >= 0) BARBS_ADMIN[i] = BARB;
       aviso('Dados salvos!'); $('#subtitulo').textContent = BARB.nome;
     }); };
-  $('#fH').onsubmit = (ev) => { ev.preventDefault(); const d = new FormData(ev.target);
+  if ($('#fH')) $('#fH').onsubmit = (ev) => { ev.preventDefault(); const d = new FormData(ev.target);
     comBotao(ev.target.querySelector('button'), async () => {
       const regs = [0,1,2,3,4,5,6].map(n => ({ barbearia_id: BARB.id, dia_semana: n, abre: d.get('i'+n), fecha: d.get('f'+n), ativo: !!d.get('a'+n), almoco_ini: d.get('ai'+n) || null, almoco_fim: d.get('af'+n) || null }));
       if (regs.some(r => r.ativo && r.fecha <= r.abre)) throw new Error('O horário de fechar precisa ser depois do de abrir.');
@@ -1541,8 +1690,9 @@ async function admReportes(){
 // ================== ADMIN ==================
 let adminAba = 'barbearias';
 async function telaAdmin(){
-  const abas = {barbearias:'Barbearias (clientes)', usuarios:'Usuários', reportes:'Reportes', versoes:'Versões', sistema:'Sistema e termos'};
-  $('#conteudo').innerHTML = `<div class="chips" style="margin-bottom:14px">${Object.entries(abas).map(([k,v]) => `<span class="chip ${k===adminAba?'ativo':''}" data-aba="${k}">${v}</span>`).join('')}</div><div id="admC"></div>`;
+  const abas = {barbearias:'Barbearias', usuarios:'Usuários', reportes:'Reportes', versoes:'Versões', sistema:'Sistema'};
+  const abertos = await sb.from('reportes').select('id', { count:'exact', head:true }).eq('status','aberto').then(r => r.count || 0, () => 0);
+  $('#conteudo').innerHTML = `<div class="seg segRolar" style="margin-bottom:14px">${Object.entries(abas).map(([k,v]) => `<button class="${k===adminAba?'ativo':''}" data-aba="${k}">${v}${k==='reportes' && abertos ? ` <i class="contador">${abertos}</i>` : ''}</button>`).join('')}</div><div id="admC"></div>`;
   document.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => { adminAba = b.dataset.aba; telaAdmin(); });
   await ({barbearias:admBarbearias, usuarios:admUsuarios, reportes:admReportes, versoes:admVersoes, sistema:admSistema})[adminAba]();
 }
@@ -1557,14 +1707,9 @@ async function admBarbearias(){
       <div class="card"><div class="mut peq">Receita mensal</div><div class="num">${reais(ativas.reduce((s,b)=>s+Number(b.mensalidade),0))}</div></div>
       <div class="card"><div class="mut peq">Em teste</div><div class="num">${BARBS_ADMIN.filter(b=>b.status_cobranca==='teste').length}</div></div>
     </div>
-    <div style="margin-bottom:12px"><button class="btn" id="bNovaB">+ Nova barbearia</button></div>
-    <div class="card rolar"><table class="tabela"><thead><tr><th>Barbearia</th><th>Cobrança</th><th>Mensalidade</th><th>Vencimento</th><th>Link</th><th></th></tr></thead><tbody>
-    ${BARBS_ADMIN.map(b => `<tr><td><b>${esc(b.nome)}</b><div class="mut peq">${foneBR(b.whatsapp)}</div></td>
-      <td><span class="selo s-${b.status_cobranca}">${{teste:'Teste grátis',ativo:'Pagando',atrasado:'Atrasado',cancelado:'Cancelado'}[b.status_cobranca]}</span></td>
-      <td>${reais(b.mensalidade)}</td><td ${b.vencimento && b.vencimento < hoje && b.status_cobranca!=='cancelado' ? 'style="color:var(--vermelho)"':''}>${b.vencimento?dataBR(b.vencimento):'-'}</td>
-      <td><a href="${esc(linkPublico(b))}" target="_blank">?b=${esc(b.slug)}</a></td>
-      <td><div class="linha"><button class="btn sec peq" data-edb="${b.id}">Editar</button><button class="btn sec peq" data-ver="${b.id}">Ver agenda</button></div></td></tr>`).join('') || '<tr><td colspan="6" class="vazio">Nenhuma barbearia ainda.</td></tr>'}
-    </tbody></table></div>`;
+    <div class="barraAcao"><span class="mut peq">Toque em uma barbearia para cobrança, link ou ver a agenda.</span><button class="btn" id="bNovaB">+ Nova barbearia</button></div>
+    <div class="mLista">${BARBS_ADMIN.map(b => `<button class="mItem ${b.status_cobranca==='cancelado'?'apagado':''}" data-edb="${b.id}"><span class="mTx"><b>${esc(b.nome)}</b><small>${reais(b.mensalidade)}/mês · ${b.vencimento ? `<span ${b.vencimento < hoje && b.status_cobranca!=='cancelado' ? 'style="color:var(--vermelho)"' : ''}>vence ${dataBR(b.vencimento)}</span>` : 'sem vencimento'} · ?b=${esc(b.slug)}</small></span>
+      <span class="selo s-${b.status_cobranca}">${{teste:'Teste grátis',ativo:'Pagando',atrasado:'Atrasado',cancelado:'Cancelado'}[b.status_cobranca]}</span><span class="mSeta">${SETA}</span></button>`).join('') || '<div class="card vazio">Nenhuma barbearia ainda.</div>'}</div>`;
   $('#bNovaB').onclick = () => abrirModal(`<h2>Nova barbearia</h2><form id="fNB">
     <label>Nome da barbearia</label><input name="nome" required maxlength="80" id="iNomeB">
     <label>Link (endereço da página)</label><input name="slug" required pattern="[a-z0-9\\-]{3,40}" id="iSlug" placeholder="barbearia-do-ze">
@@ -1585,14 +1730,15 @@ async function admBarbearias(){
         BARB = BARBS_ADMIN.find(b => b.id === r.id) || BARB; admBarbearias();
       }); };
   });
-  document.querySelectorAll('[data-ver]').forEach(b => b.onclick = () => { AG_TODAS = false; BARB = BARBS_ADMIN.find(x => x.id === b.dataset.ver); localStorage.setItem('barbAdmin', BARB.id); irPara('agenda'); });
   document.querySelectorAll('[data-edb]').forEach(btn => btn.onclick = () => { const b = BARBS_ADMIN.find(x => x.id === btn.dataset.edb);
-    abrirModal(`<h2>${esc(b.nome)}</h2><form id="fEB">
+    abrirModal(`<div class="linha entre"><h2 style="margin:0">${esc(b.nome)}</h2><button class="btn sec peq" data-fechar>Fechar</button></div>
+      <div class="linha" style="margin:12px 0 4px"><button class="btn sec peq" id="bVerAg">Ver agenda</button><a class="btn sec peq" href="${esc(linkPublico(b))}" target="_blank">Abrir página do cliente</a></div><form id="fEB">
       <label>Situação da cobrança</label><select name="status_cobranca">${['teste','ativo','atrasado','cancelado'].map(s => `<option value="${s}" ${s===b.status_cobranca?'selected':''}>${{teste:'Teste grátis',ativo:'Pagando',atrasado:'Atrasado',cancelado:'Cancelado (página sai do ar)'}[s]}</option>`).join('')}</select>
       <div class="grade g2"><div><label>Mensalidade (R$)</label><input name="mensalidade" type="number" step="0.01" value="${b.mensalidade}"></div>
       <div><label>Próximo vencimento</label><input name="vencimento" type="date" value="${b.vencimento||''}"></div></div>
       <label>Link</label><input name="slug" value="${esc(b.slug)}" pattern="[a-z0-9\\-]{3,40}" required>
       <div class="linha" style="margin-top:16px"><button class="btn">Salvar</button><button type="button" class="btn sec" data-fechar>Cancelar</button></div></form>`, (f) => {
+      $('#bVerAg', f).onclick = () => { f.remove(); AG_TODAS = false; BARB = b; localStorage.setItem('barbAdmin', BARB.id); irPara('agenda'); };
       $('#fEB', f).onsubmit = (ev) => { ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target));
         comBotao(ev.target.querySelector('button'), async () => { await q(sb.from('barbearias').update({ ...d, mensalidade: Number(d.mensalidade), vencimento: d.vencimento || null }).eq('id', b.id)); f.remove(); aviso('Salvo!'); admBarbearias(); }); };
     }); });
@@ -1600,15 +1746,12 @@ async function admBarbearias(){
 async function admUsuarios(){
   const us = await q(sb.from('perfis').select('*').order('nome'));
   const nomeB = (id) => BARBS_ADMIN.find(b => b.id === id)?.nome || '-';
-  $('#admC').innerHTML = `<div style="margin-bottom:12px"><button class="btn" id="bNovoU">+ Novo usuário</button></div>
-    <div class="card rolar"><table class="tabela"><thead><tr><th>Nome</th><th>Usuário</th><th>Perfil</th><th>Barbearia</th><th>Telas</th><th></th></tr></thead><tbody>
-    ${us.map(u => `<tr><td><b>${esc(u.nome)}</b> ${u.ativo?'':'<span class="selo s-cancelado">Desativado</span>'}</td><td>${esc(u.usuario)}</td>
-      <td>${{admin:'Administrador',dono:'Dono',barbeiro:'Barbeiro'}[u.papel]}</td><td>${esc(nomeB(u.barbearia_id))}</td>
-      <td class="peq mut">${(u.telas||[]).map(t => TELAS[t]?.nome).join(', ')}</td>
-      <td><div class="linha"><button class="btn sec peq" data-edu="${u.id}">Editar</button><button class="btn sec peq" data-snh="${u.id}">Senha</button></div></td></tr>`).join('')}
-    </tbody></table></div>`;
-  const checks = (sel, papel) => Object.entries(TELAS).filter(([k]) => k !== 'admin' || papel === 'admin').map(([k,v]) => `<label style="display:inline-flex;gap:6px;margin-right:14px;color:var(--txt)"><input type="checkbox" name="t_${k}" ${sel.includes(k)?'checked':''} style="width:auto">${v.nome}</label>`).join('');
-  const lerTelas = (d) => Object.keys(TELAS).filter(k => d.get('t_'+k));
+  const PAP = {admin:'Administrador',dono:'Dono',barbeiro:'Barbeiro'};
+  $('#admC').innerHTML = `<div class="barraAcao"><span class="mut peq">Toque em um usuário para editar telas, senha ou bloquear.</span><button class="btn" id="bNovoU">+ Novo usuário</button></div>
+    <div class="mLista">${us.map(u => `<button class="mItem ${u.ativo?'':'apagado'}" data-edu="${u.id}"><span class="avatar peq">${esc((u.nome||'?').trim().charAt(0).toUpperCase())}</span><span class="mTx"><b>${esc(u.nome)}</b><small>${PAP[u.papel]} · ${esc(u.usuario)}${u.barbearia_id ? ' · ' + esc(nomeB(u.barbearia_id)) : ''}${u.ativo ? '' : ' · bloqueado'}</small></span><span class="mSeta">${SETA}</span></button>`).join('')}</div>`;
+  const NOME_PERM = {config:'Minha barbearia (link, dados e horários)'};
+  const checks = (sel, papel) => PERMISSOES.filter(k => k !== 'admin' || papel === 'admin').map(k => `<label style="display:inline-flex;gap:6px;margin-right:14px;color:var(--txt)"><input type="checkbox" name="t_${k}" ${sel.includes(k)?'checked':''} style="width:auto">${NOME_PERM[k] || TELAS[k].nome}</label>`).join('');
+  const lerTelas = (d) => PERMISSOES.filter(k => d.get('t_'+k));
   $('#bNovoU').onclick = () => abrirModal(`<h2>Novo usuário</h2><form id="fNU">
     <label>Nome</label><input name="nome" required maxlength="80">
     <label>Usuário (sem espaço)</label><input name="usuario" required autocapitalize="none" pattern="[a-zA-Z0-9._\\-]{3,30}">
@@ -1624,13 +1767,13 @@ async function admUsuarios(){
         await chamarFuncao({ acao:'criar_usuario', nome: d.get('nome').trim(), usuario: d.get('usuario').trim().toLowerCase(), senha: d.get('senha'), papel: d.get('papel'), barbearia_id: d.get('barbearia_id'), telas: lerTelas(d), criar_profissional: d.get('papel') === 'barbeiro' });
         f.remove(); aviso('Usuário criado!'); admUsuarios(); }); };
   });
-  document.querySelectorAll('[data-snh]').forEach(b => b.onclick = () => trocarSenhaDe(b.dataset.snh));
   document.querySelectorAll('[data-edu]').forEach(b => b.onclick = () => { const u = us.find(x => x.id === b.dataset.edu);
-    abrirModal(`<h2>${esc(u.nome)}</h2><form id="fEU">
+    abrirModal(`<div class="linha entre"><h2 style="margin:0">${esc(u.nome)}</h2><button type="button" class="btn sec peq" id="bSnhU">Trocar senha</button></div><p class="mut peq">${PAP[u.papel]} · usuário ${esc(u.usuario)}</p><form id="fEU">
       <label>Nome</label><input name="nome" value="${esc(u.nome)}" required maxlength="80">
       <label>Telas que pode ver</label><div>${checks(u.telas||[], u.papel)}</div>
       <label><input type="checkbox" name="ativo" ${u.ativo?'checked':''} style="width:auto"> Pode entrar no sistema</label>
       <div class="linha" style="margin-top:16px"><button class="btn">Salvar</button><button type="button" class="btn sec" data-fechar>Cancelar</button></div></form>`, (f) => {
+      $('#bSnhU', f).onclick = () => { f.remove(); trocarSenhaDe(u.id); };
       $('#fEU', f).onsubmit = (ev) => { ev.preventDefault(); const d = new FormData(ev.target);
         comBotao(ev.target.querySelector('button'), async () => {
           await chamarFuncao({ acao:'atualizar_usuario', user_id: u.id, nome: d.get('nome').trim(), telas: lerTelas(d), ativo: !!d.get('ativo') });
