@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Agenda Barbearia</title>
 <meta name="theme-color" content="#14100d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Agenda">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💈</text></svg>">
 <link rel="preconnect" href="https://fpuwocbfybenpfctsblb.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -297,6 +302,13 @@ body:not(.modoCliente) .tabela th{color:var(--txt2);text-transform:none;letter-s
 .agAviso{display:flex;gap:10px;align-items:center;padding:9px 12px;border:1px solid #4a3c22;background:#1f1a12;border-radius:10px;margin-bottom:12px;font-size:14px}
 .pontoAviso{width:8px;height:8px;border-radius:50%;background:var(--ouro);flex-shrink:0}
 .agAviso span:nth-child(2){flex:1}
+.agAviso.push{border-color:var(--linha);background:var(--bg2)}
+.cxAvisos{margin-top:20px;padding-top:16px;border-top:1px solid var(--linha)}
+.cxAvisos h3{margin:0 0 6px;font-size:16px}
+.cxAvisos .opc{display:flex;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.cxAvisos .opc input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--ouro)}
+.cxAvisos .opc input[type=time]{width:auto}
+.dica{font-size:13px;color:var(--txt2);background:var(--bg2);border:1px solid var(--linha);border-radius:10px;padding:10px 12px;margin:10px 0}
 .lnk{background:none;border:0;color:var(--ouro2);font-weight:600;cursor:pointer;padding:2px 4px;font-size:14px}
 .agDiaTit{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:14px 0 10px}
 .agDiaTit h3{margin:0;font-size:17px}
@@ -347,7 +359,7 @@ body:not(.modoCliente) .barra{background:#100e0d} body:not(.modoCliente) .barra 
 
 <script>
 // ================== CONFIGURAÇÃO ==================
-const VERSAO = '1.9';
+const VERSAO = '1.10';
 const SUPABASE_URL = 'https://fpuwocbfybenpfctsblb.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_uda-g2RRbWfzwEEnjP6BHQ_zQK0X0LY'; // chave pública (pode ficar no site)
 const DOMINIO = 'usuarios.agenda-barbearia.app'; // login por usuário vira e-mail interno
@@ -632,8 +644,10 @@ function minhaConta(){
     <form id="fSenha"><label>Nova senha</label><input type="password" name="s1" minlength="8" required autocomplete="new-password">
     <label>Repita a nova senha</label><input type="password" name="s2" minlength="8" required autocomplete="new-password">
     <div class="linha" style="margin-top:16px"><button class="btn">Trocar senha</button><button type="button" class="btn sec" data-fechar>Fechar</button>
-    <button type="button" class="btn verm" id="bSair" style="margin-left:auto">Sair</button></div></form>`, (f) => {
+    <button type="button" class="btn verm" id="bSair" style="margin-left:auto">Sair</button></div></form>
+    <div id="cxAvisos" class="cxAvisos"><div class="mut peq">Carregando avisos…</div></div>`, (f) => {
     $('#bSair', f).onclick = () => { f.remove(); sair(); };
+    montarAvisos($('#cxAvisos', f));
     $('#fSenha', f).onsubmit = (ev) => { ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target));
       comBotao(ev.target.querySelector('button'), async () => {
         if (d.s1 !== d.s2) throw new Error('As senhas não são iguais.');
@@ -642,6 +656,77 @@ function minhaConta(){
         aviso('Senha trocada!'); f.remove();
       }); };
   });
+}
+
+// ================== AVISOS NO CELULAR (1.10) ==================
+// Push de verdade: chega mesmo com o site fechado. No iPhone só funciona com o app na tela de início.
+const PUSH_OK = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const EH_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+const EH_APP = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let pedidoInstalar = null;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); pedidoInstalar = e; });
+if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.warn('sw', e)));
+const b64ParaBytes = (b) => { const p = '='.repeat((4 - b.length % 4) % 4); const r = atob((b + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+async function chamarAvisos(corpo){
+  const { data, error } = await sb.functions.invoke('avisos', { body: corpo });
+  if (error) { let m = error.message; try { m = (await error.context.json()).erro || m; } catch {} throw new Error(m); }
+  if (data?.erro) throw new Error(data.erro);
+  return data;
+}
+async function inscricaoAtual(){
+  if (!PUSH_OK) return null;
+  const reg = await navigator.serviceWorker.getRegistration();
+  return reg ? reg.pushManager.getSubscription() : null;
+}
+async function ativarPush(){
+  if (!PUSH_OK) throw new Error(EH_IOS && !EH_APP ? 'No iPhone, primeiro coloque o app na tela de início (Compartilhar → Adicionar à Tela de Início) e abra por lá.' : 'Este navegador não aceita avisos. Use o Chrome no Android ou o app na tela de início do iPhone.');
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') throw new Error('Os avisos foram bloqueados. Libere as notificações deste site nas configurações do celular e tente de novo.');
+  const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+  const { chave } = await chamarAvisos({ tipo: 'chave' });
+  let sub = await reg.pushManager.getSubscription();
+  if (sub) { const atual = sub.options?.applicationServerKey; if (atual && btoa(String.fromCharCode(...new Uint8Array(atual))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'') !== chave) { await sub.unsubscribe(); sub = null; } }
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ParaBytes(chave) });
+  const j = sub.toJSON();
+  const aparelho = EH_IOS ? 'iPhone' : /Android/i.test(navigator.userAgent) ? 'Android' : 'Computador';
+  const { error } = await sb.from('push_inscricoes').upsert({ perfil_id: EU.id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, aparelho, ativo: true, ultimo_erro: null }, { onConflict: 'endpoint' });
+  if (error) throw error;
+  await sb.from('preferencias_aviso').upsert({ perfil_id: EU.id }, { onConflict: 'perfil_id', ignoreDuplicates: true });
+  await chamarAvisos({ tipo: 'teste' }).catch(() => {});
+  aviso('Avisos ligados neste aparelho!');
+}
+function bannerPush(){
+  if (!PUSH_OK && !(EH_IOS && !EH_APP)) return '';
+  if (localStorage.getItem('pushBannerFechado') || (PUSH_OK && Notification.permission !== 'default')) return '';
+  const txt = PUSH_OK ? 'Receba aviso de cada marcação e o resumo do dia no celular, mesmo com o site fechado.' : 'No iPhone: Compartilhar → Adicionar à Tela de Início, abra o app e ative os avisos.';
+  return `<div class="agAviso push"><span>${ICONE('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>')}</span><span>${txt}</span>${PUSH_OK ? '<button class="lnk" id="bPushAt">Ativar</button>' : ''}<button class="lnk" id="bPushX" aria-label="Fechar">Agora não</button></div>`;
+}
+async function montarAvisos(cx){
+  const sub = await inscricaoAtual().catch(() => null);
+  const { data: pref } = await sb.from('preferencias_aviso').select('*').eq('perfil_id', EU.id).maybeSingle();
+  const pr = pref || { nova_marcacao: true, cancelamento: true, resumo_diario: true, hora_resumo: '20:00' };
+  const ligado = !!sub && PUSH_OK && Notification.permission === 'granted';
+  let html = `<h3>Avisos no celular</h3><p class="mut peq" style="margin:0 0 8px">Chegam mesmo com o site fechado.</p>`;
+  if (EH_IOS && !EH_APP) html += `<div class="dica">No iPhone, os avisos só funcionam pelo app: toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>. Abra o app pelo ícone e ative aqui.</div>`;
+  else if (!PUSH_OK) html += `<div class="dica">Este navegador não aceita avisos. No Android use o Chrome.</div>`;
+  if (PUSH_OK && Notification.permission === 'denied') html += `<div class="dica">As notificações deste site estão bloqueadas. Libere nas configurações do navegador e volte aqui.</div>`;
+  html += `<div class="linha" style="margin:8px 0">${ligado ? '<span class="selo" style="background:#1d3a2b;color:#8fd3ae">Ligado neste aparelho</span>' : PUSH_OK ? '<button class="btn" id="bAtivarPush">Ativar avisos neste aparelho</button>' : ''}
+    ${pedidoInstalar && !EH_APP ? '<button class="btn sec" id="bInstalar">Instalar app</button>' : ''}</div>
+    <label class="opc"><input type="checkbox" id="pNova" ${pr.nova_marcacao ? 'checked' : ''}> Cliente marcou ou trocou de horário</label>
+    <label class="opc"><input type="checkbox" id="pCanc" ${pr.cancelamento ? 'checked' : ''}> Cliente desistiu ou horário cancelado</label>
+    <label class="opc"><input type="checkbox" id="pRes" ${pr.resumo_diario ? 'checked' : ''}> Resumo do dia às <input type="time" id="pHora" value="${String(pr.hora_resumo).slice(0,5)}" step="600"></label>
+    <p class="mut peq" style="margin:4px 0 10px">O resumo traz o que você fez no dia, recorde, horários sem baixa, a hora do primeiro cliente de amanhã e dia da semana lotado.</p>
+    ${ligado ? '<div class="linha"><button class="btn sec peq" id="bTestePush">Mandar aviso de teste</button><button class="btn sec peq" id="bPrevia">Ver resumo agora</button></div>' : ''}`;
+  cx.innerHTML = html;
+  const salvar = async () => {
+    const { error } = await sb.from('preferencias_aviso').upsert({ perfil_id: EU.id, nova_marcacao: $('#pNova', cx).checked, cancelamento: $('#pCanc', cx).checked, resumo_diario: $('#pRes', cx).checked, hora_resumo: $('#pHora', cx).value || '20:00' }, { onConflict: 'perfil_id' });
+    if (error) aviso(erroAmigavel(error), true); else aviso('Preferência salva.');
+  };
+  cx.querySelectorAll('#pNova,#pCanc,#pRes,#pHora').forEach(el => el.onchange = salvar);
+  if ($('#bAtivarPush', cx)) $('#bAtivarPush', cx).onclick = (ev) => comBotao(ev.target, async () => { await ativarPush(); await montarAvisos(cx); });
+  if ($('#bInstalar', cx)) $('#bInstalar', cx).onclick = async () => { pedidoInstalar.prompt(); await pedidoInstalar.userChoice.catch(() => {}); pedidoInstalar = null; montarAvisos(cx); };
+  if ($('#bTestePush', cx)) $('#bTestePush', cx).onclick = (ev) => comBotao(ev.target, async () => { const r = await chamarAvisos({ tipo: 'teste' }); aviso(r.enviados ? 'Aviso enviado. Confira o celular.' : 'Nenhum aparelho recebeu. Ative de novo.', !r.enviados); });
+  if ($('#bPrevia', cx)) $('#bPrevia', cx).onclick = (ev) => comBotao(ev.target, async () => { await chamarAvisos({ tipo: 'previa' }); aviso('Resumo enviado para este celular.'); });
 }
 
 // ================== AGENDA ==================
@@ -733,7 +818,7 @@ function renderAgenda(){
         <button class="btn sec" id="bBloq">Bloquear</button>
         <button class="btn" id="bNovo">+ Novo horário</button>
       </div>
-    </div>${alerta}`;
+    </div>${alerta}${bannerPush()}`;
   let corpo = '';
   if (agModo !== 'semana') {
     corpo = `<div class="dias" id="faixa">${faixa.map(d => `<div class="dia ${d===agDia?'ativo':''} ${fechado(d)?'fechado':''}" data-d="${d}"><small>${DIAS_C[diaSemana(d)]}</small><b>${d.slice(8)}</b></div>`).join('')}</div>
@@ -761,6 +846,8 @@ function renderAgenda(){
   $('#bNovo').onclick = () => novoAgendamento(agProf || null);
   $('#bBloq').onclick = () => novoBloqueio();
   if ($('#bPend')) $('#bPend').onclick = () => verPendencias();
+  if ($('#bPushAt')) $('#bPushAt').onclick = (ev) => comBotao(ev.target, async () => { await ativarPush(); renderAgenda(); });
+  if ($('#bPushX')) $('#bPushX').onclick = () => { localStorage.setItem('pushBannerFechado', '1'); renderAgenda(); };
   document.querySelectorAll('[data-bloq]').forEach(b => b.onclick = () => verBloqueio(AG.bloqs.find(x => x.id === b.dataset.bloq)));
   if ($('#semAnt')) { $('#semAnt').onclick = () => { agDia = somaDias(agDia,-7); telaAgenda(); }; $('#semProx').onclick = () => { agDia = somaDias(agDia,7); telaAgenda(); }; }
   const d = $('#faixa .dia.ativo'); if (d) d.scrollIntoView({inline:'center', block:'nearest'});
