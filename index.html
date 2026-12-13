@@ -503,6 +503,19 @@ body:not(.modoCliente) .barra{background:#100e0d} body:not(.modoCliente) .barra 
 .zConv:last-child{border-bottom:0} .zConv:hover{background:#ffffff08} .zConvTx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .zPrev{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%} .zVerde{color:#25d366}
 .zNum{flex:none;font-style:normal;min-width:20px;height:20px;border-radius:10px;background:#25d366;color:#062b14;font-size:12px;font-weight:700;text-align:center;line-height:20px;padding:0 6px;margin-left:8px}
+/* 1.26 suporte mais humano */
+.zDigitando{display:inline-flex;gap:4px;align-items:center;padding:12px 14px}
+.zDigitando i{width:8px;height:8px;border-radius:50%;background:#8696a0;animation:zPula 1.2s infinite}
+.zDigitando i:nth-child(2){animation-delay:.15s} .zDigitando i:nth-child(3){animation-delay:.3s}
+@keyframes zPula{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+.zEntra{animation:zSurge .25s ease-out} @keyframes zSurge{from{opacity:0;transform:translateY(6px) scale(.98)}}
+.zOpcoes{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px;animation:zSurge .3s ease-out}
+.zOpcoes button{background:#0b141a;border:1.5px solid #00a884;color:#25d366;border-radius:20px;padding:11px 16px;font-size:15px;font-weight:600;cursor:pointer;min-height:46px}
+.zOpcoes button:active{background:#00a88433}
+.zMsg.comJoia{margin-bottom:14px} .zB{position:relative}
+.zJoia{position:absolute;bottom:-14px;left:6px;background:#202c33;border:2px solid #0b141a;border-radius:12px;font-size:13px;line-height:1;padding:3px 5px}
+.zPop{animation:zPop .35s cubic-bezier(.3,1.6,.6,1)} @keyframes zPop{from{transform:scale(0)}}
+#zStatus{transition:color .2s}
 /* 1.13 reportar problema */
 .btnRep{display:inline-flex;align-items:center;gap:6px}
 .s-aberto{background:#4a3c17;color:#f2cf7a} .s-resolvido{background:#163d2b;color:#7fdcab}
@@ -822,7 +835,7 @@ body:not(.modoCliente) .barra i{background:linear-gradient(90deg,#eba92e,#ffd27a
 
 <script>
 // ================== CONFIGURAÇÃO ==================
-const VERSAO = '1.28';
+const VERSAO = '1.29';
 const SUPABASE_URL = 'https://fpuwocbfybenpfctsblb.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_uda-g2RRbWfzwEEnjP6BHQ_zQK0X0LY'; // chave pública (pode ficar no site)
 const DOMINIO = 'usuarios.agenda-barbearia.app'; // login por usuário vira e-mail interno
@@ -2701,20 +2714,25 @@ async function contarSuporteNovo(){
   } catch(_) {}
 }
 function marcarBadgeSup(n){ const b = $('#supBadge'); if (!b) return; b.textContent = n > 9 ? '9+' : n; b.classList.toggle('escondido', !n); }
+// 1.29: suporte mais humano. O assistente "digita" 2,5 s, oferece botões de opção, coloca 👍 em cada mensagem da pessoa
+// e todas as falas dele ficam SALVAS na conversa (RPC suporte_assistente, textos variados com nome, período do dia e assunto).
+const SUP_OPCOES = [
+  { k:'problema', t:'Algo deu errado' },
+  { k:'melhoria', t:'Ideia de melhoria' },
+  { k:'extra', t:'Quero um extra' },
+  { k:'duvida', t:'Tirar uma dúvida' },
+];
 function bolhasChat(msgs, nome, modoAdmin){
-  const out = modoAdmin ? [] : [`<div class="zDia"><span>Conversa com o suporte</span></div>`];
-  const ola = `<div class="zMsg ele"><div class="zB">Oi, tudo bem? Como posso ajudar${nome ? ', ' + esc(nome) : ''}?<small>${msgs[0] ? horaCurta(msgs[0].criado_em) : horaCurta(Date.now())}</small></div></div>`;
-  if (!modoAdmin) out.push(ola);
+  const out = [];
   let diaAnt = '';
-  msgs.forEach((m, i) => {
+  msgs.forEach((m) => {
     const dia = rotuloDia(m.criado_em); if (dia !== diaAnt) { out.push(`<div class="zDia"><span>${dia}</span></div>`); diaAnt = dia; }
     const meu = modoAdmin ? m.autor === 'suporte' : m.autor === 'usuario';
     const tique = m.autor === 'usuario' && !modoAdmin ? `<i class="zTique ${m.lida_suporte ? 'lido' : ''}">${m.lida_suporte ? '✓✓' : '✓'}</i>` : '';
-    const info = modoAdmin && m.autor === 'usuario' && (m.tela || m.aparelho) ? `<div class="zInfo">${m.assunto === 'extra' ? '<b>Pedido de extra</b> · ' : ''}tela ${esc(NOMES_TELA(m.tela))} · v${esc(m.versao||'-')} · ${esc((m.aparelho||'').split(' | ')[0])}${m.erros ? ` · <span style="color:var(--vermelho)">${m.erros.length} erro(s): ${esc(m.erros.map(e => e.m).join(' / '))}</span>` : ''}</div>` : '';
-    out.push(`<div class="zMsg ${meu ? 'eu' : 'ele'}"><div class="zB">${esc(m.texto)}${info}<small>${horaCurta(m.criado_em)}${tique}</small></div></div>`);
-    const prox = msgs[i+1];
-    if (m.autor === 'usuario' && (!prox || prox.autor !== 'usuario'))
-      out.push(`<div class="zMsg ${modoAdmin ? 'eu auto' : 'ele'}"><div class="zB">Sua mensagem foi encaminhada para a nossa equipe. Você será atendido em até 24 horas.<small>${modoAdmin ? 'resposta automática · ' : ''}${horaCurta(m.criado_em)}</small></div></div>`);
+    const info = modoAdmin && m.autor === 'usuario' && (m.tela || m.aparelho) ? `<div class="zInfo">${m.assunto ? `<b>${esc((SUP_OPCOES.find(o => o.k === m.assunto) || {}).t || m.assunto)}</b> · ` : ''}tela ${esc(NOMES_TELA(m.tela))} · v${esc(m.versao||'-')} · ${esc((m.aparelho||'').split(' | ')[0])}${m.erros ? ` · <span style="color:var(--vermelho)">${m.erros.length} erro(s): ${esc(m.erros.map(e => e.m).join(' / '))}</span>` : ''}</div>` : '';
+    const joia = m.autor === 'usuario' ? '<span class="zJoia" title="Recebido">👍</span>' : '';
+    const auto = modoAdmin && m.automatica ? ' auto' : '';
+    out.push(`<div class="zMsg ${meu ? 'eu' : 'ele'}${auto}${joia ? ' comJoia' : ''}" data-mid="${m.id}"><div class="zB">${esc(m.texto)}${info}<small>${auto ? 'automática · ' : ''}${horaCurta(m.criado_em)}${tique}</small>${joia}</div></div>`);
   });
   return out.join('');
 }
@@ -2722,53 +2740,99 @@ function bolhasChat(msgs, nome, modoAdmin){
 function abrirSuporte(textoPronto = '', assunto = null, conversa = null){
   const modoAdmin = !!conversa && EU.papel === 'admin';
   const dono = conversa || { id: EU.id, nome: EU.nome };
+  const nome = primeiroNome(dono.nome);
   const tela = telaAtual;
   const f = document.createElement('div'); f.className = 'zFundo';
   f.innerHTML = `<div class="zChat" role="dialog" aria-label="Suporte">
     <header class="zTopo"><button class="zVolta" data-fechar aria-label="Fechar">${ICONE('<path d="m15 18-6-6 6-6"/>')}</button>
       ${modoAdmin ? `<div class="zFoto zIni">${esc((dono.nome||'?').charAt(0).toUpperCase())}</div>` : `<img class="zFoto" src="${SUP_FOTO}" alt="">`}
-      <div class="zNome"><b>${modoAdmin ? esc(dono.nome) : 'Suporte'}</b><small>${modoAdmin ? esc(dono.sub || '') : 'Agenda Barbearia · responde em até 24h'}</small></div></header>
-    <div class="zCorpo" id="zCorpo"><div class="mut peq" style="text-align:center;margin-top:30px">Carregando…</div></div>
+      <div class="zNome"><b>${modoAdmin ? esc(dono.nome) : 'Suporte'}</b><small id="zStatus">${modoAdmin ? esc(dono.sub || '') : 'online'}</small></div></header>
+    <div class="zCorpo" id="zCorpo"><div id="zHist"></div><div id="zBot"></div></div>
     <form class="zRodape" id="zForm"><textarea id="zTxt" rows="1" maxlength="2000" placeholder="Mensagem" aria-label="Mensagem"></textarea>
       <button class="zEnvia" aria-label="Enviar">${ICONE('<path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/>')}</button></form></div>`;
   document.body.appendChild(f);
-  const corpo = $('#zCorpo', f), txt = $('#zTxt', f);
-  let fechado = false, ultimo = '';
+  const corpo = $('#zCorpo', f), hist = $('#zHist', f), bot = $('#zBot', f), txt = $('#zTxt', f), status = $('#zStatus', f);
+  let fechado = false, ultimo = '', ocupado = false, msgs = [];
   const fechar = () => { fechado = true; clearInterval(timer); f.remove(); contarSuporteNovo(); if (modoAdmin && adminAba === 'suporte' && telaAtual === 'admin') admSuporte(); };
   f.querySelector('[data-fechar]').onclick = fechar;
   const ajusta = () => { txt.style.height = 'auto'; txt.style.height = Math.min(120, txt.scrollHeight) + 'px'; };
+  const fim = () => { corpo.scrollTop = corpo.scrollHeight; };
   txt.oninput = ajusta;
   txt.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches) { e.preventDefault(); $('#zForm', f).requestSubmit(); } };
   if (textoPronto) { txt.value = textoPronto; setTimeout(ajusta); }
-  const carregar = async (rolar) => {
+  const marcaDe = (ms) => ms.length + '|' + (ms.at(-1)?.id || '') + '|' + ms.filter(m => m.lida_suporte).length;
+  const mostrar = () => { hist.innerHTML = bolhasChat(msgs, nome, modoAdmin); ultimo = marcaDe(msgs); };
+  const espera = (ms) => new Promise(ok => setTimeout(ok, ms));
+  const opcoes = () => { const o = document.createElement('div'); o.className = 'zOpcoes'; o.innerHTML = SUP_OPCOES.map(x => `<button type="button" data-op="${x.k}">${esc(x.t)}</button>`).join(''); bot.appendChild(o);
+    o.querySelectorAll('[data-op]').forEach(b => b.onclick = () => escolher(b.dataset.op)); fim(); };
+  // o assistente "digita" por 2,5 s enquanto o servidor escolhe e salva a resposta
+  const falar = async (tipo) => {
+    ocupado = true;
+    const d = document.createElement('div'); d.className = 'zMsg ele'; d.innerHTML = '<div class="zB zDigitando"><i></i><i></i><i></i></div>';
+    bot.appendChild(d); status.textContent = 'digitando…'; fim();
+    try {
+      const [r] = await Promise.all([q(sb.rpc('suporte_assistente', { p_tipo: tipo })), espera(2500)]);
+      if (fechado) return;
+      d.remove(); if (r && !msgs.some(m => m.id === r.id)) msgs.push(r); mostrar();
+      const ult = hist.lastElementChild?.querySelector('.zB'); if (ult) ult.classList.add('zEntra');
+    } catch(e) { d.remove(); }
+    finally { status.textContent = 'online'; ocupado = false; fim(); }
+  };
+  const enviar = async (texto, assuntoMsg) => {
+    const linha = { perfil_id: EU.id, autor: 'usuario', autor_id: EU.id, barbearia_id: BARB?.id || null, texto, tela, aparelho: descreverAparelho(), versao: VERSAO, erros: ERROS_RECENTES.length ? ERROS_RECENTES : null, assunto: assuntoMsg || 'duvida' };
+    const [nova] = await q(sb.from('suporte_msgs').insert(linha).select());
+    msgs.push(nova); mostrar(); fim();
+    localStorage.setItem('supVisto_' + EU.id, new Date().toISOString());
+    // a joia "pula" logo depois, como se alguém tivesse curtido
+    const j = hist.querySelector(`[data-mid="${nova.id}"] .zJoia`); if (j) { j.style.visibility = 'hidden'; setTimeout(() => { j.style.visibility = ''; j.classList.add('zPop'); }, 900); }
+    return nova;
+  };
+  const escolher = async (k) => {
+    if (ocupado) return; bot.querySelectorAll('.zOpcoes').forEach(x => x.remove());
+    assunto = k; ocupado = true;
+    try { await enviar(SUP_OPCOES.find(x => x.k === k).t, k); } catch(e) { aviso(erroAmigavel(e), true); ocupado = false; return; }
+    await falar(k);
+    if (!fechado) { txt.placeholder = 'Escreva aqui…'; if (matchMedia('(pointer:fine)').matches) txt.focus(); }
+  };
+  const carregar = async () => {
     try {
       const ms = await q(sb.from('suporte_msgs').select('*').eq('perfil_id', dono.id).order('criado_em').limit(300));
-      if (fechado) return;
-      const marca = ms.length + '|' + (ms.at(-1)?.id || '') + '|' + ms.filter(m => m.lida_suporte).length;
-      if (marca === ultimo) return; ultimo = marca;
+      if (fechado || ocupado) return;
+      if (marcaDe(ms) === ultimo) return;
       const noFim = corpo.scrollHeight - corpo.scrollTop - corpo.clientHeight < 80;
-      corpo.innerHTML = bolhasChat(ms, primeiroNome(dono.nome), modoAdmin);
-      if (rolar || noFim) corpo.scrollTop = corpo.scrollHeight;
+      msgs = ms; mostrar(); if (noFim) fim();
       if (modoAdmin) { const ids = ms.filter(m => m.autor === 'usuario' && !m.lida_suporte).map(m => m.id); if (ids.length) sb.from('suporte_msgs').update({ lida_suporte: true }).in('id', ids).then(() => {}); }
       else localStorage.setItem('supVisto_' + EU.id, new Date().toISOString());
-    } catch(e) { if (!ultimo) corpo.innerHTML = `<div class="mut peq" style="text-align:center;margin-top:30px">${esc(erroAmigavel(e))}</div>`; }
+    } catch(e) { if (!ultimo) hist.innerHTML = `<div class="mut peq" style="text-align:center;margin-top:30px">${esc(erroAmigavel(e))}</div>`; }
   };
-  const timer = setInterval(() => { if (!document.hidden) carregar(false); }, 15000);
-  carregar(true);
+  const timer = setInterval(() => { if (!document.hidden) carregar(); }, 15000);
+  (async () => {
+    await carregar(); fim();
+    if (modoAdmin || fechado) return;
+    const ult = msgs.at(-1);
+    if (!(ult && ult.automatica && ult.auto_tipo === 'saudacao')) await falar('saudacao');
+    if (!fechado && !textoPronto) opcoes();
+  })();
   $('#zForm', f).onsubmit = async (ev) => {
-    ev.preventDefault(); const texto = txt.value.trim(); if (!texto) return;
+    ev.preventDefault(); const texto = txt.value.trim(); if (!texto || ocupado) return;
     const btn = $('.zEnvia', f); btn.disabled = true;
     try {
-      const linha = modoAdmin ? { perfil_id: dono.id, autor: 'suporte', autor_id: EU.id, barbearia_id: dono.barbearia_id || null, texto }
-        : { perfil_id: EU.id, autor: 'usuario', autor_id: EU.id, barbearia_id: BARB?.id || null, texto, tela, aparelho: descreverAparelho(), versao: VERSAO, erros: ERROS_RECENTES.length ? ERROS_RECENTES : null, assunto: assunto || 'problema' };
-      await q(sb.from('suporte_msgs').insert(linha));
-      txt.value = ''; ajusta(); assunto = null; await carregar(true);
-    } catch(e) { aviso(erroAmigavel(e), true); } finally { btn.disabled = false; txt.focus(); }
+      if (modoAdmin) {
+        await q(sb.from('suporte_msgs').insert({ perfil_id: dono.id, autor: 'suporte', autor_id: EU.id, barbearia_id: dono.barbearia_id || null, texto }));
+        txt.value = ''; ajusta(); ultimo = ''; await carregar(); fim(); return;
+      }
+      bot.querySelectorAll('.zOpcoes').forEach(x => x.remove());
+      txt.value = ''; ajusta(); txt.placeholder = 'Mensagem'; ocupado = true;
+      await enviar(texto, assunto);
+      // só confirma uma vez por sequência de mensagens (não repete o "já já respondo" a cada linha)
+      const autoRecente = [...msgs].reverse().find(m => m.autor === 'suporte');
+      const jaConfirmou = autoRecente && autoRecente.automatica && autoRecente.auto_tipo === 'fim' && Date.now() - new Date(autoRecente.criado_em) < 3*60e3;
+      if (!jaConfirmou) await falar('fim'); else ocupado = false;
+    } catch(e) { aviso(erroAmigavel(e), true); ocupado = false; } finally { btn.disabled = false; }
   };
-  if (matchMedia('(pointer:fine)').matches) setTimeout(() => txt.focus(), 50);
 }
 async function admSuporte(){
-  const ms = await q(sb.from('suporte_msgs').select('id, criado_em, perfil_id, autor, texto, lida_suporte, assunto, barbearia_id, perfil:perfis!perfil_id(nome, usuario, papel, barbearia_id), barbearias(nome)').order('criado_em', {ascending:false}).limit(1000));
+  const ms = await q(sb.from('suporte_msgs').select('id, criado_em, perfil_id, autor, texto, lida_suporte, assunto, automatica, barbearia_id, perfil:perfis!perfil_id(nome, usuario, papel, barbearia_id), barbearias(nome)').order('criado_em', {ascending:false}).limit(1000));
   const convs = new Map();
   ms.forEach(m => { if (!convs.has(m.perfil_id)) convs.set(m.perfil_id, { id: m.perfil_id, ultima: m, naoLidas: 0, extra: false, p: m.perfil || {}, barb: m.barbearias?.nome || '' });
     const c = convs.get(m.perfil_id); if (m.autor === 'usuario' && !m.lida_suporte) { c.naoLidas++; if (m.assunto === 'extra') c.extra = true; } if (!c.barb && m.barbearias?.nome) c.barb = m.barbearias.nome; });
@@ -2777,7 +2841,7 @@ async function admSuporte(){
   $('#admC').innerHTML = `<p class="mut peq" style="margin-top:0">Conversas do suporte. Toque para abrir e responder. As que esperam resposta ficam no topo.</p>
     <div class="card zLista">${lista.map(c => `<button class="zConv" data-conv="${c.id}"><span class="zFoto zIni">${esc((c.p.nome||'?').charAt(0).toUpperCase())}</span>
       <span class="zConvTx"><span class="linha entre"><b>${esc(c.p.nome||'')}</b><small class="${c.naoLidas ? 'zVerde' : 'mut'}">${rotuloDia(c.ultima.criado_em) === 'Hoje' ? horaCurta(c.ultima.criado_em) : rotuloDia(c.ultima.criado_em)}</small></span>
-      <span class="linha entre"><small class="mut zPrev">${c.ultima.autor === 'suporte' ? 'Você: ' : ''}${esc(c.ultima.texto)}</small>${c.naoLidas ? `<i class="zNum">${c.naoLidas}</i>` : ''}</span>
+      <span class="linha entre"><small class="mut zPrev">${c.ultima.autor === 'suporte' ? (c.ultima.automatica ? 'Assistente: ' : 'Você: ') : ''}${esc(c.ultima.texto)}</small>${c.naoLidas ? `<i class="zNum">${c.naoLidas}</i>` : ''}</span>
       <small class="mut">${papel(c.p.papel)}${c.barb ? ' · ' + esc(c.barb) : ''}${c.extra ? ' · <b class="zVerde">pediu extra</b>' : ''}</small></span></button>`).join('') || '<div class="vazio">Nenhuma conversa ainda.</div>'}</div>
     <p class="peq" style="margin-top:10px"><a href="#" id="lnkRepAnt">Ver reportes antigos (até a versão 1.23)</a></p>`;
   $('#lnkRepAnt').onclick = (e) => { e.preventDefault(); adminAba = 'reportes'; telaAdmin(); };
