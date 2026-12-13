@@ -1,4 +1,4 @@
-// Edge Function "avisos" (versão 1.10): envia avisos em push para o celular do barbeiro/dono.
+// Edge Function "avisos" (versão 1.26): envia avisos em push para o celular do barbeiro/dono.
 // Modos: chave (chave pública VAPID), teste (usuário logado), nova/cancelou/resumo (só o banco, com x-segredo).
 // As chaves ficam na tabela sistema_chaves (só o servidor lê). Nada de chave no código.
 import webpush from "npm:web-push@3.6.7";
@@ -78,7 +78,7 @@ async function avisoAgendamento(tipo: "nova" | "cancelou", id: string, por?: str
   const dia = isoLocal(new Date(a.inicio)), hora = horaLocal(a.inicio);
   const quando = (dia === isoLocal() ? "hoje" : dia === somaDias(isoLocal(), 1) ? "amanhã" : `${DIAS[dow(dia)]} ${ddmm(dia)}`) + ` às ${hora}`;
   const cli = primeiroNome(a.cliente_nome), prof = a.profissionais?.nome ? ` com ${primeiroNome(a.profissionais.nome)}` : "";
-  let msg;
+  let msg: { title: string; body: string; url?: string };
   if (tipo === "nova") {
     const trocou = /Trocou de (\d\d\/\d\d \d\d:\d\d)/.exec(a.observacao || "");
     msg = trocou
@@ -88,6 +88,12 @@ async function avisoAgendamento(tipo: "nova" | "cancelou", id: string, por?: str
     msg = a.cancelado_por === "cliente"
       ? { title: "Cliente desistiu do horário", body: `${cli} cancelou ${a.servico_nome} de ${quando}${prof}. O horário ficou livre.` }
       : { title: "Horário cancelado", body: `${a.servico_nome} de ${cli}, ${quando}${prof}, foi cancelado pela barbearia.` };
+  }
+  // 1.26: se tem gente na lista de espera desse dia, o aviso de cancelamento já chama para ela
+  if (tipo === "cancelou") {
+    const { count } = await db.from("lista_espera").select("id", { count: "exact", head: true })
+      .eq("barbearia_id", a.barbearia_id).eq("dia", dia).eq("status", "aguardando").or(`profissional_id.is.null,profissional_id.eq.${a.profissional_id}`);
+    if (count) msg = { ...msg, body: `${msg.body} ${count} na lista de espera: toque para chamar.`, url: `${SITE}?espera=${dia}` };
   }
   const para = await destinatarios(a.barbearia_id, a.profissional_id, tipo === "nova" ? "nova_marcacao" : "cancelamento", por || undefined);
   if (simular) return { msg, para };
@@ -138,7 +144,7 @@ async function resumoDe(perfil: any) {
   const { data: fut } = await filtro(db.from("agendamentos").select("inicio, fim, profissional_id")
     .eq("barbearia_id", bid).in("status", ["pendente", "confirmado"]).gte("inicio", iniDia(amanha).toISOString()).lt("inicio", iniDia(fimJan).toISOString()).order("inicio"));
   const amanhaAg = (fut || []).filter((a: any) => isoLocal(new Date(a.inicio)) === amanha);
-  if (amanhaAg.length) linhas.push(`Amanhã: ${amanhaAg.length} cliente${amanhaAg.length > 1 ? "s" : ""}, o primeiro às ${horaLocal(amanhaAg[0].inicio)}. Pode começar o turno nesse horário.`);
+  if (amanhaAg.length) linhas.push(`Amanhã: ${amanhaAg.length} cliente${amanhaAg.length > 1 ? "s" : ""}, o primeiro às ${horaLocal(amanhaAg[0].inicio)}. Toque para mandar o lembrete no WhatsApp.`);
   else linhas.push("Amanhã ainda não tem cliente marcado.");
 
   const { data: hs } = await db.from("horarios_funcionamento").select("*").eq("barbearia_id", bid).eq("ativo", true);
@@ -161,7 +167,7 @@ async function resumoDe(perfil: any) {
     const pct = Math.round((usado / cap) * 100);
     if (pct >= 85) { linhas.push(`Atenção: agenda de ${DIAS[dow(d)]} (${ddmm(d)}) ${pct >= 100 ? "lotada" : "quase lotada (" + pct + "%)"}.`); break; }
   }
-  return { title: titulo, body: linhas.join("\n"), tag: "resumo-" + hoje };
+  return { title: titulo, body: linhas.join("\n"), tag: "resumo-" + hoje, url: amanhaAg.length ? `${SITE}?lembrar=1` : undefined };
 }
 
 async function rodarResumos() {
