@@ -185,6 +185,7 @@ input,select,textarea{background:#18120f;border-color:#43362d}
 .cliResumo small{color:var(--txt2);font-size:15px} .cliResumo b{font-size:21px}
 .cliLink{display:block;width:100%;background:none;border:0;color:var(--ouro2);font-size:19px;text-decoration:underline;padding:16px;cursor:pointer}
 .cliOk{text-align:center;padding-top:10px}
+#fluxo > h2.cliPergunta:first-child{margin-top:20px}
 .cliZapAjuda{display:block;text-align:center;margin:28px 0 0;padding:16px;border-radius:14px;border:2px dashed #2f8f55;color:#9be6b8;font-size:17px;text-decoration:none}
 
 #seloTeste{position:fixed;top:10px;right:10px;z-index:70;background:#d8654f;color:#fff;font-weight:800;font-size:12px;letter-spacing:1px;padding:5px 10px;border-radius:8px;box-shadow:0 4px 14px #0008}
@@ -346,7 +347,7 @@ body:not(.modoCliente) .barra{background:#100e0d} body:not(.modoCliente) .barra 
 
 <script>
 // ================== CONFIGURAÇÃO ==================
-const VERSAO = '1.8';
+const VERSAO = '1.9';
 const SUPABASE_URL = 'https://fpuwocbfybenpfctsblb.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_uda-g2RRbWfzwEEnjP6BHQ_zQK0X0LY'; // chave pública (pode ficar no site)
 const DOMINIO = 'usuarios.agenda-barbearia.app'; // login por usuário vira e-mail interno
@@ -817,7 +818,7 @@ function cartaoAg(a){
   return `<div class="ag ${a.status}">
     <div class="hora">${horaDe(a.inicio)}<div class="mut peq" style="font-weight:400">até ${horaDe(a.fim)}</div></div>
     <div style="flex:1;min-width:0">
-      <div class="linha entre"><b style="font-size:16px">${esc(a.cliente_nome)}</b><span class="selo s-${a.status}">${STATUS[a.status]}</span></div>
+      <div class="linha entre"><b style="font-size:16px">${esc(a.cliente_nome)}</b><span class="selo s-${a.status}">${a.status === 'cancelado' && a.cancelado_por === 'cliente' ? 'Cancelado pelo cliente' : a.status === 'cancelado' && a.cancelado_por === 'cliente_troca' ? 'Cliente trocou de horário' : STATUS[a.status]}</span></div>
       <div class="mut peq">${esc(a.servico_nome)} · ${reais(a.preco)} · ${esc(a.profissionais?.nome||'')} · ${foneBR(a.cliente_telefone)}${a.origem==='site'?' · marcou pelo link':''}${AG_TODAS && !$('.modal') ? ' · '+esc(barbDe(a.barbearia_id)?.nome||'') : ''}</div>
       ${a.observacao ? `<div class="peq mut" style="margin-top:4px">Obs.: ${esc(a.observacao)}</div>` : ''}
       <div class="acoes">
@@ -835,13 +836,14 @@ function acaoAg(btn, a, depois){
   const B = barbDe(a.barbearia_id);
   const quando = `${dataLonga(dataDe(a.inicio))} às ${horaDe(a.inicio)}`;
   const end = B.endereco ? `\nEndereço: ${B.endereco}` : '';
+  const linkCli = a.token ? `\nPrecisa cancelar ou trocar? Use este link: ${linkPublico(B)}&t=${a.token}` : '';
   comBotao(btn, async () => {
     if (btn.dataset.acao === 'confirmar') {
-      const msg = `Olá, ${a.cliente_nome}! Seu horário na ${B.nome} está confirmado ✅\n${a.servico_nome} com ${a.profissionais?.nome||''}\n${quando}.${end}\nSe não puder vir, por favor avise. Até lá!`;
+      const msg = `Olá, ${a.cliente_nome}! Seu horário na ${B.nome} está confirmado ✅\n${a.servico_nome} com ${a.profissionais?.nome||''}\n${quando}.${end}${linkCli}\nAté lá!`;
       window.open(linkZap(a.cliente_telefone, msg), '_blank');
       await mudarStatus(a, 'confirmado');
     } else if (btn.dataset.acao === 'lembrar') {
-      const msg = `Olá, ${a.cliente_nome}! Passando para lembrar do seu horário na ${B.nome}: ${a.servico_nome}, ${quando}.${end}\nTe esperamos!`;
+      const msg = `Olá, ${a.cliente_nome}! Passando para lembrar do seu horário na ${B.nome}: ${a.servico_nome}, ${quando}.${end}${linkCli}\nTe esperamos!`;
       window.open(linkZap(a.cliente_telefone, msg), '_blank'); return;
     } else if (btn.dataset.acao === 'cancelado') {
       if (!confirm('Cancelar este horário?')) return;
@@ -1225,6 +1227,7 @@ async function telaConfig(){
       <label>WhatsApp da barbearia</label><input name="whatsapp" value="${esc(foneBR(BARB.whatsapp))}" inputmode="tel" ${podeEditar?'':'disabled'}>
       <label>Endereço</label><input name="endereco" value="${esc(BARB.endereco||'')}" maxlength="150" ${podeEditar?'':'disabled'}>
       <label>Instagram (sem @)</label><input name="instagram" value="${esc(BARB.instagram||'')}" maxlength="40" ${podeEditar?'':'disabled'}>
+      <label>Cliente pode cancelar ou trocar pelo link até quantas horas antes</label><input name="cancelar_ate_horas" type="number" min="0" max="48" value="${BARB.cancelar_ate_horas ?? 2}" ${podeEditar?'':'disabled'}>
       <label>Sobre (aparece na página)</label><textarea name="sobre" rows="3" maxlength="300" ${podeEditar?'':'disabled'}>${esc(BARB.sobre||'')}</textarea>
       ${podeEditar?'<button class="btn" style="margin-top:14px">Salvar dados</button>':''}</form></div>
     <div class="card"><h3>Horário de funcionamento</h3><form id="fH">
@@ -1242,7 +1245,7 @@ async function telaConfig(){
   if (!podeEditar) return;
   $('#fB').onsubmit = (ev) => { ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target));
     comBotao(ev.target.querySelector('button'), async () => {
-      const reg = { nome: d.nome.trim(), whatsapp: soDigitos(d.whatsapp) || null, endereco: d.endereco.trim() || null, instagram: d.instagram.replace('@','').trim() || null, sobre: d.sobre.trim() || null };
+      const reg = { nome: d.nome.trim(), whatsapp: soDigitos(d.whatsapp) || null, endereco: d.endereco.trim() || null, instagram: d.instagram.replace('@','').trim() || null, sobre: d.sobre.trim() || null, cancelar_ate_horas: Math.min(48, Math.max(0, parseInt(d.cancelar_ate_horas) || 0)) };
       BARB = await q(sb.from('barbearias').update(reg).eq('id', BARB.id).select().single());
       const i = BARBS_ADMIN.findIndex(b => b.id === BARB.id); if (i >= 0) BARBS_ADMIN[i] = BARB;
       aviso('Dados salvos!'); $('#subtitulo').textContent = BARB.nome;
@@ -1402,7 +1405,8 @@ async function paginaPublica(slug){
   const todosDias = Array.from({length:30}, (_, i) => somaDias(hojeISO(), i)).filter(d => diasAbertos.has(diaSemana(d)) && !fechados.has(d));
   const iniciais = B.nome.split(/\s+/).filter(Boolean).slice(0,2).map(p => p[0]).join('').toUpperCase();
   const variosProf = B.profissionais.length > 1;
-  const ordem = ['servico', ...(variosProf ? ['prof'] : []), 'dia', 'hora', 'dados', 'conferir'];
+  let ordem = ['servico', ...(variosProf ? ['prof'] : []), 'dia', 'hora', 'dados', 'conferir'];
+  const tokenCli = params.get('t');
   const zapBarb = B.whatsapp ? linkZap(B.whatsapp, `Olá! Quero marcar um horário na ${B.nome}.`) : null;
   const nomeDia = (d) => d === hojeISO() ? 'Hoje' : d === somaDias(hojeISO(),1) ? 'Amanhã' : DIAS[diaSemana(d)];
   const mascara = (v) => { const d = soDigitos(v).slice(0,11); if (d.length > 6) return `(${d.slice(0,2)}) ${d.slice(2, d.length===11?7:6)}-${d.slice(d.length===11?7:6)}`; if (d.length > 2) return `(${d.slice(0,2)}) ${d.slice(2)}`; return d; };
@@ -1415,10 +1419,10 @@ async function paginaPublica(slug){
     <p class="legal">Agendamento online · <a href="#" onclick="abrirPrivacidade();return false">Privacidade</a></p></div>`;
 
   function ir(passo){ est.passo = passo; desenhar(); window.scrollTo({top: $('#fluxo').offsetTop - 10, behavior:'smooth'}); }
-  function voltar(){ const i = ordem.indexOf(est.passo); if (i > 0) ir(ordem[i-1]); }
+  function voltar(){ const i = ordem.indexOf(est.passo); if (i > 0) ir(ordem[i-1]); else if (est.troca) meuHorario(); }
   function topo(pergunta){
     const i = ordem.indexOf(est.passo) + 1;
-    return `<div class="cliTopo">${i > 1 ? '<button class="cliVoltar" id="bVoltar">◀ Voltar</button>' : '<span></span>'}<span class="cliPasso">Passo ${i} de ${ordem.length}</span></div>
+    return `<div class="cliTopo">${i > 1 || est.troca ? '<button class="cliVoltar" id="bVoltar">◀ Voltar</button>' : '<span></span>'}<span class="cliPasso">Passo ${i} de ${ordem.length}</span></div>
       <div class="cliBarra"><i style="width:${i/ordem.length*100}%"></i></div><h2 class="cliPergunta">${pergunta}</h2>`;
   }
   async function desenhar(){
@@ -1427,7 +1431,7 @@ async function paginaPublica(slug){
     const p = B.profissionais.find(x => x.id === est.prof);
     if (est.passo === 'servico') {
       f.innerHTML = topo('O que você quer fazer?') + (B.servicos.map(x => `<button class="cliBotao" data-s="${x.id}"><span>${esc(x.nome)}</span><b>${reais(x.preco)}</b></button>`).join('') || '<p class="cliTexto">Nenhum serviço disponível no momento.</p>');
-      f.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { est.serv = b.dataset.s; est.hora = null; ir(variosProf ? 'prof' : 'dia'); });
+      f.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { est.serv = b.dataset.s; est.hora = null; ir(ordem[ordem.indexOf('servico') + 1]); });
     }
     if (est.passo === 'prof') {
       f.innerHTML = topo('Com quem você quer ser atendido?') +
@@ -1450,7 +1454,7 @@ async function paginaPublica(slug){
         const grupos = [['Manhã', hs.filter(h => h < '12:00')], ['Tarde', hs.filter(h => h >= '12:00' && h < '18:00')], ['Noite', hs.filter(h => h >= '18:00')]].filter(g => g[1].length);
         $('#horas').innerHTML = hs.length ? grupos.map(([n, l]) => `<h3 class="cliGrupo">${n}</h3><div class="cliHoras">${l.map(h => `<button class="cliHora" data-h="${h}">${h}</button>`).join('')}</div>`).join('')
           : `<p class="cliTexto">Não tem horário livre neste dia.</p><button class="cliBotao destaque" id="bOutroDia"><span>Escolher outro dia</span></button>`;
-        $('#horas').querySelectorAll('[data-h]').forEach(b => b.onclick = () => { est.hora = b.dataset.h; ir('dados'); });
+        $('#horas').querySelectorAll('[data-h]').forEach(b => b.onclick = () => { est.hora = b.dataset.h; ir(est.troca ? 'conferir' : 'dados'); });
         if ($('#bOutroDia')) $('#bOutroDia').onclick = () => ir('dia');
       } catch(e){ $('#horas').innerHTML = `<p class="cliTexto" style="color:var(--vermelho)">${esc(erroAmigavel(e))}</p>`; }
     }
@@ -1472,12 +1476,14 @@ async function paginaPublica(slug){
         <div><small>Dia</small><b>${nomeDia(est.dia)}, ${dataBR(est.dia).slice(0,5)}</b></div>
         <div><small>Horário</small><b>${est.hora}</b></div>
         ${variosProf ? `<div><small>Com</small><b>${p ? esc(p.nome) : 'Tanto faz'}</b></div>` : ''}
-        <div><small>Nome</small><b>${esc(est.nome)}</b></div>
-        <div><small>WhatsApp</small><b>${esc(mascara(est.tel))}</b></div></div>
-        <button class="cliBotao destaque cliCentro" id="bConfirmar"><span>✓ Confirmar horário</span></button>`;
+        ${est.troca ? '' : `<div><small>Nome</small><b>${esc(est.nome)}</b></div>
+        <div><small>WhatsApp</small><b>${esc(mascara(est.tel))}</b></div>`}</div>
+        <button class="cliBotao destaque cliCentro" id="bConfirmar"><span>${est.troca ? '✓ Trocar para este horário' : '✓ Confirmar horário'}</span></button>`;
       $('#bConfirmar').onclick = (ev) => comBotao(ev.currentTarget, async () => {
         try {
-          const r = await q(sb.rpc('marcar_horario', { p_slug: slug, p_servico: est.serv, p_prof: est.prof, p_data: est.dia, p_hora: est.hora, p_nome: est.nome, p_telefone: est.tel }));
+          const r = est.troca
+            ? await q(sb.rpc('remarcar_horario', { p_token: tokenCli, p_prof: est.prof, p_data: est.dia, p_hora: est.hora }))
+            : await q(sb.rpc('marcar_horario', { p_slug: slug, p_servico: est.serv, p_prof: est.prof, p_data: est.dia, p_hora: est.hora, p_nome: est.nome, p_telefone: est.tel }));
           sucesso(r);
         } catch(e) {
           if (/ocupado/i.test(e.message || '')) { aviso('Esse horário acabou de ser ocupado. Escolha outro.', true); est.hora = null; ir('hora'); return; }
@@ -1487,17 +1493,59 @@ async function paginaPublica(slug){
     }
     const bv = $('#bVoltar'); if (bv) bv.onclick = voltar;
   }
+  const paginaInicial = () => `${location.pathname}?b=${encodeURIComponent(slug)}`;
   function sucesso(r){
     const quando = `${nomeDia(dataDe(r.inicio))}, ${dataBR(dataDe(r.inicio)).slice(0,5)}, às ${horaDe(r.inicio)}`;
-    const msg = `Olá! Sou ${est.nome} e marquei pelo link: ${r.servico} com ${r.profissional}, ${quando}.`;
-    $('#fluxo').innerHTML = `<div class="cliOk"><div class="ok-grande">✅</div><h2 class="cliPergunta">Pronto! Horário marcado.</h2>
+    const linkMeu = r.token ? `${location.origin}${paginaInicial()}&t=${r.token}` : '';
+    const msg = est.troca ? `Olá! Sou ${est.nome} e troquei meu horário pelo link: agora é ${r.servico} com ${r.profissional}, ${quando}.`
+      : `Olá! Sou ${est.nome} e marquei pelo link: ${r.servico} com ${r.profissional}, ${quando}.`;
+    $('#fluxo').innerHTML = `<div class="cliOk"><div class="ok-grande">✅</div><h2 class="cliPergunta">${est.troca ? 'Pronto! Horário trocado.' : 'Pronto! Horário marcado.'}</h2>
       <p class="cliGrande">${quando}</p><p class="cliTexto">${esc(r.servico)} com ${esc(r.profissional)}</p>
       <p class="cliTexto">A barbearia vai confirmar pelo WhatsApp.</p>
       ${B.whatsapp ? `<a class="cliBotao zapG cliCentro" target="_blank" href="${linkZap(B.whatsapp, msg)}"><span>Avisar a barbearia no WhatsApp</span></a>` : ''}
-      <button class="cliLink" onclick="location.reload()">Marcar outro horário</button></div>`;
+      ${linkMeu ? `<a class="cliBotao cliCentro" href="${esc(linkMeu)}"><span>Precisa cancelar ou trocar?</span></a><p class="cliTexto" style="font-size:16px">Esse link também vai na mensagem de confirmação da barbearia.</p>` : ''}
+      <a class="cliLink" href="${paginaInicial()}">Marcar outro horário</a></div>`;
     window.scrollTo({top:0, behavior:'smooth'});
   }
-  desenhar();
+  // ----- link pessoal do cliente: ver, cancelar ou trocar o horário -----
+  async function meuHorario(){
+    est.troca = false;
+    const f = $('#fluxo'); f.innerHTML = '<div class="giro" style="margin:40px auto"></div>';
+    let M = null; try { M = await q(sb.rpc('meu_horario', { p_token: tokenCli })); } catch(_){}
+    const novo = `<a class="cliBotao destaque cliCentro" href="${paginaInicial()}"><span>Marcar um horário</span></a>`;
+    if (!M) { f.innerHTML = `<h2 class="cliPergunta">Não encontramos esse horário.</h2>${novo}`; return; }
+    const d = dataDe(M.inicio); const quando = `${nomeDia(d)}, ${dataBR(d).slice(0,5)}, às ${horaDe(M.inicio)}`;
+    const resumo = `<div class="cliResumo"><div><small>Serviço</small><b>${esc(M.servico)}</b></div><div><small>Quando</small><b>${quando}</b></div>
+      ${variosProf && M.profissional ? `<div><small>Com</small><b>${esc(M.profissional)}</b></div>` : ''}</div>`;
+    const zap = (txt) => B.whatsapp ? `<a class="cliBotao zapG cliCentro" target="_blank" href="${linkZap(B.whatsapp, txt)}"><span>Falar com a barbearia no WhatsApp</span></a>` : '';
+    if (M.status === 'cancelado') { f.innerHTML = `<h2 class="cliPergunta">Este horário foi cancelado.</h2>${resumo}${novo}`; return; }
+    if (!['pendente','confirmado'].includes(M.status)) { f.innerHTML = `<h2 class="cliPergunta">Este horário já passou.</h2>${resumo}${novo}`; return; }
+    if (!M.pode_mudar) { f.innerHTML = `<h2 class="cliPergunta">Seu horário</h2>${resumo}<p class="cliTexto">Falta pouco para o seu horário. Para cancelar ou trocar, fale com a barbearia.</p>${zap(`Olá! Sou ${M.cliente_nome} e preciso falar sobre meu horário de ${quando}.`)}`; return; }
+    f.innerHTML = `<h2 class="cliPergunta">Seu horário</h2>${resumo}
+      <button class="cliBotao destaque cliCentro" id="bTrocar"><span>Trocar dia ou horário</span></button>
+      <button class="cliBotao cliCentro" id="bCancelar"><span>Cancelar horário</span></button>
+      <p class="cliTexto" style="text-align:center">Está tudo certo? Não precisa fazer nada.</p>`;
+    $('#bTrocar').onclick = () => {
+      est.troca = true; est.nome = M.cliente_nome; est.prof = null; est.hora = null; est.dia = null;
+      if (!B.servicos.some(x => x.id === M.servico_id)) { f.innerHTML = `<h2 class="cliPergunta">Para trocar este horário, fale com a barbearia.</h2>${resumo}${zap(`Olá! Sou ${M.cliente_nome} e quero trocar meu horário de ${quando}.`)}`; return; }
+      est.serv = M.servico_id;
+      ordem = [...(variosProf ? ['prof'] : []), 'dia', 'hora', 'conferir'];
+      ir(ordem[0]);
+    };
+    $('#bCancelar').onclick = () => {
+      f.innerHTML = `<h2 class="cliPergunta">Cancelar este horário?</h2>${resumo}
+        <button class="cliBotao cliCentro" id="bSimCanc"><span>Sim, cancelar</span></button>
+        <button class="cliBotao destaque cliCentro" id="bNaoCanc"><span>Não, manter meu horário</span></button>`;
+      $('#bNaoCanc').onclick = meuHorario;
+      $('#bSimCanc').onclick = (ev) => comBotao(ev.currentTarget, async () => {
+        await q(sb.rpc('cancelar_horario', { p_token: tokenCli }));
+        f.innerHTML = `<div class="cliOk"><h2 class="cliPergunta">Horário cancelado.</h2><p class="cliTexto">O horário ficou livre para outra pessoa. Obrigado por avisar!</p>
+          ${zap(`Olá! Sou ${M.cliente_nome} e cancelei pelo link meu horário de ${quando}.`)}${novo}</div>`;
+        window.scrollTo({top:0, behavior:'smooth'});
+      });
+    };
+  }
+  if (tokenCli) meuHorario(); else desenhar();
 }
 </script>
 </body>
