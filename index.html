@@ -859,7 +859,7 @@ body:not(.modoCliente) .barra i{background:linear-gradient(90deg,#eba92e,#ffd27a
   .lgNovo .vitrine .legenda{padding-bottom:52px} .lgNovo .pontos{bottom:38px}
 }
 /* ===== 1.26 tema claro (padrão nas telas internas, login e suporte). Creme + madeira + dourado. Em Conta dá para voltar ao escuro. ===== */
-html:has(body.claro:not(.modoCliente)){background:#f7f2ea}
+html:has(body.claro:not(.modoCliente)){background:#e8dcc8}
 body.claro:not(.modoCliente){--bg:#f7f2ea;--bg2:#efe6d8;--card:#fffdf9;--linha:#e2d6c4;--txt:#2b2119;--txt2:#6e5f50;--ouro:#c98a14;--ouro2:#a8700a;--verde:#1f9d5c;--vermelho:#d24a34;--azul:#2f7fd0;--cinza:#8b7e70;
   background:radial-gradient(1100px 520px at 85% -12%,#f2b33d26,transparent 60%),radial-gradient(900px 500px at -15% 110%,#2fc27a12,transparent 60%),#f7f2ea!important;color:var(--txt);color-scheme:light}
 body.claro:not(.modoCliente) .card,body.claro:not(.modoCliente) .mLista{background:#fffdf9!important;border-color:var(--linha)!important;box-shadow:0 1px 2px #5a3a1a0f,0 8px 24px -14px #5a3a1a40!important}
@@ -963,6 +963,66 @@ body.claro:not(.modoCliente) .zConv:hover{background:#f2b33d0f}
 body.claro .vitrine{color:#fff} body.claro .vitrine .legenda h2{color:#fff} body.claro .vitrine .marca{color:#fff}
 /* troca de tema em Conta */
 .temaSeg{display:flex;gap:8px;margin-top:8px} .temaSeg button{flex:1}
+/* ===== 1.32 claro premium: areia, couro, café e latão (menos branco) ===== */
+body.claro:not(.modoCliente){--bg:#e8dcc8;--bg2:#dfd0b8;--card:#f5ecdd;--linha:#cdb998;--txt:#2a1e15;--txt2:#6a5641;--ouro:#a8782a;--ouro2:#8a5f1a;
+  background:radial-gradient(1200px 600px at 90% -15%,#b07a1e2b,transparent 60%),radial-gradient(900px 520px at -10% 115%,#5a3a1a26,transparent 60%),repeating-linear-gradient(135deg,#5a3a1a06 0 2px,transparent 2px 10px),#e8dcc8!important}
+body.claro:not(.modoCliente) h1,body.claro:not(.modoCliente) h2,body.claro:not(.modoCliente) h3,body.claro:not(.modoCliente) .lgOla,body.claro:not(.modoCliente) .lgMarca,body.claro:not(.modoCliente) .logo,body.claro:not(.modoCliente) .heroB b,body.claro:not(.modoCliente) .mesNome{font-family:Georgia,"Times New Roman",serif;letter-spacing:.1px}
+body.claro:not(.modoCliente) #app #topo h2{font-size:26px;background:linear-gradient(90deg,#2a1e15,#7a5220);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.claro:not(.modoCliente) #app #topo::after{background:linear-gradient(90deg,#a8782a,#a8782a55 40%,transparent 85%)}
+body.claro:not(.modoCliente) .card,body.claro:not(.modoCliente) .mLista{background:linear-gradient(180deg,#f8f0e3,#f1e6d4)!important;border-color:#d3bf9f!important;box-shadow:0 1px 0 #fff8 inset,0 10px 26px -16px #4a2e1466!important}
+body.claro:not(.modoCliente) .mItem{border-bottom-color:#dccab0} body.claro:not(.modoCliente) .mItem:hover:not([disabled]){background:#a8782a12}
+body.claro:not(.modoCliente) input,body.claro:not(.modoCliente) select,body.claro:not(.modoCliente) textarea{background:#fbf5ea!important;border-color:#cdb998!important}
+body.claro:not(.modoCliente) input:focus,body.claro:not(.modoCliente) select:focus,body.claro:not(.modoCliente) textarea:focus{border-color:#a8782a!important;box-shadow:0 0 0 3px #a8782a2e!important}
+/* botão principal: café com letra de latão (cara de premium) */
+body.claro:not(.modoCliente) .btn:not(.sec):not(.verm):not(.zap):not(.verde){background:linear-gradient(180deg,#3a2a1d,#2a1e15)!important;color:#e9cf98!important;border:1px solid #6b4a22;box-shadow:0 6px 16px -8px #2a1e1599!important}
+body.claro:not(.modoCliente) .btn:not(.sec):not(.verm):not(.zap):not(.verde) svg{color:#e9cf98}
+body.claro:not(.modoCliente) .btn.sec{background:#f8f0e3;border-color:#c9b392;color:#2a1e15} body.claro:not(.modoCliente) .btn.sec:hover{background:#f1e5d2}
+body.claro:not(.modoCliente) .btn.verm{background:#f8f0e3;border-color:#d9a99c}
+body.claro:not(.modoCliente) .btn.zap{background:linear-gradient(180deg,#25b863,#1a9550)}
+body.claro:not(.modoCliente) .lnk,body.claro:not(.modoCliente) .txtPend{color:#8a5f1a}
+/* menu lateral e barra de baixo de couro/café */
+body.claro:not(.modoCliente) #app #menu{background:linear-gradient(180deg,#2f2219,#21170f)!important;border-right:1px solid #4a3522}
+body.claro:not(.modoCliente) #app #menu .logo{color:#f3e6cf} body.claro:not(.modoCliente) #app #menu .logo span{color:#d6b16a}
+body.claro:not(.modoCliente) #app #menu .item{color:#cdbb9f} body.claro:not(.modoCliente) #app #menu .item:hover{background:#ffffff0d;color:#f3e6cf}
+body.claro:not(.modoCliente) #app #menu .item.ativo{background:linear-gradient(90deg,#d6b16a2e,#d6b16a0a);color:#f1d9a6;box-shadow:inset 3px 0 0 #d6b16a} body.claro:not(.modoCliente) #app #menu .item.ativo span{color:#d6b16a}
+body.claro:not(.modoCliente) #app #menu .rodape{color:#a8957b} body.claro:not(.modoCliente) #app #menu .rodape b{color:#f3e6cf}
+body.claro:not(.modoCliente) #app #barraBaixo{background:linear-gradient(180deg,#2f2219f2,#21170ff2)!important;border-top:1px solid #4a3522!important}
+body.claro:not(.modoCliente) #app #barraBaixo button{color:#bfae93} body.claro:not(.modoCliente) #app #barraBaixo button.ativo{color:#f1d9a6!important} body.claro:not(.modoCliente) #app #barraBaixo button.ativo b{background:#d6b16a2e}
+body.claro:not(.modoCliente) .voltar{background:#f8f0e3;border-color:#c9b392}
+body.claro:not(.modoCliente) .btnRep{background:#f8f0e3!important}
+/* seleção (abas, chips, dias) em café + latão */
+body.claro:not(.modoCliente) .seg{background:#dccdb4!important;border-color:#cdb998!important} body.claro:not(.modoCliente) .seg button{color:#6a5641}
+body.claro:not(.modoCliente) .seg button.ativo,body.claro:not(.modoCliente) .chip.ativo,body.claro:not(.modoCliente) .dia.ativo{background:linear-gradient(180deg,#3a2a1d,#2a1e15)!important;color:#e9cf98!important;border-color:#6b4a22!important;box-shadow:0 4px 12px -6px #2a1e1599!important}
+body.claro:not(.modoCliente) .dia.ativo small{color:#c9ad78!important}
+body.claro:not(.modoCliente) .chip{background:#f8f0e3!important;border-color:#c9b392!important}
+body.claro:not(.modoCliente) .dia.eHoje:not(.ativo) small{color:#8a5f1a}
+body.claro:not(.modoCliente) .fab{background:linear-gradient(180deg,#3a2a1d,#2a1e15)!important;color:#e9cf98!important;border:1px solid #6b4a22;box-shadow:0 10px 26px -6px #2a1e15aa!important}
+/* agenda */
+body.claro:not(.modoCliente) .gradeAg{background:#f8f0e3!important} body.claro:not(.modoCliente) .gradeCab{background:#efe3cf!important}
+body.claro:not(.modoCliente) .gSlot.fora{background:repeating-linear-gradient(135deg,#e6d8c1 0 6px,#efe4d2 6px 12px)!important}
+body.claro:not(.modoCliente) .gAg{background:#f6e3b8!important;border-left-color:#a8782a!important}
+body.claro:not(.modoCliente) .agAviso{background:linear-gradient(90deg,#f1dfb6,#f5ead2)!important;border-color:#d9bb7c!important}
+body.claro:not(.modoCliente) .seloHoje{background:#f1dfb6;border-color:#d9bb7c;color:#7a5220}
+/* cartões especiais */
+body.claro:not(.modoCliente) .heroB:not([style*="--capa"]){background:linear-gradient(120deg,#4a3020,#2a1e15 60%,#3d3220)!important}
+body.claro:not(.modoCliente) .heroLogo{background:linear-gradient(135deg,#e0bf7c,#a8782a)!important;color:#2a1e15}
+body.claro:not(.modoCliente) .avatar{background:#2a1e15;color:#e9cf98}
+body.claro:not(.modoCliente) .mIc{background:#a8782a1f;color:#8a5f1a}
+body.claro:not(.modoCliente) .kpis .num{color:#8a5f1a!important}
+body.claro:not(.modoCliente) .modal{background:linear-gradient(180deg,#f8f0e3,#f1e6d4)!important;border-color:#cdb998!important}
+body.claro:not(.modoCliente) .lgSelos div{background:#f5ecdd}
+/* login */
+body.claro:not(.modoCliente) .lgNovo .ladoLogin{background:radial-gradient(600px 380px at 100% 0%,#b07a1e33,transparent 65%),radial-gradient(500px 360px at 0% 100%,#5a3a1a22,transparent 60%),repeating-linear-gradient(135deg,#5a3a1a07 0 2px,transparent 2px 10px),linear-gradient(180deg,#efe4d2,#e3d4bb)!important}
+body.claro:not(.modoCliente) .lgCampo input{background:#fbf5ea!important;border-color:#cdb998!important}
+body.claro:not(.modoCliente) .lgOla span{background:linear-gradient(90deg,#a8782a,#6b4a1a);-webkit-background-clip:text;background-clip:text}
+body.claro:not(.modoCliente) .lgTeste{border-color:#b9975b;color:#7a5220}
+body.claro:not(.modoCliente) .zChat .zTopo{background:#2a1e15;color:#f3e6cf} body.claro:not(.modoCliente) .zChat .zTopo small,body.claro:not(.modoCliente) .zVolta{color:#cdbb9f}
+
+/* 1.32 aviso de versão nova */
+#avisoVersao{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;padding:10px 22px;border:0;border-radius:16px;background:#2a1e15;color:#f3e3bf;font:inherit;font-size:15px;box-shadow:0 10px 30px #0006;cursor:pointer;animation:avIn .35s ease;max-width:92vw}
+#avisoVersao span{font-size:13px;color:#e9cf98;opacity:.9}
+@keyframes avIn{from{opacity:0;transform:translate(-50%,20px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(min-width:821px){#avisoVersao{bottom:24px}}
 </style>
 </head>
 <body>
@@ -972,7 +1032,7 @@ body.claro .vitrine{color:#fff} body.claro .vitrine .legenda h2{color:#fff} body
 
 <script>
 // ================== CONFIGURAÇÃO ==================
-const VERSAO = '1.31';
+const VERSAO = '1.32';
 const SUPABASE_URL = 'https://fpuwocbfybenpfctsblb.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_uda-g2RRbWfzwEEnjP6BHQ_zQK0X0LY'; // chave pública (pode ficar no site)
 const DOMINIO = 'usuarios.agenda-barbearia.app'; // login por usuário vira e-mail interno
@@ -1922,7 +1982,27 @@ const EH_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
 const EH_APP = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let pedidoInstalar = null;
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); pedidoInstalar = e; });
-if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.warn('sw', e)));
+if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(e => console.warn('sw', e)));
+// 1.32: confere se saiu versão nova (ao abrir, ao voltar para o app e a cada 10 min) e oferece atualizar.
+let avisoVersaoMostrado = false;
+async function conferirVersaoNova(){
+  if (location.protocol === 'file:' || avisoVersaoMostrado || document.hidden) return;
+  try {
+    const t = await (await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' })).text();
+    const m = t.match(/const VERSAO = '([^']+)'/);
+    if (!m || m[1] === VERSAO) return;
+    navigator.serviceWorker?.getRegistration().then(r => r && r.update()).catch(() => {});
+    avisoVersaoMostrado = true;
+    const b = document.createElement('button');
+    b.id = 'avisoVersao'; b.type = 'button';
+    b.innerHTML = `<b>Nova versão ${esc(m[1])} disponível</b><span>Toque para atualizar</span>`;
+    b.onclick = () => { b.disabled = true; b.querySelector('span').textContent = 'Atualizando…'; location.reload(); };
+    document.body.appendChild(b);
+  } catch {}
+}
+addEventListener('load', () => setTimeout(conferirVersaoNova, 3000));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) conferirVersaoNova(); });
+setInterval(conferirVersaoNova, 10 * 60 * 1000);
 const b64ParaBytes = (b) => { const p = '='.repeat((4 - b.length % 4) % 4); const r = atob((b + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
 async function chamarAvisos(corpo){
   const { data, error } = await sb.functions.invoke('avisos', { body: corpo });
