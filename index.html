@@ -250,6 +250,7 @@ input,select,textarea{background:#18120f;border-color:#43362d}
   .pontos{left:18px;bottom:16px}
   .ladoLogin{width:100%;padding:18px 14px 30px;align-items:flex-start}
 }
+.termoTxt{line-height:1.55;max-height:50vh;overflow:auto;padding-right:6px}
 .legal{font-size:12px;color:var(--txt2);text-align:center;margin-top:28px}
 
 /* ===== tema 1.7: limpo e profissional (área do barbeiro) =====
@@ -345,7 +346,7 @@ body:not(.modoCliente) .barra{background:#100e0d} body:not(.modoCliente) .barra 
 
 <script>
 // ================== CONFIGURAÇÃO ==================
-const VERSAO = '1.7';
+const VERSAO = '1.8';
 const SUPABASE_URL = 'https://fpuwocbfybenpfctsblb.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_uda-g2RRbWfzwEEnjP6BHQ_zQK0X0LY'; // chave pública (pode ficar no site)
 const DOMINIO = 'usuarios.agenda-barbearia.app'; // login por usuário vira e-mail interno
@@ -403,7 +404,7 @@ async function comBotao(btn, fn){
 function abrirModal(html, aoAbrir){
   const f = document.createElement('div'); f.className = 'fundo';
   f.innerHTML = `<div class="modal">${html}</div>`;
-  f.addEventListener('click', e => { if (e.target === f) f.remove(); });
+  f.addEventListener('click', e => { if (e.target === f && !f.querySelector('[data-fixo]')) f.remove(); });
   document.body.appendChild(f);
   f.querySelectorAll('[data-fechar]').forEach(b => b.onclick = () => f.remove());
   aoAbrir && aoAbrir(f);
@@ -422,16 +423,56 @@ async function chamarFuncao(corpo){
 const q = async (p) => { const { data, error } = await p; if (error) throw error; return data; };
 
 // ================== TEXTOS LEGAIS (LGPD) ==================
-function abrirPrivacidade(){
-  abrirModal(`<h2>Privacidade e termos de uso</h2>
+// Dados do responsável pelo sistema: o Well preenche em Admin > Sistema
+let CFG = null;
+async function carregarCfg(){ if (CFG) return CFG; try { CFG = (await q(sb.from('config_sistema').select('*').eq('id', 1).maybeSingle())) || {}; } catch(_) { CFG = {}; } return CFG; }
+const TERMO_VERSAO = '1';
+function contatoResp(c){
+  const partes = [c.responsavel ? esc(c.responsavel) : '', c.documento ? 'CPF/CNPJ ' + esc(c.documento) : '', c.email ? esc(c.email) : '', c.whatsapp ? 'WhatsApp ' + esc(foneBR(c.whatsapp)) : ''].filter(Boolean);
+  return partes.length ? partes.join(' · ') : 'o responsável pelo sistema (dados em atualização)';
+}
+function textoTermo(c){
+  return `<div class="peq mut termoTxt">
+  <p><b>1. O que é.</b> A Agenda Barbearia é um sistema de agenda online oferecido por assinatura mensal${c.preco_mensal ? ` (hoje ${reais(c.preco_mensal)} por mês)` : ''}, com teste grátis de 30 dias, sem cartão.</p>
+  <p><b>2. Pagamento e cancelamento.</b> A mensalidade é paga todo mês na forma combinada (por exemplo, Pix). Com mais de 10 dias de atraso o acesso pode ser suspenso, sempre com aviso antes. A barbearia pode cancelar quando quiser, sem multa.</p>
+  <p><b>3. Responsabilidades da barbearia.</b> A barbearia cuida das informações que cadastra (serviços, preços e horários), do atendimento aos seus clientes e da senha de cada pessoa da equipe. O sistema não pode ser usado para mandar propaganda em massa.</p>
+  <p><b>4. Dados pessoais (LGPD).</b> A barbearia é a responsável (controladora) pelos dados dos seus clientes. O sistema só guarda e processa esses dados para a agenda funcionar (operador). Não vendemos nem compartilhamos dados para propaganda. Os dados ficam em servidor no Brasil (São Paulo). Mensagens pelo WhatsApp devem ir só para quem já é cliente, uma de cada vez, com a opção de não receber mais.</p>
+  <p><b>5. Depois de cancelar.</b> A barbearia pode pedir uma cópia dos seus dados em até 30 dias. Depois disso, os dados podem ser apagados.</p>
+  <p><b>6. Custos e preços.</b> Os números da tela Custos e preços são uma sugestão de cálculo feita com o que a barbearia digita. A decisão do preço é sempre da barbearia.</p>
+  <p><b>7. Funcionamento.</b> Fazemos o possível para o sistema funcionar sempre, mas pode haver paradas para manutenção ou por falhas de terceiros. Mudanças importantes neste termo são avisadas antes.</p>
+  <p><b>8. Contato.</b> ${contatoResp(c)}.</p>
+  <p>Versão ${TERMO_VERSAO} do termo.</p></div>`;
+}
+async function abrirPrivacidade(){
+  const c = await carregarCfg();
+  abrirModal(`<h2>Privacidade</h2>
   <div class="peq mut" style="line-height:1.55">
-  <p><b>Quais dados guardamos:</b> para marcar um horário pedimos só seu nome e WhatsApp. Para quem usa o sistema (barbearias), guardamos nome, usuário e os dados de agenda e serviços.</p>
-  <p><b>Para que usamos:</b> apenas para organizar os horários e para a barbearia falar com você sobre o atendimento. Não vendemos nem compartilhamos seus dados com terceiros para propaganda.</p>
+  <p><b>Quais dados guardamos:</b> para marcar um horário pedimos só seu nome e WhatsApp.</p>
+  <p><b>Para que usamos:</b> apenas para organizar os horários e para a barbearia falar com você sobre o atendimento. Não vendemos nem compartilhamos seus dados para propaganda.</p>
   <p><b>Quem vê:</b> só a barbearia em que você marcou. Uma barbearia não vê dados de outra.</p>
   <p><b>Por quanto tempo:</b> enquanto a barbearia usar o sistema ou até você pedir para apagar.</p>
-  <p><b>Seus direitos (LGPD):</b> você pode pedir para ver, corrigir ou apagar seus dados falando com a barbearia ou com o responsável pelo sistema.</p>
-  <p><b>Termos para barbearias:</b> o sistema é oferecido por assinatura mensal. A barbearia é responsável pelas informações que cadastra e pelo atendimento aos seus clientes. Podemos suspender o acesso em caso de falta de pagamento, sempre com aviso antes.</p>
-  </div><button class="btn" data-fechar style="width:100%;margin-top:10px">Entendi</button>`);
+  <p><b>Seus direitos (LGPD):</b> você pode pedir para ver, corrigir ou apagar seus dados falando com a barbearia ou com ${contatoResp(c)}.</p>
+  <p><a href="#" id="lnkTermo">Termo de uso para barbearias</a></p>
+  </div><button class="btn" data-fechar style="width:100%;margin-top:10px">Entendi</button>`, (f) => {
+    $('#lnkTermo', f).onclick = (e) => { e.preventDefault(); f.remove(); abrirModal(`<h2>Termo de uso</h2>${textoTermo(c)}<button class="btn" data-fechar style="width:100%;margin-top:10px">Fechar</button>`); };
+  });
+}
+// O dono aceita o termo no primeiro acesso (e de novo quando a versão do termo mudar)
+async function pedirAceiteTermo(){
+  const ja = await q(sb.from('termos_aceite').select('id').eq('perfil_id', EU.id).eq('versao', TERMO_VERSAO).maybeSingle()).catch(() => true);
+  if (ja) return;
+  const c = await carregarCfg();
+  await new Promise((pronto) => {
+    abrirModal(`<h2 data-fixo>Termo de uso</h2><p class="mut peq" style="margin-top:0">Antes de começar, leia e aceite o termo de uso.</p>${textoTermo(c)}
+      <label style="color:var(--txt);margin:14px 0"><input type="checkbox" id="cAceite" style="width:auto"> Li e aceito o termo de uso</label>
+      <div class="linha"><button class="btn" id="bAceite" disabled>Aceitar e continuar</button><button type="button" class="btn sec" id="bNaoAceite">Sair</button></div>`, (m) => {
+      $('#cAceite', m).onchange = (e) => { $('#bAceite', m).disabled = !e.target.checked; };
+      $('#bAceite', m).onclick = (ev) => comBotao(ev.currentTarget, async () => {
+        await q(sb.from('termos_aceite').insert({ perfil_id: EU.id, barbearia_id: EU.barbearia_id, versao: TERMO_VERSAO }));
+        m.remove(); aviso('Obrigado! Termo aceito.'); pronto(); });
+      $('#bNaoAceite', m).onclick = () => { m.remove(); sair(); };
+    });
+  });
 }
 
 // ================== INÍCIO ==================
@@ -523,6 +564,7 @@ async function entrar(){
   telaAtual = telas.includes(telaAtual) ? telaAtual : telas[0];
   if (EU.papel === 'admin' && !BARB) telaAtual = 'admin';
   montarApp();
+  if (EU.papel === 'dono') pedirAceiteTermo();
 }
 function minhasTelas(){
   const t = (EU.telas && EU.telas.length) ? EU.telas : ['agenda'];
@@ -1219,10 +1261,10 @@ async function telaConfig(){
 // ================== ADMIN ==================
 let adminAba = 'barbearias';
 async function telaAdmin(){
-  const abas = {barbearias:'Barbearias (clientes)', usuarios:'Usuários', versoes:'Versões'};
+  const abas = {barbearias:'Barbearias (clientes)', usuarios:'Usuários', versoes:'Versões', sistema:'Sistema e termos'};
   $('#conteudo').innerHTML = `<div class="chips" style="margin-bottom:14px">${Object.entries(abas).map(([k,v]) => `<span class="chip ${k===adminAba?'ativo':''}" data-aba="${k}">${v}</span>`).join('')}</div><div id="admC"></div>`;
   document.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => { adminAba = b.dataset.aba; telaAdmin(); });
-  await ({barbearias:admBarbearias, usuarios:admUsuarios, versoes:admVersoes})[adminAba]();
+  await ({barbearias:admBarbearias, usuarios:admUsuarios, versoes:admVersoes, sistema:admSistema})[adminAba]();
 }
 async function admBarbearias(){
   BARBS_ADMIN = await q(sb.from('barbearias').select('*').order('nome'));
@@ -1314,6 +1356,26 @@ async function admUsuarios(){
           await chamarFuncao({ acao:'atualizar_usuario', user_id: u.id, nome: d.get('nome').trim(), telas: lerTelas(d), ativo: !!d.get('ativo') });
           f.remove(); aviso('Salvo!'); admUsuarios(); }); };
     }); });
+}
+async function admSistema(){
+  CFG = null; const c = await carregarCfg();
+  const aceites = await q(sb.from('termos_aceite').select('versao, aceito_em, perfis(nome, usuario), barbearias(nome)').order('aceito_em', {ascending:false})).catch(() => []);
+  $('#admC').innerHTML = `<div class="grade g2">
+    <div class="card"><h3>Responsável pelo sistema</h3><p class="mut peq" style="margin-top:0">Aparece na privacidade, no termo de uso e na página de vendas. Preencha antes de cobrar o primeiro cliente.</p>
+      <form id="fCfg"><label>Seu nome ou nome da empresa</label><input name="responsavel" value="${esc(c.responsavel||'')}" maxlength="100">
+      <label>CPF ou CNPJ (MEI)</label><input name="documento" value="${esc(c.documento||'')}" maxlength="30">
+      <label>E-mail de contato</label><input name="email" type="email" value="${esc(c.email||'')}" maxlength="100">
+      <label>WhatsApp de vendas e suporte</label><input name="whatsapp" inputmode="tel" value="${esc(foneBR(c.whatsapp||''))}">
+      <label>Mensalidade anunciada (R$)</label><input name="preco_mensal" type="number" min="0" step="1" value="${c.preco_mensal ?? 49}">
+      <button class="btn" style="margin-top:14px">Salvar</button></form></div>
+    <div class="card"><h3>Quem aceitou o termo</h3>
+      ${aceites.length ? aceites.map(a => `<div class="linha entre" style="padding:8px 0;border-bottom:1px solid var(--linha)"><div><b>${esc(a.perfis?.nome||'')}</b> <span class="mut peq">(${esc(a.perfis?.usuario||'')})</span><div class="mut peq">${esc(a.barbearias?.nome||'')}</div></div><span class="mut peq">versão ${esc(a.versao)} · ${new Date(a.aceito_em).toLocaleString('pt-BR',{timeZone:TZ,dateStyle:'short',timeStyle:'short'})}</span></div>`).join('') : '<p class="mut">Nenhum aceite ainda. O dono aceita no primeiro acesso.</p>'}
+      <button class="btn sec peq" id="bVerTermo" style="margin-top:12px">Ver o termo</button></div></div>`;
+  $('#bVerTermo').onclick = () => abrirModal(`<h2>Termo de uso</h2>${textoTermo(c)}<button class="btn" data-fechar style="width:100%;margin-top:10px">Fechar</button>`);
+  $('#fCfg').onsubmit = (ev) => { ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target));
+    comBotao(ev.target.querySelector('button'), async () => {
+      await q(sb.from('config_sistema').update({ responsavel: d.responsavel.trim() || null, documento: d.documento.trim() || null, email: d.email.trim() || null, whatsapp: soDigitos(d.whatsapp) || null, preco_mensal: Number(d.preco_mensal) || 0, atualizado_em: new Date().toISOString() }).eq('id', 1));
+      CFG = null; aviso('Salvo!'); }); };
 }
 async function admVersoes(){
   const vs = await q(sb.from('versoes').select('*').order('criado_em', {ascending:false}));
