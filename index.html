@@ -423,6 +423,17 @@ body:not(.modoCliente) .barra{background:#100e0d} body:not(.modoCliente) .barra 
 #barraBaixo button{position:relative}
 .estreito{max-width:760px}
 .mLista{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--linha);border-radius:12px;overflow:hidden}
+.cliPromo{display:flex;gap:12px;align-items:flex-start;margin:16px 0 0;font-size:17px;line-height:1.35;color:var(--txt);cursor:pointer}
+.cliPromo input{width:28px;height:28px;flex:0 0 28px;margin:0;accent-color:var(--verde,#1f9d50)}
+.smTopo textarea{width:100%;min-height:110px;font:inherit;font-size:15px}
+.smSeg{display:flex;width:100%}
+.smSeg button{flex:1;white-space:nowrap;padding:8px 6px}
+.smItem{padding:14px 16px;border-bottom:1px solid var(--linha)}
+.smItem:last-child{border-bottom:0}
+.smAcoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.smSelo{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--linha);margin-left:6px;vertical-align:middle}
+.smSelo.ok{background:#1f9d50;color:#fff;border-color:#1f9d50}
+.smSelo.nao{background:#a33;color:#fff;border-color:#a33}
 .mItem{display:flex;align-items:center;gap:14px;width:100%;padding:15px 16px;background:none;border:0;border-bottom:1px solid var(--linha);color:var(--txt);text-align:left;cursor:pointer;font:inherit}
 .mItem:last-child{border-bottom:0}
 .mItem:hover:not([disabled]){background:#ffffff07}
@@ -488,7 +499,7 @@ body:not(.modoCliente) .dia.eHoje:not(.ativo) small{color:var(--ouro2);font-weig
 
 <script>
 // ================== CONFIGURAÇÃO ==================
-const VERSAO = '1.17';
+const VERSAO = '1.18';
 const SUPABASE_URL = 'https://fpuwocbfybenpfctsblb.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_uda-g2RRbWfzwEEnjP6BHQ_zQK0X0LY'; // chave pública (pode ficar no site)
 const DOMINIO = 'usuarios.agenda-barbearia.app'; // login por usuário vira e-mail interno
@@ -508,13 +519,14 @@ const TELAS = {
   // 1.15: telas que não são permissão própria (seguem a permissão de outra ou são de todos)
   link: {nome:'Link e QR Code', perm:'config', ic:ICONE('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'), desc:'Divulgue para os clientes marcarem sozinhos'},
   horarios: {nome:'Horário de funcionamento', perm:'config', ic:ICONE('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'), desc:'Dias abertos e horário de almoço'},
+  sumidos: {nome:'Clientes sumidos', perm:'resumo', ic:ICONE('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 8h5M19.5 5.5v5"/>'), desc:'Chame de volta com uma promoção no WhatsApp'},
   barbearia: {nome:'Barbearia', interna:true, ic:ICONE('<path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9.5 21v-6h5v6"/>')},
   conta: {nome:'Conta', interna:true, ic:ICONE('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')},
 };
 // menu principal: poucos itens; "Barbearia" junta os cadastros
 const NAV = [
   {k:'agenda', telas:['agenda']},
-  {k:'resumo', telas:['resumo']},
+  {k:'resumo', telas:['resumo','sumidos']},
   {k:'barbearia', telas:['barbearia','link','horarios','servicos','equipe','config','custos']},
   {k:'admin', telas:['admin']},
   {k:'conta', telas:['conta']},
@@ -738,7 +750,7 @@ async function entrar(){
 }
 function minhasTelas(){
   const t = (EU.telas && EU.telas.length) ? EU.telas : ['agenda'];
-  const pode = (k) => { const perm = TELAS[k].perm || k; return t.includes(perm) && (perm !== 'admin' || EU.papel === 'admin') && (perm !== 'custos' || EU.papel !== 'barbeiro'); };
+  const pode = (k) => { const perm = TELAS[k].perm || k; return t.includes(perm) && (perm !== 'admin' || EU.papel === 'admin') && (perm !== 'custos' || EU.papel !== 'barbeiro') && (k !== 'sumidos' || EU.papel !== 'barbeiro'); };
   const lista = Object.keys(TELAS).filter(k => !TELAS[k].interna && pode(k));
   if (lista.some(k => HUB.includes(k))) lista.push('barbearia');
   lista.push('conta');
@@ -772,7 +784,7 @@ function montarApp(){
   </div>`;
   document.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => irPara(b.dataset.nav));
   $('#btnReportar').onclick = reportarProblema;
-  $('#bVoltar').onclick = () => irPara('barbearia');
+  $('#bVoltar').onclick = () => irPara(telaAtual === 'sumidos' ? 'resumo' : 'barbearia');
   irPara(telaAtual);
 }
 function seletorBarbearia(){
@@ -785,7 +797,7 @@ function irPara(tela){
   telaAtual = tela;
   const g = grupoDe(tela);
   document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('ativo', b.dataset.nav === g));
-  const sub = HUB.includes(tela);
+  const sub = HUB.includes(tela) || tela === 'sumidos';
   $('#bVoltar').classList.toggle('escondido', !sub);
   $('#titulo').textContent = TELAS[tela].nome;
   $('#subtitulo').textContent = tela === 'admin' ? 'Barbearias, usuários, reportes e versões' : tela === 'conta' ? '' : (tela === 'agenda' && AG_TODAS ? 'Todas as barbearias' : (BARB ? BARB.nome : ''));
@@ -798,7 +810,7 @@ function irPara(tela){
   const c = $('#conteudo');
   if (tela !== 'admin' && tela !== 'conta' && !BARB) { c.innerHTML = `<div class="card vazio">Nenhuma barbearia cadastrada ainda.<br><br><button class="btn" onclick="irPara('admin')">Cadastrar a primeira</button></div>`; return; }
   c.innerHTML = '<div class="vazio"><div class="giro" style="margin:auto"></div></div>';
-  ({agenda:telaAgenda, resumo:telaResumo, servicos:telaServicos, equipe:telaEquipe, config:telaConfig, link:telaConfig, horarios:telaConfig, custos:telaCustos, admin:telaAdmin, barbearia:telaBarbearia, conta:telaConta})[tela]()
+  ({agenda:telaAgenda, resumo:telaResumo, servicos:telaServicos, equipe:telaEquipe, config:telaConfig, link:telaConfig, horarios:telaConfig, custos:telaCustos, sumidos:telaSumidos, admin:telaAdmin, barbearia:telaBarbearia, conta:telaConta})[tela]()
     .catch(e => { console.error(e); c.innerHTML = `<div class="card vazio">Não foi possível carregar.<br>${esc(erroAmigavel(e))}<br><br><button class="btn sec" onclick="irPara('${tela}')">Tentar de novo</button></div>`; });
 }
 
@@ -818,6 +830,58 @@ async function telaBarbearia(){
 }
 function ligarItens(raiz=document){ raiz.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => irPara(b.dataset.ir)); }
 async function copiarTexto(t, msg){ try { await navigator.clipboard.writeText(t); aviso(msg); } catch(_) { prompt('Copie o texto:', t); } }
+
+// ================== CLIENTES SUMIDOS (1.17): promoção pelo WhatsApp, 1 toque por cliente ==================
+// Só recebe promoção quem autorizou (caixinha na página do cliente ou o barbeiro marca "Autorizou").
+let smDias = 40, smFiltro = 'aut';
+const smMsgPadrao = () => `Oi {nome}! Aqui é da ${BARB.nome} 💈 Hoje tem promoção: corte por R$ __. Marque seu horário pelo link: {link}\nSe não quiser mais receber, é só responder SAIR.`;
+const smPedido = (nome) => `Oi ${nome}, tudo bem? Aqui é da ${BARB.nome} 💈 Posso te mandar promoções por aqui de vez em quando? É só responder SIM. Se não quiser, tudo certo!`;
+const primeiroNome = (n) => String(n||'').trim().split(/\s+/)[0] || '';
+async function telaSumidos(){
+  const chave = 'promoMsg_' + BARB.id;
+  const lista = await q(sb.rpc('clientes_sumidos', { p_barb: BARB.id, p_dias: smDias }));
+  const aut = lista.filter(x => x.aceita);
+  const mostrar = smFiltro === 'aut' ? aut : lista;
+  const msgDe = (x) => ($('#smMsg')?.value || localStorage.getItem(chave) || smMsgPadrao()).replaceAll('{nome}', primeiroNome(x.nome)).replaceAll('{link}', linkPublico());
+  const selo = (x) => x.aceita ? '<span class="smSelo ok">Autorizou</span>' : x.origem === 'saiu' ? '<span class="smSelo nao">Pediu para sair</span>' : '<span class="smSelo">Ainda não autorizou</span>';
+  const item = (x, i) => `<div class="smItem"><div><b>${esc(x.nome)}</b>${selo(x)}</div>
+    <div class="mut peq">Última visita ${dataBR(dataDe(x.ultima_visita))} (${x.dias} dias) · ${esc(x.ultimo_servico||'')} · ${x.visitas} visita(s)${x.ultimo_envio ? ` · promoção enviada ${dataBR(dataDe(x.ultimo_envio))}` : ''}</div>
+    <div class="smAcoes">${x.aceita
+      ? `<a class="btn zap peq" target="_blank" data-env="${i}" href="#">Mandar promoção</a><button class="btn sec peq" data-sai="${i}">Pediu para sair</button>`
+      : x.origem === 'saiu'
+        ? `<button class="btn sec peq" data-aut="${i}">Autorizou de novo</button>`
+        : `<a class="btn sec peq" target="_blank" href="${linkZap(x.telefone, smPedido(primeiroNome(x.nome)))}">Pedir autorização</a><button class="btn sec peq" data-aut="${i}">Respondeu SIM</button>`}</div></div>`;
+  $('#conteudo').innerHTML = `<div class="estreito">
+    <div class="card smTopo">
+      <div class="mut peq">Quem não volta há</div>
+      <div class="seg smSeg" style="margin:6px 0 12px">${[30,40,60,90].map(d => `<button class="${d===smDias?'ativo':''}" data-dias="${d}">${d} dias</button>`).join('')}</div>
+      <label class="mut peq">Mensagem da promoção ({nome} vira o nome do cliente, {link} o link de marcar)</label>
+      <textarea id="smMsg" maxlength="700">${esc(localStorage.getItem(chave) || smMsgPadrao())}</textarea>
+      <p class="mut peq" style="margin:8px 0 0">Toque em "Mandar promoção": o WhatsApp abre com a mensagem pronta e é só tocar Enviar. Quer mandar áudio? Com a conversa aberta, grave e envie ali mesmo.</p>
+    </div>
+    <div class="seg smSeg" style="margin:12px 0"><button class="${smFiltro==='aut'?'ativo':''}" data-f="aut">Autorizaram (${aut.length})</button><button class="${smFiltro==='todos'?'ativo':''}" data-f="todos">Todos (${lista.length})</button></div>
+    <div class="card" style="padding:0">${mostrar.length ? mostrar.map(x => item(x, lista.indexOf(x))).join('')
+      : `<div class="vazio">${smFiltro==='aut' && lista.length ? 'Ninguém autorizou ainda. Veja em "Todos" e toque em "Pedir autorização".' : 'Ninguém sumido nesse período. 👏'}</div>`}</div>
+    ${lista.length ? `<button class="btn sec" id="smVcf" style="width:100%;margin-top:12px">Baixar contatos para salvar no celular (${mostrar.length})</button>` : ''}
+    <p class="mut peq" style="margin-top:12px">Pela lei (LGPD) e pelas regras do WhatsApp, só mande promoção para quem autorizou. Quem marcar a caixinha na página de marcar já aparece como "Autorizou".</p></div>`;
+  const c = $('#conteudo');
+  $('#smMsg').oninput = (ev) => localStorage.setItem(chave, ev.target.value);
+  c.querySelectorAll('[data-dias]').forEach(b => b.onclick = () => { smDias = +b.dataset.dias; irPara('sumidos'); });
+  c.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { smFiltro = b.dataset.f; irPara('sumidos'); });
+  c.querySelectorAll('[data-env]').forEach(a => a.onclick = (ev) => {
+    const x = lista[+a.dataset.env]; a.href = linkZap(x.telefone, msgDe(x));
+    sb.rpc('promo_marcar', { p_barb: BARB.id, p_telefone: x.telefone, p_acao: 'enviado' }).then(({error}) => { if (error) aviso(erroAmigavel(error), true); });
+    setTimeout(() => irPara('sumidos'), 1500);
+  });
+  const marcar = (btn, i, acao, msg) => comBotao(btn, async () => { await q(sb.rpc('promo_marcar', { p_barb: BARB.id, p_telefone: lista[i].telefone, p_acao: acao })); aviso(msg); irPara('sumidos'); });
+  c.querySelectorAll('[data-aut]').forEach(b => b.onclick = () => { if (confirm(`${lista[+b.dataset.aut].nome} autorizou receber promoções?`)) marcar(b, +b.dataset.aut, 'aceita', 'Marcado como autorizado.'); });
+  c.querySelectorAll('[data-sai]').forEach(b => b.onclick = () => { if (confirm(`${lista[+b.dataset.sai].nome} pediu para não receber mais?`)) marcar(b, +b.dataset.sai, 'recusa', 'Pronto, não aparece mais para promoção.'); });
+  if ($('#smVcf')) $('#smVcf').onclick = () => {
+    const vc = mostrar.map(x => `BEGIN:VCARD\r\nVERSION:3.0\r\nFN:${String(x.nome).replace(/[\r\n;,]/g,' ')} (${BARB.nome.replace(/[\r\n;,]/g,' ')})\r\nTEL;TYPE=CELL:+55${soDigitos(x.telefone)}\r\nEND:VCARD`).join('\r\n');
+    const url = URL.createObjectURL(new Blob([vc], { type: 'text/vcard' }));
+    const a = document.createElement('a'); a.href = url; a.download = 'clientes-sumidos.vcf'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+  };
+}
 
 // ================== CONTA (1.15): era uma janela, agora é tela ==================
 function precisaPush(){
@@ -1305,6 +1369,7 @@ async function telaResumo(){
       <div class="card"><h3>Horários mais movimentados</h3>${horas.length ? horas.map(h => `<div class="linha peq" style="margin:5px 0"><span style="width:44px">${h}h</span><div class="barra" style="flex:1"><i style="width:${porHora[h]/Math.max(...Object.values(porHora))*100}%"></i></div><span style="width:24px;text-align:right">${porHora[h]}</span></div>`).join('') : '<div class="mut peq">Sem dados no mês.</div>'}
         <p class="mut peq">Horários com barra pequena são os mais vazios: bons para promoção.</p></div>
       <div class="card"><h3>Clientes que sumiram (30+ dias)</h3>
+        ${minhasTelas().includes('sumidos') ? `<button class="btn" style="width:100%;margin:4px 0 10px" onclick="irPara('sumidos')">Mandar promoção para quem sumiu</button>` : ''}
         ${sumidos.length ? sumidos.map(x => `<div class="linha entre" style="padding:6px 0;border-bottom:1px solid var(--linha)"><div><b>${esc(x.cliente_nome)}</b><div class="mut peq">Última visita ${dataBR(dataDe(x.inicio))}</div></div>
           <a class="btn zap peq" target="_blank" href="${linkZap(x.cliente_telefone, `Olá, ${x.cliente_nome}! Sentimos sua falta na ${BARB.nome} 💈 Que tal marcar seu próximo horário? ${linkPublico()}`)}">Chamar</a></div>`).join('') : '<div class="mut peq">Ninguém sumido. 👏</div>'}</div>
     </div>`;
@@ -1998,13 +2063,14 @@ async function paginaPublica(slug){
         <label>Seu nome</label><input name="nome" value="${esc(est.nome)}" maxlength="80" autocomplete="name" autocapitalize="words">
         <label>Seu WhatsApp (com DDD)</label><input name="tel" value="${esc(est.tel)}" inputmode="numeric" autocomplete="tel" placeholder="(11) 98888-7777">
         <p class="cliTexto" style="font-size:16px;margin:6px 0 0">Use o seu número de verdade: a barbearia confirma o horário por ele.</p>
+        <label class="cliPromo"><input type="checkbox" name="promo" ${est.promo ? 'checked' : ''}><span>Quero receber promoções desta barbearia pelo WhatsApp. Posso parar quando quiser.</span></label>
         <p class="cliErro" id="cliErro"></p>
         <button class="cliBotao destaque cliCentro"><span>Continuar</span></button></form>`;
       const tel = f.querySelector('[name=tel]'); tel.oninput = () => { tel.value = mascara(tel.value); };
       $('#fCli').onsubmit = (ev) => { ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target));
         if (d.nome.trim().length < 2) return $('#cliErro').textContent = 'Escreva o seu nome.';
         const errTel = celularValido(d.tel) || (B.whatsapp && soDigitos(d.tel) === soDigitos(B.whatsapp).replace(/^55(?=\d{11}$)/,'') ? 'Esse é o número da barbearia. Escreva o seu celular.' : ''); if (errTel) return $('#cliErro').textContent = errTel;
-        est.nome = d.nome.trim(); est.tel = d.tel; ir('conferir'); };
+        est.nome = d.nome.trim(); est.tel = d.tel; est.promo = !!d.promo; ir('conferir'); };
     }
     if (est.passo === 'conferir') {
       f.innerHTML = topo('Confira e confirme') + `<div class="cliResumo">
@@ -2020,6 +2086,7 @@ async function paginaPublica(slug){
           const r = est.troca
             ? await q(sb.rpc('remarcar_horario', { p_token: tokenCli, p_prof: est.prof, p_data: est.dia, p_hora: est.hora }))
             : await q(sb.rpc('marcar_horario', { p_slug: slug, p_servico: est.serv, p_prof: est.prof, p_data: est.dia, p_hora: est.hora, p_nome: est.nome, p_telefone: est.tel }));
+          if (!est.troca && est.promo && r && r.token) sb.rpc('aceitar_promocoes', { p_token: r.token, p_aceita: true }).then(({error}) => { if (error) console.warn('promo', error); });
           sucesso(r);
         } catch(e) {
           if (/ocupado/i.test(e.message || '')) { aviso('Esse horário acabou de ser ocupado. Escolha outro.', true); est.hora = null; ir('hora'); return; }
