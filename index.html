@@ -826,6 +826,110 @@ body:not(.modoCliente) .barra i{background:linear-gradient(90deg,#eba92e,#ffd27a
   .lgOla{font-size:28px}
   .lgNovo .vitrine .legenda{padding-bottom:52px} .lgNovo .pontos{bottom:38px}
 }
+/* ===== 1.26 tema claro (padrão nas telas internas, login e suporte). Creme + madeira + dourado. Em Conta dá para voltar ao escuro. ===== */
+body.claro:not(.modoCliente){--bg:#f7f2ea;--bg2:#efe6d8;--card:#fffdf9;--linha:#e2d6c4;--txt:#2b2119;--txt2:#6e5f50;--ouro:#c98a14;--ouro2:#a8700a;--verde:#1f9d5c;--vermelho:#d24a34;--azul:#2f7fd0;--cinza:#8b7e70;
+  background:radial-gradient(1100px 520px at 85% -12%,#f2b33d26,transparent 60%),radial-gradient(900px 500px at -15% 110%,#2fc27a12,transparent 60%),#f7f2ea!important;color:var(--txt);color-scheme:light}
+body.claro:not(.modoCliente) .card,body.claro:not(.modoCliente) .mLista{background:#fffdf9!important;border-color:var(--linha)!important;box-shadow:0 1px 2px #5a3a1a0f,0 8px 24px -14px #5a3a1a40!important}
+body.claro:not(.modoCliente) .mItem:hover:not([disabled]){background:#f2b33d0f} body.claro:not(.modoCliente) .mItem:active:not([disabled]){background:#f2b33d1f}
+body.claro:not(.modoCliente) .mIc{background:#f2b33d22;color:#a8700a}
+body.claro:not(.modoCliente) input,body.claro:not(.modoCliente) select,body.claro:not(.modoCliente) textarea{background:#fff!important;border-color:#d9ccb8!important;color:var(--txt)!important}
+body.claro:not(.modoCliente) input::placeholder,body.claro:not(.modoCliente) textarea::placeholder{color:#a3937f}
+body.claro:not(.modoCliente) label{color:var(--txt2)}
+body.claro:not(.modoCliente) .btn:not(.sec):not(.verm):not(.zap):not(.verde){background:linear-gradient(180deg,#f7bf4a,#e2a12a);color:#2a1a02;box-shadow:0 4px 14px -4px #d1901a88}
+body.claro:not(.modoCliente) .btn.sec{background:#fff;color:var(--txt);border-color:#d9ccb8} body.claro:not(.modoCliente) .btn.sec:hover{background:#fbf6ee}
+body.claro:not(.modoCliente) .btn.verm{background:#fff;border-color:#efc2b8;color:#c43d27}
+body.claro:not(.modoCliente) .btn.zap{background:linear-gradient(180deg,#2fd56f,#1fb15b);color:#fff} body.claro:not(.modoCliente) .btn.verde{background:linear-gradient(180deg,#2fc27a,#1d9d5e);color:#fff}
+body.claro:not(.modoCliente) .btn.sec.ic-qr svg,body.claro:not(.modoCliente) .btn.sec.ic-copiar svg,body.claro:not(.modoCliente) .btn.sec.ic-abrir svg{color:#b77a0c} body.claro:not(.modoCliente) .btn.sec.ic-zap svg{color:#1fb15b}
+body.claro:not(.modoCliente) .lnk{color:#a8700a}
+body.claro:not(.modoCliente) .mut{color:var(--txt2)}
+/* menu e topo */
+body.claro:not(.modoCliente) #app #menu{background:linear-gradient(180deg,#fffaf2,#f3eadc)!important;border-right:1px solid var(--linha)}
+body.claro:not(.modoCliente) #app #menu .item{color:#5e5043} body.claro:not(.modoCliente) #app #menu .item:hover{background:#f2b33d14}
+body.claro:not(.modoCliente) #app #menu .item.ativo{background:#f2b33d29;color:#7a4f04} body.claro:not(.modoCliente) #app #menu .item.ativo span{color:#c98a14}
+body.claro:not(.modoCliente) .logo span,body.claro:not(.modoCliente) .lgMarca span{color:#c98a14}
+body.claro:not(.modoCliente) #app #topo h2{background:linear-gradient(90deg,#2b2119,#7a4f04);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.claro:not(.modoCliente) #app #barraBaixo{background:#fffaf2ee!important;border-top:1px solid var(--linha)!important;box-shadow:0 -6px 20px -10px #5a3a1a33}
+body.claro:not(.modoCliente) #app #barraBaixo button{color:#7a6b5b} body.claro:not(.modoCliente) #app #barraBaixo button.ativo{color:#a8700a!important} body.claro:not(.modoCliente) #app #barraBaixo button.ativo b{background:#f2b33d33}
+body.claro:not(.modoCliente) .voltar{background:#fff;border-color:var(--linha);color:var(--txt)}
+body.claro:not(.modoCliente) .poste{border-color:#fff;box-shadow:0 0 0 1px #d9ccb8,0 2px 8px #e3463a44}
+/* agenda */
+body.claro:not(.modoCliente) .seg{background:#efe6d8!important;border-color:#e2d6c4!important} body.claro:not(.modoCliente) .seg button{color:#6e5f50}
+body.claro:not(.modoCliente) .seg button.ativo{background:linear-gradient(180deg,#f7bf4a,#e2a12a)!important;color:#2a1a02!important}
+body.claro:not(.modoCliente) .chip{background:#fff!important;border-color:#d9ccb8!important;color:var(--txt)!important}
+body.claro:not(.modoCliente) .chip.ativo{background:linear-gradient(180deg,#f7bf4a,#e2a12a)!important;color:#2a1a02!important;border-color:#e2a12a!important}
+body.claro:not(.modoCliente) .dia{color:var(--txt)} body.claro:not(.modoCliente) .dia small{color:#7a6b5b} body.claro:not(.modoCliente) .dia:hover{background:#f2b33d14}
+body.claro:not(.modoCliente) .dia.ativo{background:linear-gradient(180deg,#f7bf4a,#e2a12a)!important;color:#2a1a02!important} body.claro:not(.modoCliente) .dia.ativo small{color:#5a3d06!important}
+body.claro:not(.modoCliente) .dia.eHoje:not(.ativo) small{color:#b77a0c} body.claro:not(.modoCliente) .dia.fechado{opacity:.45}
+body.claro:not(.modoCliente) .agAviso{background:linear-gradient(90deg,#fff1d2,#fff8e8)!important;border-color:#f0d49a!important;color:#5a3d06}
+body.claro:not(.modoCliente) .agAviso.push{background:#fff!important;border-color:var(--linha)!important}
+body.claro:not(.modoCliente) .seloHoje{color:#a8700a;border-color:#f0d49a;background:#fff4dc}
+body.claro:not(.modoCliente) .txtPend{color:#b77a0c}
+body.claro:not(.modoCliente) .gradeAg{background:#fff!important;border-color:var(--linha)!important}
+body.claro:not(.modoCliente) .gradeCab{background:#fbf6ee!important;border-color:var(--linha)} body.claro:not(.modoCliente) .gProfCab{color:var(--txt)!important;border-color:var(--linha)}
+body.claro:not(.modoCliente) .gHoras>div{color:#8b7e70;border-top-color:#eee5d8!important} body.claro:not(.modoCliente) .gHoras{border-color:var(--linha)}
+body.claro:not(.modoCliente) .gCol{border-color:#eee5d8!important}
+body.claro:not(.modoCliente) .gSlot{border-top-color:#f3ece2!important} body.claro:not(.modoCliente) .gSlot.cheia{border-top-color:#e9dfd0!important}
+body.claro:not(.modoCliente) .gSlot.fora{background:repeating-linear-gradient(135deg,#f3ece2 0 6px,#f8f3ec 6px 12px)!important}
+body.claro:not(.modoCliente) .gSlot[data-slot]:hover{background:#f2b33d14!important} body.claro:not(.modoCliente) .gSlot span{color:#b77a0c}
+body.claro:not(.modoCliente) .gAg{background:#fff3d6!important;border-left-color:#e2a12a!important;color:#3b2a10!important;box-shadow:0 1px 3px #5a3a1a22}
+body.claro:not(.modoCliente) .gAg span{color:#6e5f50!important} body.claro:not(.modoCliente) .gAg em{color:#a8700a!important}
+body.claro:not(.modoCliente) .gAg.confirmado{background:#e3f0fd!important;border-left-color:#2f7fd0!important} body.claro:not(.modoCliente) .gAg.confirmado em{color:#1f63a8!important}
+body.claro:not(.modoCliente) .gAg.concluido{background:#dff5e9!important;border-left-color:#1f9d5c!important} body.claro:not(.modoCliente) .gAg.concluido em{color:#167a47!important}
+body.claro:not(.modoCliente) .gAg.cancelado,body.claro:not(.modoCliente) .gAg.faltou{background:#f3ede6!important;opacity:.7}
+body.claro:not(.modoCliente) .gAg.bloq{background:repeating-linear-gradient(135deg,#efe6d8 0 8px,#f6f0e7 8px 16px)!important;border-left-color:#b9ab99!important;color:#6e5f50!important} body.claro:not(.modoCliente) .gAg.bloq b{color:#6e5f50!important}
+body.claro:not(.modoCliente) .ag{background:#fff!important;box-shadow:0 1px 3px #5a3a1a1a} body.claro:not(.modoCliente) .ag .hora{color:var(--txt)!important} body.claro:not(.modoCliente) .ag.bloq{background:#f6f0e7!important}
+body.claro:not(.modoCliente) .semana .col{background:#fff!important;border-color:var(--linha)!important} body.claro:not(.modoCliente) .semana .col.hoje{border-color:#e2a12a!important;box-shadow:0 0 0 2px #f2b33d33}
+body.claro:not(.modoCliente) .semana .mini{background:#fbf6ee!important;color:var(--txt)}
+body.claro:not(.modoCliente) .fab{color:#2a1a02;box-shadow:0 8px 24px #d1901a66,0 4px 12px #5a3a1a33!important}
+body.claro:not(.modoCliente) .selo{filter:saturate(1.1)}
+body.claro:not(.modoCliente) .s-pendente,body.claro:not(.modoCliente) .s-aberto,body.claro:not(.modoCliente) .s-teste{background:#fff1d2!important;color:#8a5a06!important}
+body.claro:not(.modoCliente) .s-confirmado{background:#e3f0fd!important;color:#1f63a8!important} body.claro:not(.modoCliente) .s-concluido,body.claro:not(.modoCliente) .s-ativo,body.claro:not(.modoCliente) .s-resolvido{background:#dff5e9!important;color:#167a47!important}
+body.claro:not(.modoCliente) .s-cancelado,body.claro:not(.modoCliente) .s-faltou,body.claro:not(.modoCliente) .s-atrasado{background:#fde6e1!important;color:#b23a25!important}
+/* resumo, hub, conta */
+body.claro:not(.modoCliente) .num{color:var(--txt)!important} body.claro:not(.modoCliente) .kpis .num{color:#a8700a!important}
+body.claro:not(.modoCliente) .kpis .card:nth-child(2) .num{color:#1f63a8!important} body.claro:not(.modoCliente) .kpis .card:nth-child(3) .num{color:#167a47!important} body.claro:not(.modoCliente) .kpis .card:nth-child(4) .num{color:#c43d27!important}
+body.claro:not(.modoCliente) .barra{background:#efe6d8!important}
+body.claro:not(.modoCliente) .heroB{border-color:var(--linha);color:#fff}
+body.claro:not(.modoCliente) .heroB:not([style*="--capa"]){background:linear-gradient(120deg,#6b4423,#3e2716 60%,#244a35)!important}
+body.claro:not(.modoCliente) .cxLink .lk{color:var(--txt)}
+body.claro:not(.modoCliente) .avatar{background:#fff1d2;color:#a8700a}
+body.claro:not(.modoCliente) .dica{background:#fbf6ee;border-color:var(--linha);color:var(--txt2)}
+body.claro:not(.modoCliente) .mItem[data-ir="link"] .mIc{background:#f2b33d22;color:#a8700a} body.claro:not(.modoCliente) .mItem[data-ir="horarios"] .mIc,body.claro:not(.modoCliente) #cSenha .mIc{background:#2f7fd01a;color:#1f63a8}
+body.claro:not(.modoCliente) .mItem[data-ir="servicos"] .mIc,body.claro:not(.modoCliente) #cRep .mIc{background:#d24a341a;color:#b23a25} body.claro:not(.modoCliente) .mItem[data-ir="equipe"] .mIc,body.claro:not(.modoCliente) #cPriv .mIc{background:#1f9d5c1a;color:#167a47}
+body.claro:not(.modoCliente) .mItem[data-ir="clientes"] .mIc{background:#7c4dd61a;color:#6237b8} body.claro:not(.modoCliente) .mItem[data-ir="config"] .mIc{background:#e2702a1a;color:#b4541a} body.claro:not(.modoCliente) .mItem[data-ir="custos"] .mIc{background:#7a9a1a1f;color:#5a7410}
+body.claro:not(.modoCliente) .chkServ{background:#fff}
+body.claro:not(.modoCliente) .tabela th{color:var(--txt2)} body.claro:not(.modoCliente) .tabela td{border-color:var(--linha)}
+/* janelas */
+body.claro:not(.modoCliente) .fundo{background:#2b21194d!important;backdrop-filter:blur(3px)}
+body.claro:not(.modoCliente) .modal{background:#fffdf9!important;border-color:var(--linha)!important;box-shadow:0 -10px 40px #5a3a1a33}
+body.claro:not(.modoCliente) .puxador{background:#d9ccb8}
+body.claro:not(.modoCliente) #aviso{background:#2b2119;color:#fff7ea;border-color:#2b2119}
+/* login */
+body.claro:not(.modoCliente) .lgNovo .ladoLogin{background:radial-gradient(600px 380px at 100% 0%,#f2b33d33,transparent 65%),radial-gradient(500px 360px at 0% 100%,#2fc27a18,transparent 60%),repeating-linear-gradient(135deg,#5a3a1a05 0 2px,transparent 2px 9px),linear-gradient(180deg,#fffaf2,#f4ebdd)!important;color:var(--txt)}
+body.claro:not(.modoCliente) .lgSlogan,body.claro:not(.modoCliente) .lgSub,body.claro:not(.modoCliente) .lgLembrar,body.claro:not(.modoCliente) .lgSelos div{color:#6e5f50!important}
+body.claro:not(.modoCliente) .lgOla{color:#2b2119} body.claro:not(.modoCliente) .lgOla span{background:linear-gradient(90deg,#c98a14,#8a5a06);-webkit-background-clip:text;background-clip:text}
+body.claro:not(.modoCliente) .lgCampo input{background:#fff!important;border-color:#dccfbb!important}
+body.claro:not(.modoCliente) .lgIc,body.claro:not(.modoCliente) .lgOlho{color:#9a8670}
+body.claro:not(.modoCliente) .lgSelos div{background:#fff;border-color:var(--linha)}
+body.claro:not(.modoCliente) .lgTeste{border-color:#e2c07a;color:#a8700a} body.claro:not(.modoCliente) .lgTeste b{color:var(--txt)}
+body.claro:not(.modoCliente) .vitrine .slide::after{background:linear-gradient(180deg,#0000 30%,#1b120acc 80%,#1b120a 100%)}
+@media(max-width:820px){ body.claro:not(.modoCliente) .lgNovo .ladoLogin{box-shadow:0 -12px 30px #0006} body.claro:not(.modoCliente) .lgNovo .ladoLogin::before{background:#d9ccb8} }
+body.claro:not(.modoCliente) .legal,body.claro:not(.modoCliente) .legal a{color:#7a6b5b}
+/* boas-vindas */
+body.claro:not(.modoCliente) #boasVindas{background:#f7f2ea;color:var(--txt)}
+/* suporte (estilo WhatsApp claro) */
+body.claro:not(.modoCliente) .zChat{background:#efeae2;border-color:#d9d2c5}
+body.claro:not(.modoCliente) .zTopo,body.claro:not(.modoCliente) .zRodape{background:#f0f2f5;color:#111b21} body.claro:not(.modoCliente) .zVolta{color:#54656f} body.claro:not(.modoCliente) .zNome small{color:#667781}
+body.claro:not(.modoCliente) .zCorpo{background:#efeae2;background-image:radial-gradient(#5a3a1a12 1px,transparent 1px)}
+body.claro:not(.modoCliente) .zDia span{background:#fff;color:#54656f;box-shadow:0 1px .5px #0b141a22}
+body.claro:not(.modoCliente) .zB{background:#fff;color:#111b21;box-shadow:0 1px .5px #0b141a22} body.claro:not(.modoCliente) .zMsg.eu .zB{background:#d9fdd3} body.claro:not(.modoCliente) .zMsg.auto .zB{background:#e7f3ef}
+body.claro:not(.modoCliente) .zB small,body.claro:not(.modoCliente) .zTique{color:#667781} body.claro:not(.modoCliente) .zInfo{color:#54656f;border-top-color:#0b141a1a}
+body.claro:not(.modoCliente) .zRodape textarea{background:#fff!important;color:#111b21!important}
+body.claro:not(.modoCliente) .zEnvia{color:#fff} body.claro:not(.modoCliente) .zFundo{background:#2b21194d}
+body.claro:not(.modoCliente) .zConv:hover{background:#f2b33d0f}
+body.claro .vitrine{color:#fff} body.claro .vitrine .legenda h2{color:#fff} body.claro .vitrine .marca{color:#fff}
+/* troca de tema em Conta */
+.temaSeg{display:flex;gap:8px;margin-top:8px} .temaSeg button{flex:1}
 </style>
 </head>
 <body>
@@ -835,7 +939,7 @@ body:not(.modoCliente) .barra i{background:linear-gradient(90deg,#eba92e,#ffd27a
 
 <script>
 // ================== CONFIGURAÇÃO ==================
-const VERSAO = '1.29';
+const VERSAO = '1.30';
 const SUPABASE_URL = 'https://fpuwocbfybenpfctsblb.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_uda-g2RRbWfzwEEnjP6BHQ_zQK0X0LY'; // chave pública (pode ficar no site)
 const DOMINIO = 'usuarios.agenda-barbearia.app'; // login por usuário vira e-mail interno
@@ -1086,11 +1190,12 @@ let telaAtual = 'agenda';
 })();
 
 const VITRINE = [
-  {img:'img/barba.jpg',     t:'Seus clientes marcam sozinhos, 24 horas por dia', d:'Um link na bio do Instagram e a agenda enche sem você parar o corte para responder mensagem.'},
-  {img:'img/cortes.jpg', pos:'50% 30%', t:'Uma página bonita para a sua barbearia',          d:'Serviços, preços e horários livres em um só lugar, no celular do cliente.'},
-  {img:'img/espelho.jpg', pos:'50% 20%', t:'Confirme pelo WhatsApp com um toque',             d:'A mensagem já vai pronta. Menos faltas e menos horário vazio.'},
-  {img:'img/ferramentas.jpg',t:'Saiba quanto faturou no mês',                    d:'Resumo com faturamento, faltas, horários mais vazios e clientes que sumiram.'},
-  {img:'img/lavagem.jpg',   t:'Teste grátis por 30 dias',                        d:'Sem cartão e sem complicação. Funciona para barbearias e salões.'},
+  {img:'img/vitrine-marcar.jpg', pos:'100% 50%', t:'Seus clientes marcam sozinhos, 24 horas por dia', d:'Um link na bio do Instagram e a agenda enche sem você parar o corte para responder mensagem.'},
+  {img:'img/barba.jpg',          t:'Uma página bonita para a sua barbearia',  d:'Serviços, combos, preços e horários livres em um só lugar, no celular do cliente.'},
+  {img:'img/vitrine-aviso.jpg',  pos:'100% 50%', t:'Aviso no celular a cada marcação', d:'Você fica sabendo na hora, mesmo com o site fechado.'},
+  {img:'img/vitrine-agenda.jpg', pos:'100% 50%', t:'Lembrete no WhatsApp e menos faltas', d:'A mensagem já vai pronta. Menos faltas e menos horário vazio.'},
+  {img:'img/vitrine-resumo.jpg', pos:'100% 50%', t:'Saiba quanto faturou no mês', d:'Resumo com faturamento, faltas, horários mais vazios e clientes que sumiram.'},
+  {img:'img/lavagem.jpg',        t:'Teste grátis por 30 dias', d:'Sem cartão e sem complicação. Funciona para barbearias e salões.'},
 ];
 function montarVitrine(){
   const v = $('#vitrine'); if (!v) return;
@@ -1109,6 +1214,9 @@ function montarVitrine(){
   v.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) ir(atual + (dx < 0 ? 1 : -1)); x0 = null; });
 }
 
+// 1.26: tema claro é o padrão; quem quiser volta ao escuro em Conta
+const aplicarTema = () => document.body.classList.toggle('claro', localStorage.getItem('tema') !== 'escuro');
+aplicarTema();
 // ================== LOGIN ==================
 async function telaLogin(){
   // 1.23: a tela de login aparece na hora. A checagem "já existe administrador?" só roda enquanto não houver um (guardado no aparelho).
@@ -1740,6 +1848,8 @@ async function telaConta(){
   const papel = EU.papel === 'admin' ? 'Administrador' : EU.papel === 'dono' ? 'Dono' : 'Barbeiro';
   $('#conteudo').innerHTML = `<div class="estreito">
     <div class="card cxEu"><div class="avatar">${esc((EU.nome||'?').trim().charAt(0).toUpperCase())}</div><div><b>${esc(EU.nome)}</b><div class="mut peq">${papel} · usuário ${esc(EU.usuario)}${BARB && EU.papel !== 'admin' ? ' · ' + esc(BARB.nome) : ''}</div></div></div>
+    <div class="card"><h3 style="margin:0 0 4px;font-size:16px">Aparência</h3><div class="mut peq">Escolha como prefere ver o sistema neste aparelho.</div>
+      <div class="temaSeg"><button class="btn ${localStorage.getItem('tema') !== 'escuro' ? '' : 'sec'}" data-tema="claro">Claro</button><button class="btn ${localStorage.getItem('tema') === 'escuro' ? '' : 'sec'}" data-tema="escuro">Escuro</button></div></div>
     <div class="card" id="cxAvisos"><div class="mut peq">Carregando avisos…</div></div>
     <div class="mLista">
       <button class="mItem" id="cSenha"><span class="mIc">${ICONE('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>')}</span><span class="mTx"><b>Trocar minha senha</b><small>Mínimo de 8 caracteres</small></span><span class="mSeta">${SETA}</span></button>
@@ -1748,6 +1858,7 @@ async function telaConta(){
     </div>
     <button class="btn verm" id="cSair" style="width:100%;margin-top:16px">Sair do sistema</button>
     <p class="mut peq" style="text-align:center;margin-top:14px">Versão ${VERSAO}</p></div>`;
+  document.querySelectorAll('[data-tema]').forEach(b => b.onclick = () => { localStorage.setItem('tema', b.dataset.tema); aplicarTema(); telaConta(); });
   $('#cSenha').onclick = trocarMinhaSenha;
   $('#cRep').onclick = () => abrirSuporte();
   $('#cPriv').onclick = () => abrirPrivacidade();
