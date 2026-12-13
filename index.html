@@ -655,6 +655,27 @@ body:not(.modoCliente) .barra i{background:linear-gradient(90deg,#eba92e,#ffd27a
 #app #menu{background:linear-gradient(180deg,#1d1814,#15110e)!important}
 .agAviso{background:linear-gradient(90deg,#3a2c10,#2a2110)}
 .voltar{background:#ffffff08}
+/* ===== 1.22 vários serviços juntos e combos ===== */
+.cliServ{justify-content:flex-start} .cliServ > span{flex:1} .cliBotao > span small{display:block;margin-top:3px}
+.cliMarca{width:34px;height:34px;flex-shrink:0;border-radius:10px;border:3px solid #6b5a4b;display:grid;place-items:center;transition:all .15s}
+.cliServ.marcado{border-color:#f2b33d;background:linear-gradient(90deg,#3c2e17,#2a2219);box-shadow:0 0 0 1px #f2b33d55}
+.cliServ.marcado .cliMarca{background:#f2b33d;border-color:#f2b33d}
+.cliServ.marcado .cliMarca::after{content:"";width:9px;height:17px;border:solid #1d1206;border-width:0 4px 4px 0;transform:translate(0,-2px) rotate(45deg)}
+.cliCombo{border-color:#2f8f55;background:linear-gradient(90deg,#183324,#1c241c)} .cliCombo b{text-align:right} .cliCombo b s,.cliTotal s{display:block;font-size:15px;color:var(--txt2);font-weight:400}
+.cliTotal{position:sticky;bottom:0;z-index:5;margin:6px -4px 0;padding:12px 4px 4px;background:linear-gradient(180deg,#14100d00,#14100d 22%)}
+.cliTotalTx{display:flex;flex-direction:column;gap:2px;background:#231c17;border:2px solid #f2b33d77;border-radius:16px;padding:12px 16px;margin-bottom:10px}
+.cliTotalTx small{color:var(--txt2);font-size:15px} .cliTotalTx > b{font-size:20px} .cliTotalTx span{font-size:19px;color:var(--txt2)} .cliTotalTx span s{display:inline;font-size:17px}
+.cliPreco{color:var(--ouro2);font-size:22px}
+.cliDica{text-align:center;font-size:17px;padding:8px 0}
+.chkLista{display:flex;flex-direction:column;gap:8px;margin:4px 0 8px}
+.chkServ{display:flex!important;align-items:center;gap:12px;margin:0!important;padding:12px 14px;min-height:52px;border:1px solid var(--linha);border-radius:12px;cursor:pointer;background:#ffffff06}
+.chkServ input{width:22px!important;height:22px;margin:0;accent-color:#f2b33d;flex-shrink:0}
+.chkServ span{flex:1;display:flex;flex-direction:column} .chkServ b{color:var(--txt);font-size:16px} .chkServ small{color:var(--txt2);font-size:13px} .chkServ em{font-style:normal;color:var(--ouro2);font-weight:700}
+.chkServ:has(input:checked){border-color:#f2b33d;background:#f2b33d14}
+.pacoteTotal{padding:10px 14px;border-radius:12px;background:#f2b33d12;border:1px dashed #f2b33d66;margin:4px 0 6px}
+.pacoteTotal s{margin-left:4px}
+.sugServ{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px} .sugServ .chip{font:inherit;color:var(--txt);font-size:14px}
+.tituloSecao{margin:26px 0 4px;font-size:18px}
 </style>
 </head>
 <body>
@@ -664,7 +685,7 @@ body:not(.modoCliente) .barra i{background:linear-gradient(90deg,#eba92e,#ffd27a
 
 <script>
 // ================== CONFIGURAÇÃO ==================
-const VERSAO = '1.21';
+const VERSAO = '1.22';
 const SUPABASE_URL = 'https://fpuwocbfybenpfctsblb.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_uda-g2RRbWfzwEEnjP6BHQ_zQK0X0LY'; // chave pública (pode ficar no site)
 const DOMINIO = 'usuarios.agenda-barbearia.app'; // login por usuário vira e-mail interno
@@ -1382,16 +1403,31 @@ const emBloqueio = (p, iso, m) => bloqsDoDia(p, iso).some(x => m < x.ate && m + 
 const textoBloq = (b) => { const di = dataDe(b.inicio), df = dataDe(new Date(new Date(b.fim).getTime() - 1)); const nomeP = b.profissional_id ? (AG.profs.find(p => p.id === b.profissional_id)?.nome || '') : 'Barbearia toda';
   const diaTodo = horaDe(b.inicio) === '00:00' && horaDe(b.fim) === '00:00';
   return `${nomeP} · ${di === df ? dataBR(di).slice(0,5) : dataBR(di).slice(0,5) + ' a ' + dataBR(df).slice(0,5)}${diaTodo ? ' · dia inteiro' : ' · ' + horaDe(b.inicio) + ' às ' + horaDe(b.fim)}`; };
+// 1.22: vários serviços juntos. Soma tempo e preço; se o conjunto for igual a um combo do dono, vale o preço (e o tempo) do combo.
+// Mesma regra da função pacote() no banco.
+const tempoTxt = (m) => { m = Number(m)||0; const h = Math.floor(m/60), r = m % 60; return h ? `${h}h${r ? String(r).padStart(2,'0') : ''}` : `${r} min`; };
+function pacoteJS(servs, combos, ids){
+  ids = [...new Set((ids||[]).filter(Boolean))];
+  const lista = ids.map(id => servs.find(s => s.id === id)).filter(Boolean);
+  if (!lista.length || lista.length !== ids.length) return null;
+  const soma = { ids, nome: lista.map(s => s.nome).join(' + '), dur: lista.reduce((a,s) => a + Number(s.duracao_min), 0), preco: lista.reduce((a,s) => a + Number(s.preco), 0), combo: null };
+  soma.separado = soma.preco;
+  const chave = [...ids].sort().join();
+  const c = (combos||[]).find(k => k.ativo !== false && [...new Set(k.servicos)].sort().join() === chave);
+  if (c) { soma.combo = c; soma.nome = `${c.nome} (${soma.nome})`; soma.preco = Number(c.preco); if (c.duracao_min) soma.dur = Number(c.duracao_min); }
+  return soma;
+}
 async function carregarBase(){
   const chave = AG_TODAS ? 'todas' : BARB.id;
   if (cacheBase[chave] && Date.now() - cacheBase[chave].t < 5*60*1000) return cacheBase[chave];
   const filtra = (c) => AG_TODAS ? c : c.eq('barbearia_id', BARB.id);
-  const [profs, servs, horarios] = await Promise.all([
+  const [profs, servs, horarios, combos] = await Promise.all([
     q(filtra(sb.from('profissionais').select('*')).order('nome')),
     q(filtra(sb.from('servicos').select('*')).eq('ativo', true).order('nome')),
     q(filtra(sb.from('horarios_funcionamento').select('*'))),
+    filtra(sb.from('combos').select('*')).eq('ativo', true).then(r => r.data || []),
   ]);
-  return cacheBase[chave] = { profs, servs, horarios, t: Date.now() };
+  return cacheBase[chave] = { profs, servs, horarios, combos, t: Date.now() };
 }
 // 1.14: a agenda carrega a semana inteira de uma vez; trocar Dia/Lista/Semana ou o dia dentro da mesma semana não busca de novo.
 let agSeq = 0;
@@ -1655,7 +1691,8 @@ function novoAgendamento(profId, hora){
   if (!ativos.length) return aviso(EU.papel === 'barbeiro' ? 'Seu login não está ligado a um profissional. Fale com o dono.' : 'Cadastre um profissional na tela Equipe primeiro.', true);
   const nomeP = (p) => AG_TODAS ? `${p.nome} · ${barbDe(p.barbearia_id)?.nome||''}` : p.nome;
   const servsDe = (pid) => { const p = ativos.find(x => x.id === pid) || ativos[0]; return AG.servs.filter(s => s.barbearia_id === p.barbearia_id); };
-  const opServ = (pid) => servsDe(pid).map(s => `<option value="${s.id}">${esc(s.nome)} · ${s.duracao_min} min · ${reais(s.preco)}</option>`).join('');
+  const opServ = (pid) => servsDe(pid).map((s, i) => `<label class="chkServ"><input type="checkbox" name="serv" value="${s.id}" ${i===0?'checked':''}><span><b>${esc(s.nome)}</b><small>${tempoTxt(s.duracao_min)}</small></span><em>${reais(s.preco)}</em></label>`).join('') || '<p class="mut peq">Cadastre um serviço em Barbearia › Serviços.</p>';
+  const combosDe = (pid) => { const p = ativos.find(x => x.id === pid) || ativos[0]; return (AG.combos||[]).filter(c => c.barbearia_id === p.barbearia_id); };
   const sel = profId || ativos[0].id;
   abrirModal(`<h2>Novo horário</h2>
   <form id="fAg">
@@ -1663,12 +1700,17 @@ function novoAgendamento(profId, hora){
     <datalist id="dlCli"></datalist>
     <label>WhatsApp (com DDD)</label><input name="tel" inputmode="tel" required placeholder="(11) 99999-9999">
     <label>Profissional</label><select name="prof" id="sProf" required>${ativos.map(p => `<option value="${p.id}" ${p.id===sel?'selected':''}>${esc(nomeP(p))}</option>`).join('')}</select>
-    <label>Serviço</label><select name="serv" id="sServ" required>${opServ(sel)}</select>
+    <label>Serviços <span class="mut peq">(pode marcar mais de um)</span></label><div class="chkLista" id="sServ">${opServ(sel)}</div>
+    <div class="pacoteTotal" id="sTotal"></div>
     <div class="grade g2"><div><label>Dia</label><input type="date" name="dia" value="${agDia}" required></div><div><label>Hora</label><input type="time" name="hora" value="${hora||''}" required step="300"></div></div>
     <label>Observação (opcional)</label><input name="obs" maxlength="200">
     <div class="linha" style="margin-top:16px"><button class="btn">Salvar</button><button type="button" class="btn sec" data-fechar>Cancelar</button></div>
   </form>`, (f) => {
-    $('#sProf', f).onchange = (e) => { $('#sServ', f).innerHTML = opServ(e.target.value); };
+    const ids = () => [...f.querySelectorAll('[name=serv]:checked')].map(i => i.value);
+    const total = () => { const pk = pacoteJS(servsDe($('#sProf', f).value), combosDe($('#sProf', f).value), ids());
+      $('#sTotal', f).innerHTML = pk ? `Total: <b>${tempoTxt(pk.dur)}</b> · <b>${reais(pk.preco)}</b>${pk.combo ? ` <span class="selo s-confirmado">Combo ${esc(pk.combo.nome)}</span> <s class="mut">${reais(pk.separado)}</s>` : ''}` : '<span class="mut">Marque pelo menos um serviço.</span>'; };
+    $('#sProf', f).onchange = (e) => { $('#sServ', f).innerHTML = opServ(e.target.value); total(); };
+    $('#sServ', f).addEventListener('change', total); total();
     $('[name=nome]', f).focus();
     // 1.19: clientes salvos aparecem ao digitar o nome; escolheu, o telefone vem junto
     let clis = [];
@@ -1680,15 +1722,16 @@ function novoAgendamento(profId, hora){
       if (c && !$('[name=nome]', f).value.trim()) $('[name=nome]', f).value = c.nome; });
     $('#fAg', f).onsubmit = (ev) => { ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target));
       comBotao(ev.target.querySelector('button'), async () => {
-        const s = AG.servs.find(x => x.id === d.serv); const p = ativos.find(x => x.id === d.prof);
-        if (!s) throw new Error('Cadastre um serviço para essa barbearia.');
+        const p = ativos.find(x => x.id === d.prof);
+        const s = pacoteJS(servsDe(p.id), combosDe(p.id), ids());
+        if (!s) throw new Error('Marque pelo menos um serviço.');
         if (soDigitos(d.tel).length < 10) throw new Error('Informe o WhatsApp com DDD.');
         const mH = minDe(d.hora);
-        const livre = [...Array(Math.ceil(s.duracao_min/30)).keys()].every(i => trabalhaP(p, d.dia, mH + i*30) && !(d.dia === agDia && emBloqueio(p, d.dia, mH + i*30)));
+        const livre = [...Array(Math.ceil(s.dur/30)).keys()].every(i => trabalhaP(p, d.dia, mH + i*30) && !(d.dia === agDia && emBloqueio(p, d.dia, mH + i*30)));
         if (!livre && !confirm('Esse horário está fora do expediente, no almoço, na folga ou bloqueado. Marcar mesmo assim?')) return;
         const ini = new Date(`${d.dia}T${d.hora}:00-03:00`);
-        const fim = new Date(ini.getTime() + s.duracao_min*60000);
-        await q(sb.from('agendamentos').insert({ barbearia_id: p.barbearia_id, profissional_id: p.id, servico_id: s.id, servico_nome: s.nome, preco: s.preco,
+        const fim = new Date(ini.getTime() + s.dur*60000);
+        await q(sb.from('agendamentos').insert({ barbearia_id: p.barbearia_id, profissional_id: p.id, servico_id: s.ids[0], servicos_ids: s.ids, servico_nome: s.nome, preco: s.preco,
           cliente_nome: d.nome.trim(), cliente_telefone: soDigitos(d.tel), inicio: ini.toISOString(), fim: fim.toISOString(), status:'confirmado', origem:'manual', observacao: d.obs || null }));
         aviso('Horário salvo!'); f.remove(); agDia = d.dia; telaAgenda();
       }); };
@@ -1758,29 +1801,75 @@ async function telaResumo(){
 }
 
 // ================== SERVIÇOS ==================
+// 1.22: cada serviço tem tempo e preço próprios; o cliente pode escolher vários (soma tudo) e o dono pode criar combos com preço especial.
+const SUGESTOES_SERV = [['Corte', 30, 40], ['Raspar (máquina)', 15, 30], ['Barba', 20, 30], ['Sobrancelha', 10, 15], ['Pezinho', 10, 10], ['Pigmentação', 30, 40], ['Hidratação', 20, 30], ['Corte infantil', 30, 35]];
 async function telaServicos(){
   cacheBase = {};
-  const servs = await q(sb.from('servicos').select('*').eq('barbearia_id', BARB.id).order('nome'));
+  const [servs, combos] = await Promise.all([
+    q(sb.from('servicos').select('*').eq('barbearia_id', BARB.id).order('nome')),
+    sb.from('combos').select('*').eq('barbearia_id', BARB.id).order('nome').then(r => r.data || []),
+  ]);
   const podeEditar = EU.papel !== 'barbeiro';
+  const ativos = servs.filter(s => s.ativo);
+  const nomesDe = (c) => c.servicos.map(id => servs.find(s => s.id === id)?.nome || '?').join(' + ');
+  const separado = (c) => pacoteJS(servs, [], c.servicos);
   $('#conteudo').innerHTML = `<div class="estreito">
-    ${podeEditar ? '<div class="barraAcao"><span class="mut peq">Toque em um serviço para mudar preço ou duração.</span><button class="btn" id="bNovoServ">+ Novo serviço</button></div>' : ''}
-    <div class="mLista">${servs.map(s => `<button class="mItem ${s.ativo?'':'apagado'}" ${podeEditar ? `data-ed="${s.id}"` : 'disabled'}><span class="mTx"><b>${esc(s.nome)}</b><small>${s.duracao_min} min${s.ativo ? '' : ' · oculto para clientes'}</small></span><span class="mValor">${reais(s.preco)}</span>${podeEditar ? `<span class="mSeta">${SETA}</span>` : ''}</button>`).join('') || '<div class="card vazio">Nenhum serviço ainda.</div>'}</div></div>`;
+    ${podeEditar ? '<div class="barraAcao"><span class="mut peq">Cada serviço tem seu tempo e seu preço. O cliente pode escolher vários juntos e o sistema soma tudo.</span><button class="btn" id="bNovoServ">+ Novo serviço</button></div>' : ''}
+    <div class="mLista">${servs.map(s => `<button class="mItem ${s.ativo?'':'apagado'}" ${podeEditar ? `data-ed="${s.id}"` : 'disabled'}><span class="mTx"><b>${esc(s.nome)}</b><small>${tempoTxt(s.duracao_min)}${s.ativo ? '' : ' · oculto para clientes'}</small></span><span class="mValor">${reais(s.preco)}</span>${podeEditar ? `<span class="mSeta">${SETA}</span>` : ''}</button>`).join('') || '<div class="card vazio">Nenhum serviço ainda.</div>'}</div>
+    <h3 class="tituloSecao">Combos com preço especial</h3>
+    <p class="mut peq" style="margin:0 0 10px">Ex.: Cabelo + Barba + Sobrancelha por um preço menor. Quando o cliente escolher esses serviços juntos, vale o preço do combo.</p>
+    ${podeEditar ? `<button class="btn sec" id="bNovoCombo" style="margin-bottom:10px" ${ativos.length < 2 ? 'disabled title="Cadastre pelo menos 2 serviços"' : ''}>+ Novo combo</button>` : ''}
+    <div class="mLista">${combos.map(c => { const sp = separado(c); return `<button class="mItem ${c.ativo?'':'apagado'}" ${podeEditar ? `data-co="${c.id}"` : 'disabled'}><span class="mTx"><b>${esc(c.nome)}</b><small>${esc(nomesDe(c))} · ${tempoTxt(c.duracao_min || sp?.dur)}${sp && sp.preco > c.preco ? ` · economia de ${reais(sp.preco - c.preco)}` : ''}${c.ativo ? '' : ' · desligado'}</small></span><span class="mValor">${reais(c.preco)}</span>${podeEditar ? `<span class="mSeta">${SETA}</span>` : ''}</button>`; }).join('') || '<div class="card vazio">Nenhum combo ainda. Sem combo, o cliente paga a soma dos serviços.</div>'}</div></div>`;
   const form = (s={ativo:true, duracao_min:30}) => abrirModal(`<h2>${s.id?'Editar':'Novo'} serviço</h2><form id="fS">
+    ${s.id ? '' : `<label>Toque para preencher rápido</label><div class="sugServ">${SUGESTOES_SERV.filter(([n]) => !servs.some(x => x.nome.toLowerCase() === n.toLowerCase())).map(([n, d, pr]) => `<button type="button" class="chip" data-n="${esc(n)}" data-d="${d}" data-p="${pr}">${esc(n)}</button>`).join('')}</div>`}
     <label>Nome</label><input name="nome" value="${esc(s.nome||'')}" required maxlength="60">
     <div class="grade g2"><div><label>Duração (minutos)</label><input name="dur" type="number" min="5" max="480" step="5" value="${s.duracao_min}" required></div>
     <div><label>Preço (R$)</label><input name="preco" type="number" min="0" step="0.01" value="${s.preco??''}" required></div></div>
+    <p class="mut peq">Ex.: quem só raspa a máquina leva menos tempo que um corte: cadastre "Raspar" com 15 min e o preço dele.</p>
     <label><input type="checkbox" name="ativo" ${s.ativo?'checked':''} style="width:auto"> Aparece para os clientes</label>
     <div class="linha" style="margin-top:16px"><button class="btn">Salvar</button><button type="button" class="btn sec" data-fechar>Cancelar</button></div></form>`, (f) => {
+    f.querySelectorAll('.sugServ [data-n]').forEach(b => b.onclick = () => { const fm = $('#fS', f); fm.nome.value = b.dataset.n; fm.dur.value = b.dataset.d; fm.preco.value = b.dataset.p; fm.preco.focus(); fm.preco.select(); });
     $('#fS', f).onsubmit = (ev) => { ev.preventDefault(); const d = new FormData(ev.target);
-      comBotao(ev.target.querySelector('button'), async () => {
+      comBotao(ev.target.querySelector('.btn'), async () => {
         const reg = { nome: d.get('nome').trim(), duracao_min: Number(d.get('dur')), preco: Number(d.get('preco')), ativo: !!d.get('ativo') };
         if (s.id) await q(sb.from('servicos').update(reg).eq('id', s.id));
         else await q(sb.from('servicos').insert({ ...reg, barbearia_id: BARB.id }));
         aviso('Serviço salvo!'); f.remove(); telaServicos();
       }); };
   });
+  const formCombo = (c={ativo:true, servicos:[]}) => abrirModal(`<h2>${c.id?'Editar':'Novo'} combo</h2><form id="fC">
+    <label>Quais serviços entram no combo?</label>
+    <div class="chkLista">${servs.filter(s => s.ativo || c.servicos.includes(s.id)).map(s => `<label class="chkServ"><input type="checkbox" name="sv" value="${s.id}" ${c.servicos.includes(s.id)?'checked':''}><span><b>${esc(s.nome)}</b><small>${tempoTxt(s.duracao_min)}</small></span><em>${reais(s.preco)}</em></label>`).join('')}</div>
+    <div class="pacoteTotal" id="cSoma"></div>
+    <label>Nome do combo</label><input name="nome" value="${esc(c.nome||'')}" required maxlength="60" placeholder="Ex.: Completo">
+    <div class="grade g2"><div><label>Preço do combo (R$)</label><input name="preco" type="number" min="0" step="0.01" value="${c.preco??''}" required></div>
+    <div><label>Tempo total (minutos)</label><input name="dur" type="number" min="5" max="480" step="5" value="${c.duracao_min??''}" placeholder="soma"></div></div>
+    <p class="mut peq">Deixe o tempo vazio para usar a soma dos serviços.</p>
+    <label><input type="checkbox" name="ativo" ${c.ativo?'checked':''} style="width:auto"> Combo ligado</label>
+    <div class="linha" style="margin-top:16px"><button class="btn">Salvar</button>${c.id ? '<button type="button" class="btn verm" id="bApagaCombo">Apagar</button>' : ''}<button type="button" class="btn sec" data-fechar>Cancelar</button></div></form>`, (f) => {
+    const fm = $('#fC', f);
+    const ids = () => [...fm.querySelectorAll('[name=sv]:checked')].map(i => i.value);
+    const soma = () => { const pk = pacoteJS(servs, [], ids());
+      $('#cSoma', f).innerHTML = pk && pk.ids.length > 1 ? `Separado: <b>${tempoTxt(pk.dur)}</b> · <b>${reais(pk.preco)}</b>` : '<span class="mut">Marque 2 ou mais serviços.</span>';
+      if (pk && !fm.nome.value.trim() && !c.id) fm.nome.placeholder = pk.nome; };
+    fm.addEventListener('change', (e) => { if (e.target.name === 'sv') soma(); }); soma();
+    if ($('#bApagaCombo', f)) $('#bApagaCombo', f).onclick = (ev) => { if (!confirm('Apagar este combo? Os horários já marcados continuam iguais.')) return;
+      comBotao(ev.currentTarget, async () => { await q(sb.from('combos').delete().eq('id', c.id)); aviso('Combo apagado.'); f.remove(); telaServicos(); }); };
+    fm.onsubmit = (ev) => { ev.preventDefault();
+      comBotao(fm.querySelector('.btn'), async () => {
+        const sv = ids(); if (sv.length < 2) throw new Error('Marque pelo menos 2 serviços.');
+        const chave = [...sv].sort().join();
+        if (combos.some(k => k.id !== c.id && [...k.servicos].sort().join() === chave)) throw new Error('Já existe um combo com esses mesmos serviços.');
+        const reg = { nome: fm.nome.value.trim(), servicos: sv, preco: Number(fm.preco.value), duracao_min: fm.dur.value ? Number(fm.dur.value) : null, ativo: fm.ativo.checked };
+        if (c.id) await q(sb.from('combos').update(reg).eq('id', c.id));
+        else await q(sb.from('combos').insert({ ...reg, barbearia_id: BARB.id }));
+        aviso('Combo salvo!'); f.remove(); telaServicos();
+      }); };
+  });
   if ($('#bNovoServ')) $('#bNovoServ').onclick = () => form();
+  if ($('#bNovoCombo')) $('#bNovoCombo').onclick = () => formCombo();
   document.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => form(servs.find(s => s.id === b.dataset.ed)));
+  document.querySelectorAll('[data-co]').forEach(b => b.onclick = () => formCombo(combos.find(c => c.id === b.dataset.co)));
 }
 
 // ================== EQUIPE ==================
@@ -2382,7 +2471,7 @@ async function paginaPublica(slug){
   document.body.classList.add('modoCliente');
   if (!B) { $('#raiz').innerHTML = `<div class="centro"><div class="card vazio" style="max-width:380px;font-size:20px">💈<br><br>Esta página não existe ou está fora do ar.</div></div>`; return; }
   let salvo = {}; try { salvo = JSON.parse(localStorage.getItem('cliDados') || '{}') || {}; } catch(_){}
-  const est = { passo:'servico', serv:null, prof:null, dia:null, hora:null, nome: salvo.nome || '', tel: salvo.tel || '', maisDias:false };
+  const est = { passo:'servico', servs:[], prof:null, dia:null, hora:null, nome: salvo.nome || '', tel: salvo.tel || '', maisDias:false };
   const diasAbertos = new Set(B.horarios.map(h => h.dia));
   const fechados = new Set(B.fechados || []);
   const todosDias = Array.from({length:30}, (_, i) => somaDias(hojeISO(), i)).filter(d => diasAbertos.has(diaSemana(d)) && !fechados.has(d));
@@ -2410,11 +2499,30 @@ async function paginaPublica(slug){
   }
   async function desenhar(){
     const f = $('#fluxo');
-    const s = B.servicos.find(x => x.id === est.serv);
+    const s = pacoteJS(B.servicos, B.combos, est.servs);
     const p = B.profissionais.find(x => x.id === est.prof);
     if (est.passo === 'servico') {
-      f.innerHTML = topo('O que você quer fazer?') + (B.servicos.map(x => `<button class="cliBotao" data-s="${x.id}"><span>${esc(x.nome)}</span><b>${reais(x.preco)}</b></button>`).join('') || '<p class="cliTexto">Nenhum serviço disponível no momento.</p>');
-      f.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { est.serv = b.dataset.s; est.hora = null; ir(ordem[ordem.indexOf('servico') + 1]); });
+      // 1.22: o cliente pode marcar um ou mais serviços; embaixo aparece o total (tempo e preço) e o botão Continuar.
+      const combos = (B.combos || []);
+      const proximo = () => { est.hora = null; ir(ordem[ordem.indexOf('servico') + 1]); };
+      const pintar = () => {
+        const pk = pacoteJS(B.servicos, B.combos, est.servs);
+        f.querySelectorAll('[data-s]').forEach(b => { const on = est.servs.includes(b.dataset.s); b.classList.toggle('marcado', on); b.setAttribute('aria-pressed', on); });
+        $('#cliTotal').innerHTML = pk ? `<div class="cliTotalTx"><small>${est.servs.length > 1 ? 'Você escolheu ' + est.servs.length + ' serviços' : 'Você escolheu'}</small><b>${esc(pk.combo ? pk.combo.nome : pk.nome)}</b>
+            <span>${tempoTxt(pk.dur)} · ${pk.combo && pk.separado > pk.preco ? `<s>${reais(pk.separado)}</s> ` : ''}<b class="cliPreco">${reais(pk.preco)}</b></span></div>
+            <button class="cliBotao destaque cliCentro" id="bServOk"><span>Continuar ▶</span></button>`
+          : '<p class="cliTexto cliDica">Toque no que você quer. Pode escolher mais de um.</p>';
+        if ($('#bServOk')) $('#bServOk').onclick = proximo;
+      };
+      f.innerHTML = topo('O que você quer fazer?') +
+        (combos.length ? `<h3 class="cliGrupo">Combos com desconto</h3>` + combos.map(c => { const sp = pacoteJS(B.servicos, [], c.servicos);
+          return `<button class="cliBotao cliCombo" data-c="${c.id}"><span>${esc(c.nome)}<small>${esc(sp ? sp.nome : '')} · ${tempoTxt(c.duracao_min || sp?.dur)}</small></span><b>${sp && sp.preco > c.preco ? `<s>${reais(sp.preco)}</s>` : ''}${reais(c.preco)}</b></button>`; }).join('')
+          + `<h3 class="cliGrupo">Ou escolha os serviços</h3>` : '') +
+        (B.servicos.map(x => `<button class="cliBotao cliServ" data-s="${x.id}" aria-pressed="false"><i class="cliMarca"></i><span>${esc(x.nome)}<small>${tempoTxt(x.duracao_min)}</small></span><b>${reais(x.preco)}</b></button>`).join('') || '<p class="cliTexto">Nenhum serviço disponível no momento.</p>') +
+        '<div id="cliTotal" class="cliTotal"></div>';
+      f.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const id = b.dataset.s; est.servs = est.servs.includes(id) ? est.servs.filter(x => x !== id) : [...est.servs, id]; pintar(); });
+      f.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const c = combos.find(x => x.id === b.dataset.c); est.servs = [...c.servicos]; proximo(); });
+      pintar();
     }
     if (est.passo === 'prof') {
       f.innerHTML = topo('Com quem você quer ser atendido?') +
@@ -2432,7 +2540,7 @@ async function paginaPublica(slug){
     if (est.passo === 'hora') {
       f.innerHTML = topo(`Qual horário?`) + `<p class="cliTexto">${nomeDia(est.dia)}, ${dataBR(est.dia).slice(0,5)}</p><div id="horas"><div class="giro" style="margin:24px auto"></div></div>`;
       try {
-        const hs = (await q(sb.rpc('horarios_livres', { p_slug: slug, p_data: est.dia, p_servico: est.serv, p_prof: est.prof }))).map(h => h.hora);
+        const hs = (await q(sb.rpc('horarios_livres', { p_slug: slug, p_data: est.dia, p_servicos: est.servs, p_prof: est.prof }))).map(h => h.hora);
         if (est.passo !== 'hora') return;
         const grupos = [['Manhã', hs.filter(h => h < '12:00')], ['Tarde', hs.filter(h => h >= '12:00' && h < '18:00')], ['Noite', hs.filter(h => h >= '18:00')]].filter(g => g[1].length);
         $('#horas').innerHTML = hs.length ? grupos.map(([n, l]) => `<h3 class="cliGrupo">${n}</h3><div class="cliHoras">${l.map(h => `<button class="cliHora" data-h="${h}">${h}</button>`).join('')}</div>`).join('')
@@ -2459,7 +2567,8 @@ async function paginaPublica(slug){
     }
     if (est.passo === 'conferir') {
       f.innerHTML = topo('Confira e confirme') + `<div class="cliResumo">
-        <div><small>Serviço</small><b>${esc(s.nome)} · ${reais(s.preco)}</b></div>
+        <div><small>${s.ids.length > 1 ? 'Serviços' : 'Serviço'}</small><b>${esc(s.nome)}</b></div>
+        <div><small>Tempo e valor</small><b>${tempoTxt(s.dur)} · ${reais(s.preco)}</b></div>
         <div><small>Dia</small><b>${nomeDia(est.dia)}, ${dataBR(est.dia).slice(0,5)}</b></div>
         <div><small>Horário</small><b>${est.hora}</b></div>
         ${variosProf ? `<div><small>Com</small><b>${p ? esc(p.nome) : 'Tanto faz'}</b></div>` : ''}
@@ -2470,7 +2579,7 @@ async function paginaPublica(slug){
         try {
           const r = est.troca
             ? await q(sb.rpc('remarcar_horario', { p_token: tokenCli, p_prof: est.prof, p_data: est.dia, p_hora: est.hora }))
-            : await q(sb.rpc('marcar_horario', { p_slug: slug, p_servico: est.serv, p_prof: est.prof, p_data: est.dia, p_hora: est.hora, p_nome: est.nome, p_telefone: est.tel }));
+            : await q(sb.rpc('marcar_horario', { p_slug: slug, p_servicos: est.servs, p_prof: est.prof, p_data: est.dia, p_hora: est.hora, p_nome: est.nome, p_telefone: est.tel }));
           if (!est.troca) { try { localStorage.setItem('cliDados', JSON.stringify({ nome: est.nome, tel: est.tel })); } catch(_){} }
           if (!est.troca && est.promo && r && r.token) sb.rpc('aceitar_promocoes', { p_token: r.token, p_aceita: true }).then(({error}) => { if (error) console.warn('promo', error); });
           sucesso(r);
@@ -2516,8 +2625,9 @@ async function paginaPublica(slug){
       <p class="cliTexto" style="text-align:center">Está tudo certo? Não precisa fazer nada.</p>`;
     $('#bTrocar').onclick = () => {
       est.troca = true; est.nome = M.cliente_nome; est.prof = null; est.hora = null; est.dia = null;
-      if (!B.servicos.some(x => x.id === M.servico_id)) { f.innerHTML = `<h2 class="cliPergunta">Para trocar este horário, fale com a barbearia.</h2>${resumo}${zap(`Olá! Sou ${M.cliente_nome} e quero trocar meu horário de ${quando}.`)}`; return; }
-      est.serv = M.servico_id;
+      const idsM = M.servicos_ids || [M.servico_id];
+      if (!pacoteJS(B.servicos, B.combos, idsM)) { f.innerHTML = `<h2 class="cliPergunta">Para trocar este horário, fale com a barbearia.</h2>${resumo}${zap(`Olá! Sou ${M.cliente_nome} e quero trocar meu horário de ${quando}.`)}`; return; }
+      est.servs = idsM;
       ordem = [...(variosProf ? ['prof'] : []), 'dia', 'hora', 'conferir'];
       ir(ordem[0]);
     };
