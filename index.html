@@ -303,6 +303,51 @@ body:not(.modoCliente) .tabela th{color:var(--txt2);text-transform:none;letter-s
 .pontoAviso{width:8px;height:8px;border-radius:50%;background:var(--ouro);flex-shrink:0}
 .agAviso span:nth-child(2){flex:1}
 .agAviso.push{border-color:var(--linha);background:var(--bg2)}
+.vd{max-width:1080px;margin:0 auto;padding:0 20px 40px;font-size:16px;line-height:1.5}
+.vdTopo{display:flex;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--linha)}
+.vdTopo .logo{font-size:19px;margin:0;flex:1}
+.vdHero{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center;padding:44px 0 36px}
+.vdHero h1{font-size:40px;line-height:1.12;margin:0 0 14px;letter-spacing:-.5px}
+.vdHero p.sub{font-size:18px;color:var(--txt2);margin:0 0 22px}
+.vdHero img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;border-radius:14px;border:1px solid var(--linha)}
+.vdCtas{display:flex;gap:10px;flex-wrap:wrap}
+.vdCtas .btn{padding:14px 20px;font-size:16px}
+.vdNota{font-size:13px;color:var(--txt2);margin-top:10px}
+.vd section{padding:34px 0;border-top:1px solid var(--linha)}
+.vd h2{font-size:28px;margin:0 0 6px;letter-spacing:-.3px}
+.vd .mutG{color:var(--txt2);margin:0 0 22px}
+.vdGrade{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.vdItem{background:var(--card);border:1px solid var(--linha);border-radius:12px;padding:18px}
+.vdItem .ic{color:var(--ouro);margin-bottom:8px}
+.vdItem h3{margin:0 0 4px;font-size:17px}
+.vdItem p{margin:0;color:var(--txt2);font-size:15px}
+.vdCalc{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.vdCalc .campos{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.vdCalc label{font-size:13px;margin-top:8px}
+.vdRes{background:var(--card);border:1px solid var(--linha);border-radius:12px;padding:20px}
+.vdRes .lin{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--linha)}
+.vdRes .lin:last-of-type{border-bottom:0}
+.vdRes .lin b{font-size:18px;white-space:nowrap}
+.vdRes .destaque b{color:var(--ouro2);font-size:24px}
+.vdRes .alerta{margin-top:12px;padding:12px;border-radius:10px;background:#2a1a14;border:1px solid #5a2c2c;font-size:14px}
+.vdPreco{max-width:440px;background:var(--card);border:1px solid var(--ouro);border-radius:14px;padding:26px}
+.vdPreco .valor{font-size:44px;font-weight:700;margin:6px 0}
+.vdPreco .valor small{font-size:16px;color:var(--txt2);font-weight:400}
+.vdPreco ul{padding-left:20px;margin:14px 0 20px;color:var(--txt2)}
+.vdPassos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:p}
+.vdPassos div{counter-increment:p;padding:16px;border:1px solid var(--linha);border-radius:12px}
+.vdPassos div::before{content:counter(p);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ouro);color:#1a1206;font-weight:700;margin-bottom:8px}
+.vdFaq details{border-bottom:1px solid var(--linha);padding:12px 0}
+.vdFaq summary{cursor:pointer;font-weight:600}
+.vdFaq p{color:var(--txt2);margin:8px 0 0}
+.vdRodape{padding:24px 0;color:var(--txt2);font-size:13px;border-top:1px solid var(--linha);display:flex;gap:14px;flex-wrap:wrap}
+@media (max-width:800px){
+  .vdHero{grid-template-columns:1fr;padding:26px 0}
+  .vdHero h1{font-size:30px}
+  .vdHero img{aspect-ratio:16/10;order:-1}
+  .vdGrade,.vdPassos,.vdCalc{grid-template-columns:1fr}
+  .vdTopo .btn.sec{display:none}
+}
 .cxAvisos{margin-top:20px;padding-top:16px;border-top:1px solid var(--linha)}
 .cxAvisos h3{margin:0 0 6px;font-size:16px}
 .cxAvisos .opc{display:flex;gap:10px;align-items:center;margin:8px 0;font-size:14px}
@@ -359,7 +404,7 @@ body:not(.modoCliente) .barra{background:#100e0d} body:not(.modoCliente) .barra 
 
 <script>
 // ================== CONFIGURAÇÃO ==================
-const VERSAO = '1.10';
+const VERSAO = '1.11';
 const SUPABASE_URL = 'https://fpuwocbfybenpfctsblb.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_uda-g2RRbWfzwEEnjP6BHQ_zQK0X0LY'; // chave pública (pode ficar no site)
 const DOMINIO = 'usuarios.agenda-barbearia.app'; // login por usuário vira e-mail interno
@@ -499,6 +544,7 @@ let telaAtual = 'agenda';
 (async function iniciar(){
   try {
     if (slugPublico) return await paginaPublica(slugPublico);
+    if (params.get('p') === 'vendas') return await paginaVendas();
     const { data: { session } } = await sb.auth.getSession();
     if (session) await entrar(); else await telaLogin();
   } catch(e){ console.error(e); aviso(erroAmigavel(e), true); await telaLogin(); }
@@ -544,7 +590,7 @@ async function telaLogin(){
       <label>Senha</label><input name="senha" type="password" autocomplete="${temAdmin?'current-password':'new-password'}" required minlength="${temAdmin?6:8}">
       <button class="btn" style="width:100%;margin-top:18px">${temAdmin ? 'Entrar' : 'Criar administrador e entrar'}</button>
     </form>
-    <p class="legal">Versão ${VERSAO} · <a href="#" onclick="abrirPrivacidade();return false">Privacidade e termos</a></p>
+    <p class="legal"><a href="?p=vendas">Conheça o sistema e teste grátis</a><br>Versão ${VERSAO} · <a href="#" onclick="abrirPrivacidade();return false">Privacidade e termos</a></p>
   </div></div></div>`;
   montarVitrine();
   $('#fLogin').onsubmit = (ev) => {
@@ -1457,10 +1503,13 @@ async function admSistema(){
       <label>E-mail de contato</label><input name="email" type="email" value="${esc(c.email||'')}" maxlength="100">
       <label>WhatsApp de vendas e suporte</label><input name="whatsapp" inputmode="tel" value="${esc(foneBR(c.whatsapp||''))}">
       <label>Mensalidade anunciada (R$)</label><input name="preco_mensal" type="number" min="0" step="1" value="${c.preco_mensal ?? 49}">
-      <button class="btn" style="margin-top:14px">Salvar</button></form></div>
+      <button class="btn" style="margin-top:14px">Salvar</button></form>
+      <h3 style="margin-top:22px">Página de vendas</h3><p class="mut peq" style="margin-top:0">Mande para barbearias interessadas. Tem a calculadora grátis do preço do corte e o botão de WhatsApp acima.</p>
+      <div class="linha"><input readonly id="lnkVendas" value="${location.origin}${location.pathname}?p=vendas" style="flex:1;min-width:0"><button type="button" class="btn sec peq" id="bCopVendas">Copiar</button><a class="btn sec peq" href="?p=vendas" target="_blank">Abrir</a></div></div>
     <div class="card"><h3>Quem aceitou o termo</h3>
       ${aceites.length ? aceites.map(a => `<div class="linha entre" style="padding:8px 0;border-bottom:1px solid var(--linha)"><div><b>${esc(a.perfis?.nome||'')}</b> <span class="mut peq">(${esc(a.perfis?.usuario||'')})</span><div class="mut peq">${esc(a.barbearias?.nome||'')}</div></div><span class="mut peq">versão ${esc(a.versao)} · ${new Date(a.aceito_em).toLocaleString('pt-BR',{timeZone:TZ,dateStyle:'short',timeStyle:'short'})}</span></div>`).join('') : '<p class="mut">Nenhum aceite ainda. O dono aceita no primeiro acesso.</p>'}
       <button class="btn sec peq" id="bVerTermo" style="margin-top:12px">Ver o termo</button></div></div>`;
+  $('#bCopVendas').onclick = () => { navigator.clipboard?.writeText($('#lnkVendas').value).then(() => aviso('Link copiado!'), () => { $('#lnkVendas').select(); }); };
   $('#bVerTermo').onclick = () => abrirModal(`<h2>Termo de uso</h2>${textoTermo(c)}<button class="btn" data-fechar style="width:100%;margin-top:10px">Fechar</button>`);
   $('#fCfg').onsubmit = (ev) => { ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target));
     comBotao(ev.target.querySelector('button'), async () => {
@@ -1477,6 +1526,95 @@ async function admVersoes(){
     $('#fV', f).onsubmit = (ev) => { ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target));
       comBotao(ev.target.querySelector('button'), async () => { await q(sb.from('versoes').insert(d)); f.remove(); aviso('Versão registrada!'); admVersoes(); }); };
   });
+}
+
+// ================== PÁGINA DE VENDAS (1.11) ==================
+// Página para mandar a barbearias interessadas: benefícios, calculadora grátis do preço do corte e WhatsApp de vendas.
+async function paginaVendas(){
+  document.title = 'Agenda Barbearia · Agenda online para barbearias';
+  const c = await carregarCfg();
+  const preco = Number(c.preco_mensal || 49);
+  const zap = c.whatsapp ? linkZap(c.whatsapp, 'Olá! Vi a página da Agenda Barbearia e quero testar grátis por 30 dias.') : null;
+  const cta = (txt, cls = 'btn') => zap ? `<a class="${cls}" href="${zap}" target="_blank" rel="noopener">${txt}</a>` : `<a class="${cls}" href="./">${txt}</a>`;
+  const itens = [
+    [ICONE('<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/>'), 'Cliente marca sozinho, 24h', 'Um link na bio do Instagram e no WhatsApp. O cliente escolhe serviço, dia e horário em poucos toques.'],
+    [ICONE('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'), 'Aviso no celular', 'Marcou, trocou ou desistiu: você fica sabendo na hora. No fim do dia chega o resumo com o que você faturou.'],
+    [ICONE('<path d="M21 12a9 9 0 1 1-3.5-7.1L21 3v6h-6"/>'), 'Menos faltas', 'Confirmação pelo WhatsApp com a mensagem pronta. O cliente cancela ou troca pelo link e o horário volta a ficar livre.'],
+    [ICONE('<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'), 'Preço certo do corte', 'Coloque aluguel, luz e comissão. O sistema mostra quanto custa cada corte e o preço mínimo para ter lucro.'],
+    [ICONE('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'), 'Resumo do mês', 'Faturamento, faltas, horários mais vazios e clientes que sumiram, sem planilha.'],
+    [ICONE('<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a5 5 0 0 0-4-4.9"/>'), 'Equipe organizada', 'Cada barbeiro com seu login, sua agenda, folgas e horário de almoço. O dono vê tudo.'],
+  ];
+  $('#raiz').innerHTML = `<div class="vd">
+    <header class="vdTopo"><div class="logo">Agenda<span>Barbearia</span></div><a class="btn sec peq" href="./">Entrar</a>${cta('Testar grátis', 'btn peq')}</header>
+    <div class="vdHero"><div>
+      <h1>Agenda cheia sem parar o corte para responder mensagem</h1>
+      <p class="sub">Seus clientes marcam sozinhos pelo celular. Você recebe o aviso, confirma com um toque e sabe quanto faturou no fim do dia.</p>
+      <div class="vdCtas">${cta('Testar grátis por 30 dias')}<a class="btn sec" href="#calc">Calcular o preço do meu corte</a></div>
+      <div class="vdNota">Sem cartão, sem fidelidade. Funciona no celular e no computador.</div>
+    </div><img src="img/barba.jpg" alt="Barbeiro atendendo cliente" fetchpriority="high"></div>
+
+    <section><h2>Tudo que a barbearia precisa, sem complicação</h2><p class="mutG">Feito para quem passa o dia na cadeira, não no computador.</p>
+      <div class="vdGrade">${itens.map(([i, t, d]) => `<div class="vdItem"><div class="ic">${i}</div><h3>${t}</h3><p>${d}</p></div>`).join('')}</div></section>
+
+    <section id="calc"><h2>Calculadora grátis: quanto custa o seu corte?</h2><p class="mutG">Preencha com os números da sua barbearia. Nada é salvo, a conta é feita aqui no seu celular.</p>
+      <div class="vdCalc"><div class="campos">
+        <div style="grid-column:1/-1"><label>Gastos fixos do mês (aluguel, luz, água, internet, contador…)</label><input class="vc" id="vFixos" type="number" inputmode="decimal" value="3000" min="0"></div>
+        <div><label>Cadeiras</label><input class="vc" id="vCad" type="number" value="2" min="1"></div>
+        <div><label>Dias abertos por semana</label><input class="vc" id="vDias" type="number" value="6" min="1" max="7"></div>
+        <div><label>Horas abertas por dia</label><input class="vc" id="vHoras" type="number" value="9" min="1" max="24"></div>
+        <div><label>Duração do corte (min)</label><input class="vc" id="vDur" type="number" value="30" min="5"></div>
+        <div><label>Preço que você cobra (R$)</label><input class="vc" id="vPreco" type="number" inputmode="decimal" value="35" min="0"></div>
+        <div><label>Produto por corte (R$)</label><input class="vc" id="vMat" type="number" inputmode="decimal" value="2" min="0"></div>
+        <div><label>Comissão do barbeiro (%)</label><input class="vc" id="vCom" type="number" value="40" min="0" max="90"></div>
+        <div><label>Taxa da maquininha (%)</label><input class="vc" id="vMaq" type="number" value="3" min="0" max="20"></div>
+        <div><label>Faltas por semana</label><input class="vc" id="vFal" type="number" value="4" min="0"></div>
+        <div><label>Cadeira ocupada (%)</label><input class="vc" id="vOcu" type="number" value="60" min="5" max="100"></div>
+      </div><div class="vdRes" id="vRes"></div></div></section>
+
+    <section><h2>Como começar</h2><p class="mutG">Em poucos minutos a sua barbearia está recebendo marcações.</p>
+      <div class="vdPassos"><div><b>Chame no WhatsApp</b><p class="mut" style="margin:4px 0 0">A gente cria o seu acesso e cadastra serviços, preços e equipe com você.</p></div>
+        <div><b>Divulgue o seu link</b><p class="mut" style="margin:4px 0 0">Coloque na bio do Instagram, no WhatsApp e imprima o QR Code para o balcão.</p></div>
+        <div><b>Receba as marcações</b><p class="mut" style="margin:4px 0 0">O aviso chega no celular e a agenda se organiza sozinha.</p></div></div></section>
+
+    <section><h2>Preço simples</h2><p class="mutG">Um valor por barbearia, com tudo incluído.</p>
+      <div class="vdPreco"><div class="mut">Plano completo</div><div class="valor">${reais(preco)}<small> /mês</small></div>
+        <div class="mut peq">30 dias grátis para testar. Cancele quando quiser.</div>
+        <ul><li>Página de marcação com o nome da sua barbearia</li><li>Agenda da equipe, folgas e almoço</li><li>Avisos no celular e resumo do dia</li><li>Confirmação pelo WhatsApp</li><li>Custos, preço certo e resumo do mês</li></ul>
+        ${cta('Quero testar grátis')}</div></section>
+
+    <section class="vdFaq"><h2>Dúvidas comuns</h2>
+      <details><summary>Precisa instalar alguma coisa?</summary><p>Não. Funciona pelo navegador. Se quiser, dá para colocar o ícone na tela de início do celular, como um aplicativo.</p></details>
+      <details><summary>Meu cliente precisa baixar aplicativo ou criar conta?</summary><p>Não. Ele abre o link, escolhe o horário e coloca nome e telefone. Pronto.</p></details>
+      <details><summary>Funciona no iPhone?</summary><p>Sim. Para receber os avisos no iPhone, coloque o app na tela de início (Compartilhar → Adicionar à Tela de Início).</p></details>
+      <details><summary>Tem fidelidade ou multa?</summary><p>Não. Você paga mês a mês e pode cancelar quando quiser.</p></details>
+      <details><summary>E os dados dos meus clientes?</summary><p>Ficam guardados em servidor no Brasil, só a sua barbearia vê, e nada é vendido ou usado para propaganda. Veja a <a href="#" onclick="abrirPrivacidade();return false">política de privacidade</a>.</p></details>
+    </section>
+    <footer class="vdRodape"><span>Agenda Barbearia${c.responsavel ? ' · ' + esc(c.responsavel) : ''}${c.documento ? ' · ' + esc(c.documento) : ''}</span><a href="#" onclick="abrirPrivacidade();return false">Privacidade e termos</a><a href="./">Entrar</a></footer>
+  </div>`;
+  const calc = () => {
+    const v = (id) => Math.max(0, Number($('#' + id).value) || 0);
+    const minMes = v('vHoras') * 60 * v('vDias') * 52 / 12;
+    const ocup = Math.min(1, Math.max(.05, v('vOcu') / 100));
+    const capCortes = v('vDur') ? (minMes * Math.max(1, v('vCad')) * ocup) / v('vDur') : 0;
+    const fixoCorte = capCortes ? v('vFixos') / capCortes : 0;
+    const taxas = (v('vCom') + v('vMaq')) / 100;
+    const custo = fixoCorte + v('vMat') + v('vPreco') * taxas;
+    const lucro = v('vPreco') - custo;
+    const den = 1 - taxas - 0.06 - 0.20; // 6% de imposto (MEI/Simples aproximado) e 20% de lucro
+    const sugerido = den > 0 ? (fixoCorte + v('vMat')) / den : 0;
+    const contrib = v('vPreco') * (1 - taxas) - v('vMat');
+    const equil = contrib > 0 ? Math.ceil(v('vFixos') / contrib) : 0;
+    const perdaFaltas = v('vFal') * v('vPreco') * 52 / 12;
+    $('#vRes').innerHTML = `
+      <div class="lin"><span>Custo de cada corte<br><small class="mut">aluguel e contas rateados + produto + comissão + maquininha</small></span><b>${reais(custo)}</b></div>
+      <div class="lin"><span>Sobra por corte</span><b style="color:${lucro >= 0 ? 'var(--verde)' : 'var(--vermelho)'}">${reais(lucro)}</b></div>
+      <div class="lin destaque"><span>Preço mínimo sugerido<br><small class="mut">com 6% de imposto e 20% de lucro</small></span><b>${sugerido ? reais(Math.ceil(sugerido)) : '—'}</b></div>
+      <div class="lin"><span>Cortes no mês para pagar as contas</span><b>${equil || '—'}</b></div>
+      ${perdaFaltas > 0 ? `<div class="alerta">Com ${v('vFal')} falta${v('vFal') > 1 ? 's' : ''} por semana você deixa de ganhar cerca de <b>${reais(perdaFaltas)}</b> por mês. Confirmação pelo WhatsApp e o cliente trocando o horário sozinho ajudam a recuperar parte disso.</div>` : ''}
+      <div style="margin-top:14px">${cta('Quero isso na minha barbearia', 'btn')}</div>`;
+  };
+  document.querySelectorAll('.vc').forEach(i => i.oninput = calc);
+  calc();
 }
 
 // ================== PÁGINA PÚBLICA (cliente marca horário) ==================
