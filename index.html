@@ -401,6 +401,12 @@ body:not(.modoCliente) .barra{background:#100e0d} body:not(.modoCliente) .barra 
   .agBarra{gap:8px} .agBarra .seg{width:100%} .seg button{flex:1}
   .agAcoes{width:100%} .agAcoes select{flex:1 1 100%} .agAcoes #bNovo{flex:1}
 }
+/* 1.13 reportar problema */
+.btnRep{display:inline-flex;align-items:center;gap:6px}
+.s-aberto{background:#4a3c17;color:#f2cf7a} .s-resolvido{background:#163d2b;color:#7fdcab}
+.rep{padding:12px 0;border-bottom:1px solid var(--linha)} .rep:last-child{border-bottom:0}
+.rep .txt{white-space:pre-wrap;margin:6px 0} .rep .resp{background:var(--bg2);border-left:3px solid var(--ouro);padding:8px 10px;border-radius:6px;white-space:pre-wrap;margin-top:6px}
+@media(max-width:820px){.btnRep span{display:none} .btnRep{padding-left:10px;padding-right:10px}}
 </style>
 </head>
 <body>
@@ -410,7 +416,7 @@ body:not(.modoCliente) .barra{background:#100e0d} body:not(.modoCliente) .barra 
 
 <script>
 // ================== CONFIGURAÇÃO ==================
-const VERSAO = '1.12';
+const VERSAO = '1.13';
 const SUPABASE_URL = 'https://fpuwocbfybenpfctsblb.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_uda-g2RRbWfzwEEnjP6BHQ_zQK0X0LY'; // chave pública (pode ficar no site)
 const DOMINIO = 'usuarios.agenda-barbearia.app'; // login por usuário vira e-mail interno
@@ -649,12 +655,13 @@ function montarApp(){
       <div class="rodape">
         <div><b>${esc(EU.nome)}</b> · ${EU.papel === 'admin' ? 'Administrador' : EU.papel === 'dono' ? 'Dono' : 'Barbeiro'}</div>
         <div style="margin:8px 0"><a href="#" id="lnkConta">Minha conta</a> · <a href="#" id="lnkSair">Sair</a></div>
+        <div style="margin:0 0 8px"><a href="#" id="lnkReportar">Reportar problema</a></div>
         <div>Versão ${VERSAO} · <a href="#" onclick="abrirPrivacidade();return false">Privacidade</a></div>
       </div>
     </nav>
     <main>
       <div id="topo">
-        <div style="display:flex;gap:10px;align-items:center;flex:1;min-width:0"><div style="flex:1"><h2 id="titulo" style="margin:0"></h2><div class="mut peq" id="subtitulo"></div></div><button class="btn sec peq" id="btnSairTopo">Sair</button></div>
+        <div style="display:flex;gap:10px;align-items:center;flex:1;min-width:0"><div style="flex:1"><h2 id="titulo" style="margin:0"></h2><div class="mut peq" id="subtitulo"></div></div><button class="btn sec peq btnRep" id="btnReportar" title="Reportar problema">${ICONE('<path d="M4 21V4h11l-1 4h6v9H9l1-4H4"/>')}<span>Reportar</span></button><button class="btn sec peq" id="btnSairTopo">Sair</button></div>
         <div class="linha" id="topoDir"></div>
       </div>
       <div id="conteudo"></div>
@@ -667,6 +674,8 @@ function montarApp(){
   $('#lnkConta').onclick = (e) => { e.preventDefault(); minhaConta(); };
   $('#btnMais').onclick = minhaConta;
   $('#btnSairTopo').onclick = () => { if (confirm('Sair do sistema?')) sair(); };
+  $('#btnReportar').onclick = reportarProblema;
+  $('#lnkReportar').onclick = (e) => { e.preventDefault(); reportarProblema(); };
   irPara(telaAtual);
 }
 function seletorBarbearia(){
@@ -678,7 +687,7 @@ function irPara(tela){
   telaAtual = tela;
   document.querySelectorAll('[data-tela]').forEach(b => b.classList.toggle('ativo', b.dataset.tela === tela));
   $('#titulo').textContent = TELAS[tela].nome;
-  $('#subtitulo').textContent = tela === 'admin' ? 'Barbearias, usuários e versões' : (tela === 'agenda' && AG_TODAS ? 'Todas as barbearias' : (BARB ? BARB.nome : ''));
+  $('#subtitulo').textContent = tela === 'admin' ? 'Barbearias, usuários, reportes e versões' : (tela === 'agenda' && AG_TODAS ? 'Todas as barbearias' : (BARB ? BARB.nome : ''));
   $('#topoDir').innerHTML = tela === 'admin' ? '' : seletorBarbearia();
   const sel = $('#selBarb');
   if (sel) sel.onchange = () => { AG_TODAS = sel.value === 'todas'; if (!AG_TODAS) { BARB = BARBS_ADMIN.find(b => b.id === sel.value); localStorage.setItem('barbAdmin', BARB.id); } agProf = ''; irPara(telaAtual); };
@@ -697,8 +706,10 @@ function minhaConta(){
     <label>Repita a nova senha</label><input type="password" name="s2" minlength="8" required autocomplete="new-password">
     <div class="linha" style="margin-top:16px"><button class="btn">Trocar senha</button><button type="button" class="btn sec" data-fechar>Fechar</button>
     <button type="button" class="btn verm" id="bSair" style="margin-left:auto">Sair</button></div></form>
+    <button type="button" class="btn sec" id="bRepConta" style="width:100%;margin-top:12px">Reportar um problema</button>
     <div id="cxAvisos" class="cxAvisos"><div class="mut peq">Carregando avisos…</div></div>`, (f) => {
     $('#bSair', f).onclick = () => { f.remove(); sair(); };
+    $('#bRepConta', f).onclick = () => { f.remove(); reportarProblema(); };
     montarAvisos($('#cxAvisos', f));
     $('#fSenha', f).onsubmit = (ev) => { ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target));
       comBotao(ev.target.querySelector('button'), async () => {
@@ -1438,13 +1449,82 @@ async function telaConfig(){
     }); };
 }
 
+// ================== REPORTAR PROBLEMA (1.13) ==================
+// Qualquer usuário logado manda um relato. Vai para a tabela reportes (cada um vê os seus; admin vê todos).
+const ERROS_RECENTES = [];
+const guardarErro = (m) => { ERROS_RECENTES.push({ m: String(m).slice(0, 300), em: new Date().toISOString(), tela: typeof telaAtual !== 'undefined' ? telaAtual : '' }); if (ERROS_RECENTES.length > 5) ERROS_RECENTES.shift(); };
+addEventListener('error', (e) => guardarErro(e.message || e.error));
+addEventListener('unhandledrejection', (e) => guardarErro(e.reason?.message || e.reason));
+const NOMES_TELA = (t) => TELAS[t]?.nome || t || '-';
+const quandoBR = (ts) => new Date(ts).toLocaleString('pt-BR',{timeZone:TZ,dateStyle:'short',timeStyle:'short'});
+function descreverAparelho(){
+  const ua = navigator.userAgent;
+  const so = /Android/i.test(ua) ? 'Android' : /iPhone|iPad|iPod/i.test(ua) ? 'iPhone/iPad' : /Windows/i.test(ua) ? 'Windows' : /Mac OS/i.test(ua) ? 'Mac' : /Linux/i.test(ua) ? 'Linux' : 'Outro';
+  const nav = /Edg\//.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Outro';
+  return `${so} · ${nav} · tela ${innerWidth}x${innerHeight}${EH_APP ? ' · app instalado' : ''} | ${ua}`.slice(0, 500);
+}
+function reportarProblema(){
+  const tela = telaAtual;
+  abrirModal(`<h2>Reportar problema</h2>
+    <p class="mut peq" style="margin-top:0">Conte o que aconteceu ou o que você queria que fosse diferente. A equipe lê e responde aqui mesmo.</p>
+    <form id="fRep"><label>O que aconteceu?</label>
+    <textarea name="texto" rows="5" required minlength="3" maxlength="2000" placeholder="Ex.: Na agenda, cliquei em Novo horário e a tela ficou carregando."></textarea>
+    <p class="mut peq">Vai junto: tela <b>${esc(NOMES_TELA(tela))}</b>${BARB ? ` · ${esc(BARB.nome)}` : ''} · versão ${VERSAO} · seu aparelho.</p>
+    <div class="linha" style="margin-top:12px"><button class="btn">Enviar</button><button type="button" class="btn sec" data-fechar>Fechar</button></div></form>
+    <h3 style="margin-top:22px">Meus reportes</h3><div id="cxMeusRep"><div class="mut peq">Carregando…</div></div>`, (f) => {
+    const listar = async () => {
+      try {
+        const rs = await q(sb.from('reportes').select('*').eq('perfil_id', EU.id).order('criado_em', {ascending:false}).limit(20));
+        $('#cxMeusRep', f).innerHTML = rs.length ? rs.map(r => cardReporte(r)).join('') : '<p class="mut peq">Você ainda não mandou nenhum.</p>';
+      } catch(e) { $('#cxMeusRep', f).innerHTML = `<p class="mut peq">${esc(erroAmigavel(e))}</p>`; }
+    };
+    listar();
+    $('#fRep', f).onsubmit = (ev) => { ev.preventDefault(); const texto = new FormData(ev.target).get('texto').trim();
+      comBotao(ev.target.querySelector('button'), async () => {
+        if (texto.length < 3) throw new Error('Escreva um pouco mais sobre o problema.');
+        await q(sb.from('reportes').insert({ texto, tela, barbearia_id: BARB?.id || null, aparelho: descreverAparelho(), versao: VERSAO, erros: ERROS_RECENTES.length ? ERROS_RECENTES : null }));
+        ev.target.reset(); aviso('Recebido! Obrigado por avisar.'); listar();
+      }); };
+  });
+}
+function cardReporte(r, admin=false){
+  return `<div class="rep"><div class="linha entre"><span class="mut peq">${quandoBR(r.criado_em)} · ${esc(NOMES_TELA(r.tela))}${admin ? ` · ${esc(r.perfis?.nome||'')} (${esc(r.perfis?.usuario||'')})${r.barbearias?.nome ? ' · '+esc(r.barbearias.nome) : ''}` : ''}</span>
+    <span class="selo s-${r.status}">${r.status === 'resolvido' ? 'Resolvido' : 'Aberto'}</span></div>
+    <div class="txt">${esc(r.texto)}</div>
+    ${r.resposta ? `<div class="resp"><b>Resposta:</b> ${esc(r.resposta)}</div>` : ''}
+    ${admin ? `<div class="mut peq" style="margin-top:6px">Versão ${esc(r.versao||'-')} · ${esc((r.aparelho||'').split(' | ')[0])}${r.erros ? ` · <span style="color:var(--vermelho)">${r.erros.length} erro(s) técnico(s)</span>` : ''}</div>
+      <div class="linha" style="margin-top:8px"><button class="btn sec peq" data-resp="${r.id}">${r.status === 'resolvido' ? 'Editar resposta' : 'Responder / resolver'}</button>
+      ${r.status === 'resolvido' ? `<button class="btn sec peq" data-reabrir="${r.id}">Reabrir</button>` : ''}</div>` : ''}</div>`;
+}
+let repFiltro = 'aberto';
+async function admReportes(){
+  let consulta = sb.from('reportes').select('*, perfis(nome, usuario), barbearias(nome)').order('criado_em', {ascending:false}).limit(200);
+  if (repFiltro !== 'todos') consulta = consulta.eq('status', repFiltro);
+  const rs = await q(consulta);
+  const filtros = {aberto:'Abertos', resolvido:'Resolvidos', todos:'Todos'};
+  $('#admC').innerHTML = `<div class="linha" style="margin-bottom:12px">${Object.entries(filtros).map(([k,v]) => `<span class="chip ${k===repFiltro?'ativo':''}" data-rf="${k}">${v}</span>`).join('')}</div>
+    <div class="card">${rs.length ? rs.map(r => cardReporte(r, true)).join('') : `<div class="vazio">Nenhum reporte ${repFiltro === 'todos' ? '' : repFiltro === 'aberto' ? 'aberto' : 'resolvido'}.</div>`}</div>`;
+  document.querySelectorAll('[data-rf]').forEach(b => b.onclick = () => { repFiltro = b.dataset.rf; admReportes(); });
+  document.querySelectorAll('[data-reabrir]').forEach(b => b.onclick = () => comBotao(b, async () => { await q(sb.from('reportes').update({ status:'aberto', resolvido_em:null }).eq('id', b.dataset.reabrir)); admReportes(); }));
+  document.querySelectorAll('[data-resp]').forEach(b => b.onclick = () => { const r = rs.find(x => x.id === b.dataset.resp);
+    abrirModal(`<h2>Reporte</h2><p class="mut peq" style="margin-top:0">${quandoBR(r.criado_em)} · ${esc(r.perfis?.nome||'')} · tela ${esc(NOMES_TELA(r.tela))}</p>
+      <div class="rep" style="border:0"><div class="txt">${esc(r.texto)}</div></div>
+      <p class="mut peq" style="word-break:break-all">${esc(r.aparelho||'')}</p>
+      ${r.erros ? `<p class="mut peq" style="word-break:break-all">Erros: ${esc(r.erros.map(e => e.m).join(' / '))}</p>` : ''}
+      <form id="fResp"><label>Resposta (a pessoa vê em "Meus reportes")</label><textarea name="resposta" rows="4" maxlength="2000">${esc(r.resposta||'')}</textarea>
+      <div class="linha" style="margin-top:12px"><button class="btn">Salvar e marcar resolvido</button><button type="button" class="btn sec" data-fechar>Cancelar</button></div></form>`, (f) => {
+      $('#fResp', f).onsubmit = (ev) => { ev.preventDefault(); const resposta = new FormData(ev.target).get('resposta').trim();
+        comBotao(ev.target.querySelector('button'), async () => { await q(sb.from('reportes').update({ resposta: resposta || null, status:'resolvido', resolvido_em: new Date().toISOString() }).eq('id', r.id)); f.remove(); aviso('Reporte resolvido!'); admReportes(); }); };
+    }); });
+}
+
 // ================== ADMIN ==================
 let adminAba = 'barbearias';
 async function telaAdmin(){
-  const abas = {barbearias:'Barbearias (clientes)', usuarios:'Usuários', versoes:'Versões', sistema:'Sistema e termos'};
+  const abas = {barbearias:'Barbearias (clientes)', usuarios:'Usuários', reportes:'Reportes', versoes:'Versões', sistema:'Sistema e termos'};
   $('#conteudo').innerHTML = `<div class="chips" style="margin-bottom:14px">${Object.entries(abas).map(([k,v]) => `<span class="chip ${k===adminAba?'ativo':''}" data-aba="${k}">${v}</span>`).join('')}</div><div id="admC"></div>`;
   document.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => { adminAba = b.dataset.aba; telaAdmin(); });
-  await ({barbearias:admBarbearias, usuarios:admUsuarios, versoes:admVersoes, sistema:admSistema})[adminAba]();
+  await ({barbearias:admBarbearias, usuarios:admUsuarios, reportes:admReportes, versoes:admVersoes, sistema:admSistema})[adminAba]();
 }
 async function admBarbearias(){
   BARBS_ADMIN = await q(sb.from('barbearias').select('*').order('nome'));
