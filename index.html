@@ -488,7 +488,7 @@ body:not(.modoCliente) .dia.eHoje:not(.ativo) small{color:var(--ouro2);font-weig
 
 <script>
 // ================== CONFIGURAÇÃO ==================
-const VERSAO = '1.15';
+const VERSAO = '1.16';
 const SUPABASE_URL = 'https://fpuwocbfybenpfctsblb.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_uda-g2RRbWfzwEEnjP6BHQ_zQK0X0LY'; // chave pública (pode ficar no site)
 const DOMINIO = 'usuarios.agenda-barbearia.app'; // login por usuário vira e-mail interno
@@ -540,6 +540,17 @@ const dataBR = (iso) => { const [a,m,d] = iso.split('-'); return `${d}/${m}/${a}
 const dataLonga = (iso) => new Date(iso+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
 const soDigitos = (t) => String(t||'').replace(/\D/g,'');
 const foneBR = (t) => { const d = soDigitos(t); if (d.length===11) return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`; if (d.length===10) return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`; return d; };
+const DDDS = new Set('11 12 13 14 15 16 17 18 19 21 22 24 27 28 31 32 33 34 35 37 38 41 42 43 44 45 46 47 48 49 51 53 54 55 61 62 63 64 65 66 67 68 69 71 73 74 75 77 79 81 82 83 84 85 86 87 88 89 91 92 93 94 95 96 97 98 99'.split(' '));
+function celularValido(v){ // devolve '' se ok, ou a explicação do problema
+  let d = soDigitos(v); if (d.length === 13 && d.startsWith('55')) d = d.slice(2); if (d.length === 12 && d[0] === '0') d = d.slice(1);
+  if (d.length < 11) return 'Faltam números. Escreva o DDD e os 9 números do celular. Exemplo: (11) 98888-7777';
+  if (d.length > 11) return 'Tem números a mais. Escreva só o DDD e os 9 números do celular.';
+  if (!DDDS.has(d.slice(0,2))) return 'Esse DDD não existe. Confira os 2 primeiros números.';
+  if (d[2] !== '9') return 'Celular começa com 9 depois do DDD. Exemplo: (11) 98888-7777';
+  const n = d.slice(3);
+  if (/^(\d)\1{7}$/.test(n) || '0123456789012'.includes(n) || '9876543210987'.includes(n) || (n.slice(0,4) === n.slice(4) && /^(\d)(\d)\1\2/.test(n))) return 'Esse número não parece de verdade. Escreva o seu celular.';
+  return '';
+}
 const linkZap = (tel, msg) => { let d = soDigitos(tel); if (d.length<=11) d = '55'+d; return `https://wa.me/${d}?text=${encodeURIComponent(msg)}`; };
 
 function aviso(msg, erro=false){
@@ -1127,6 +1138,7 @@ function cartaoAg(a){
           <button class="btn sec peq" data-acao="faltou" data-id="${a.id}">Faltou</button>
           <button class="btn verm peq" data-acao="cancelado" data-id="${a.id}">Cancelar</button>` :
           `<button class="btn sec peq" data-acao="reabrir" data-id="${a.id}">Desfazer</button>`}
+        ${a.origem==='site' && a.status !== 'concluido' ? `<button class="btn sec peq" data-acao="bloquear" data-id="${a.id}" title="Trote ou telefone falso">Bloquear telefone</button>` : ''}
       </div>
     </div></div>`;
 }
@@ -1147,6 +1159,17 @@ function acaoAg(btn, a, depois){
     } else if (btn.dataset.acao === 'cancelado') {
       if (!confirm('Cancelar este horário?')) return;
       await mudarStatus(a, 'cancelado');
+    } else if (btn.dataset.acao === 'bloquear') {
+      const tel = foneBR(a.cliente_telefone);
+      const { error } = await sb.from('telefones_bloqueados').insert({ barbearia_id: a.barbearia_id, telefone: a.cliente_telefone, motivo: 'Bloqueado na agenda (' + a.cliente_nome + ')' });
+      if (error && error.code === '23505') {
+        if (!confirm(`O telefone ${tel} já está bloqueado. Desbloquear e deixar marcar pelo link de novo?`)) return;
+        await q(sb.from('telefones_bloqueados').delete().eq('barbearia_id', a.barbearia_id).eq('telefone', a.cliente_telefone));
+        aviso('Telefone desbloqueado.'); depois && depois(); renderAgenda(); return;
+      }
+      if (error) throw error;
+      if (a.status === 'pendente' && confirm(`Telefone ${tel} bloqueado: ele não marca mais pelo link.\nCancelar também este horário para liberar a vaga?`)) await mudarStatus(a, 'cancelado');
+      else if (a.status !== 'pendente') return aviso(`Telefone ${tel} bloqueado: ele não marca mais pelo link.`);
     } else if (btn.dataset.acao === 'reabrir') {
       await mudarStatus(a, 'confirmado');
     } else await mudarStatus(a, btn.dataset.acao);
@@ -1973,13 +1996,14 @@ async function paginaPublica(slug){
     if (est.passo === 'dados') {
       f.innerHTML = topo('Seu nome e telefone') + `<form id="fCli" class="cliForm" novalidate>
         <label>Seu nome</label><input name="nome" value="${esc(est.nome)}" maxlength="80" autocomplete="name" autocapitalize="words">
-        <label>Seu WhatsApp (com DDD)</label><input name="tel" value="${esc(est.tel)}" inputmode="numeric" autocomplete="tel" placeholder="(11) 99999-9999">
+        <label>Seu WhatsApp (com DDD)</label><input name="tel" value="${esc(est.tel)}" inputmode="numeric" autocomplete="tel" placeholder="(11) 98888-7777">
+        <p class="cliTexto" style="font-size:16px;margin:6px 0 0">Use o seu número de verdade: a barbearia confirma o horário por ele.</p>
         <p class="cliErro" id="cliErro"></p>
         <button class="cliBotao destaque cliCentro"><span>Continuar</span></button></form>`;
       const tel = f.querySelector('[name=tel]'); tel.oninput = () => { tel.value = mascara(tel.value); };
       $('#fCli').onsubmit = (ev) => { ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target));
         if (d.nome.trim().length < 2) return $('#cliErro').textContent = 'Escreva o seu nome.';
-        if (soDigitos(d.tel).length < 10) return $('#cliErro').textContent = 'Escreva o telefone com o DDD. Exemplo: (11) 99999-9999';
+        const errTel = celularValido(d.tel); if (errTel) return $('#cliErro').textContent = errTel;
         est.nome = d.nome.trim(); est.tel = d.tel; ir('conferir'); };
     }
     if (est.passo === 'conferir') {
