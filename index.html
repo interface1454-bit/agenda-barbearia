@@ -355,6 +355,40 @@ body:not(.modoCliente) .tabela th{color:var(--txt2);text-transform:none;letter-s
   .vdTopo .btn.sec{display:none}
 }
 .cxAvisos{margin-top:20px;padding-top:16px;border-top:1px solid var(--linha)}
+/* ===== catálogo de vendas: fotos do sistema, antes x depois e barra fixa ===== */
+.vdHero img{aspect-ratio:4/5;object-position:50% 50%;box-shadow:0 30px 60px #0008}
+.vdSelos{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.vdSelos span{font-size:13px;padding:6px 12px;border-radius:99px;border:1px solid var(--linha);color:var(--txt2);background:var(--card)}
+.vdShow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.vdShow button{background:var(--card);border:1px solid var(--linha);color:var(--txt2);border-radius:12px;padding:12px 10px;font-weight:600;cursor:pointer;min-height:48px}
+.vdShow button.on{background:var(--ouro);color:#1b1404;border-color:var(--ouro)}
+.vdTela{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--linha);background:#000}
+.vdTela img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;transition:opacity .25s}
+.vdTela figcaption{position:absolute;left:0;right:0;bottom:0;padding:60px 22px 18px;background:linear-gradient(180deg,transparent,#0a0806ee);font-size:17px}
+.vdTela figcaption b{display:block;font-size:21px;color:var(--ouro2);margin-bottom:2px}
+.vdAD{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vdAD>div{border-radius:14px;padding:20px;border:1px solid var(--linha);background:var(--card)}
+.vdAD h3{margin:0 0 10px;font-size:18px}
+.vdAD ul{list-style:none;padding:0;margin:0}
+.vdAD li{padding:8px 0 8px 30px;position:relative;border-top:1px solid var(--linha);color:var(--txt2)}
+.vdAD li:first-child{border-top:0}
+.vdAD li::before{position:absolute;left:0;top:7px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700}
+.vdAD .antes li::before{content:'✕';background:#3a1f1a;color:var(--vermelho)}
+.vdAD .depois{border-color:var(--ouro)}
+.vdAD .depois li{color:var(--txt)}
+.vdAD .depois li::before{content:'✓';background:#1d3a2c;color:#5fd39a}
+.vdBarra{display:none}
+@media (max-width:800px){
+  .vdHero img{aspect-ratio:1/1;object-position:62% 78%}
+  .vdShow{grid-template-columns:1fr 1fr}
+  .vdTela img{aspect-ratio:4/3;object-position:100% 50%}
+  .vdTela figcaption{position:static;font-size:15px;padding:14px 16px 16px;background:var(--card)}
+  .vdAD{grid-template-columns:1fr}
+  .vdBarra{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#14100df2;border-top:1px solid var(--linha);gap:10px;backdrop-filter:blur(8px)}
+  .vdBarra .btn{flex:1;min-width:0;text-align:center;padding:14px 8px;font-size:16px;text-decoration:none}
+  .vd{padding-bottom:90px}
+}
+
 .cxAvisos h3{margin:0 0 6px;font-size:16px}
 .cxAvisos .opc{display:flex;gap:10px;align-items:center;margin:8px 0;font-size:14px}
 .cxAvisos .opc input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--ouro)}
@@ -753,7 +787,7 @@ body:not(.modoCliente) .barra i{background:linear-gradient(90deg,#eba92e,#ffd27a
 
 <script>
 // ================== CONFIGURAÇÃO ==================
-const VERSAO = '1.25';
+const VERSAO = '1.27';
 const SUPABASE_URL = 'https://fpuwocbfybenpfctsblb.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_uda-g2RRbWfzwEEnjP6BHQ_zQK0X0LY'; // chave pública (pode ficar no site)
 const DOMINIO = 'usuarios.agenda-barbearia.app'; // login por usuário vira e-mail interno
@@ -2566,12 +2600,21 @@ async function paginaVendas(){
   const zap = c.whatsapp ? linkZap(c.whatsapp, 'Olá! Vi a página da Agenda Barbearia e quero testar grátis por 30 dias.') : null;
   const cta = (txt, cls = 'btn') => zap ? `<a class="${cls}" href="${zap}" target="_blank" rel="noopener">${txt}</a>` : `<a class="${cls}" href="./">${txt}</a>`;
   const itens = [
-    [ICONE('<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/>'), 'Cliente marca sozinho, 24h', 'Um link na bio do Instagram e no WhatsApp. O cliente escolhe serviço, dia e horário em poucos toques.'],
+    [ICONE('<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/>'), 'Cliente marca sozinho, 24h', 'Um link na bio do Instagram e no WhatsApp. O cliente escolhe serviço, dia e horário em poucos toques, sem baixar aplicativo.'],
     [ICONE('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'), 'Aviso no celular', 'Marcou, trocou ou desistiu: você fica sabendo na hora. No fim do dia chega o resumo com o que você faturou.'],
-    [ICONE('<path d="M21 12a9 9 0 1 1-3.5-7.1L21 3v6h-6"/>'), 'Menos faltas', 'Confirmação pelo WhatsApp com a mensagem pronta. O cliente cancela ou troca pelo link e o horário volta a ficar livre.'],
+    [ICONE('<path d="M21 12a9 9 0 1 1-3.5-7.1L21 3v6h-6"/>'), 'Menos faltas', 'Lembrete pelo WhatsApp com a mensagem pronta. O cliente cancela ou troca pelo link e o horário volta a ficar livre.'],
+    [ICONE('<path d="M3 7h18M3 12h18M3 17h11"/><circle cx="19" cy="17" r="2.5"/>'), 'Combos e vários serviços', 'Corte + barba + sobrancelha numa marcação só. O sistema soma o tempo e o preço, e você cria combos com desconto.'],
     [ICONE('<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'), 'Preço certo do corte', 'Coloque aluguel, luz e comissão. O sistema mostra quanto custa cada corte e o preço mínimo para ter lucro.'],
-    [ICONE('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'), 'Resumo do mês', 'Faturamento, faltas, horários mais vazios e clientes que sumiram, sem planilha.'],
-    [ICONE('<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a5 5 0 0 0-4-4.9"/>'), 'Equipe organizada', 'Cada barbeiro com seu login, sua agenda, folgas e horário de almoço. O dono vê tudo.'],
+    [ICONE('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'), 'Resumo do mês', 'Faturamento, ticket médio, faltas, clientes novos e o que mais vende, sem planilha.'],
+    [ICONE('<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a5 5 0 0 0-4-4.9"/>'), 'Clientes que sumiram', 'Veja quem não volta há mais de 40 dias e chame no WhatsApp com um toque. Importe os contatos do celular.'],
+    [ICONE('<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>'), 'Sem trote', 'Telefone falso é barrado e quem falta várias vezes pode ser bloqueado. Sua agenda fica só com cliente de verdade.'],
+    [ICONE('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>'), 'A cara da sua barbearia', 'Sua logo e uma foto de capa na página de marcação. Equipe com login próprio, folgas e horário de almoço.'],
+  ];
+  const telasVd = [
+    ['Cliente marca', 'img/vitrine-marcar.jpg', 'O cliente escolhe sozinho', 'Serviço, barbeiro, dia e horário. Pode juntar corte, barba e sobrancelha, e o combo sai mais barato.'],
+    ['Aviso na hora', 'img/vitrine-aviso.jpg', 'Aviso no seu celular', 'Cada marcação, troca ou cancelamento chega na hora. No fim do dia vem o resumo.'],
+    ['Agenda do dia', 'img/vitrine-agenda.jpg', 'A agenda da equipe', 'Lembrete no WhatsApp, atendido ou faltou com um toque. Cada barbeiro vê a sua.'],
+    ['Resumo do mês', 'img/vitrine-resumo.jpg', 'Quanto a barbearia faturou', 'Faturamento, ticket médio, faltas, clientes novos e o que mais vende.'],
   ];
   $('#raiz').innerHTML = `<div class="vd">
     <header class="vdTopo"><div class="logo">Agenda<span>Barbearia</span></div><a class="btn sec peq" href="./">Entrar</a>${cta('Testar grátis', 'btn peq')}</header>
@@ -2580,7 +2623,16 @@ async function paginaVendas(){
       <p class="sub">Seus clientes marcam sozinhos pelo celular. Você recebe o aviso, confirma com um toque e sabe quanto faturou no fim do dia.</p>
       <div class="vdCtas">${cta('Testar grátis por 30 dias')}<a class="btn sec" href="#calc">Calcular o preço do meu corte</a></div>
       <div class="vdNota">Sem cartão, sem fidelidade. Funciona no celular e no computador.</div>
-    </div><img src="img/barba.jpg" alt="Barbeiro atendendo cliente" fetchpriority="high"></div>
+      <div class="vdSelos"><span>Sem aplicativo para o cliente</span><span>Aviso na hora</span><span>Lembrete no WhatsApp</span><span>Suporte pelo chat</span></div>
+    </div><img src="img/vendas-hero.jpg" alt="Barbeiro atendendo cliente e, no celular, a página de marcação da barbearia" fetchpriority="high"></div>
+
+    <section id="telas"><h2>Veja o sistema por dentro</h2><p class="mutG">Telas de verdade, com uma barbearia de exemplo.</p>
+      <div class="vdShow" role="tablist">${telasVd.map((t, i) => `<button type="button" role="tab" data-vt="${i}" class="${i ? '' : 'on'}">${t[0]}</button>`).join('')}</div>
+      <figure class="vdTela" style="margin:0"><img id="vtImg" src="${telasVd[0][1]}" alt="${telasVd[0][2]}" loading="lazy"><figcaption id="vtTx"><b>${telasVd[0][2]}</b>${telasVd[0][3]}</figcaption></figure></section>
+
+    <section><h2>Antes e depois da agenda online</h2><p class="mutG">O que muda no dia a dia da barbearia.</p>
+      <div class="vdAD"><div class="antes"><h3>Sem a agenda</h3><ul><li>Parar o corte para responder mensagem</li><li>Caderninho rasurado e horário marcado duas vezes</li><li>Cliente que falta sem avisar</li><li>Não saber quanto sobrou no fim do mês</li><li>Cliente sumido que ninguém chamou de volta</li></ul></div>
+        <div class="depois"><h3>Com a Agenda Barbearia</h3><ul><li>O cliente marca sozinho pelo link, 24 horas</li><li>A agenda não deixa marcar dois no mesmo horário</li><li>Lembrete no WhatsApp e troca pelo link</li><li>Resumo do mês com faturamento e faltas</li><li>Lista de sumidos com botão de WhatsApp</li></ul></div></div></section>
 
     <section><h2>Tudo que a barbearia precisa, sem complicação</h2><p class="mutG">Feito para quem passa o dia na cadeira, não no computador.</p>
       <div class="vdGrade">${itens.map(([i, t, d]) => `<div class="vdItem"><div class="ic">${i}</div><h3>${t}</h3><p>${d}</p></div>`).join('')}</div></section>
@@ -2608,7 +2660,7 @@ async function paginaVendas(){
     <section><h2>Preço simples</h2><p class="mutG">Um valor por barbearia, com tudo incluído.</p>
       <div class="vdPreco"><div class="mut">Plano completo</div><div class="valor">${reais(preco)}<small> /mês</small></div>
         <div class="mut peq">30 dias grátis para testar. Cancele quando quiser.</div>
-        <ul><li>Página de marcação com o nome da sua barbearia</li><li>Agenda da equipe, folgas e almoço</li><li>Avisos no celular e resumo do dia</li><li>Confirmação pelo WhatsApp</li><li>Custos, preço certo e resumo do mês</li></ul>
+        <ul><li>Página de marcação com a logo da sua barbearia</li><li>Agenda da equipe, folgas e almoço</li><li>Combos e vários serviços numa marcação</li><li>Avisos no celular e resumo do dia</li><li>Lembrete pelo WhatsApp e cliente troca pelo link</li><li>Clientes sumidos e importação de contatos</li><li>Custos, preço certo e resumo do mês</li><li>Suporte pelo chat dentro do sistema</li></ul>
         ${cta('Quero testar grátis')}</div></section>
 
     <section class="vdFaq"><h2>Dúvidas comuns</h2>
@@ -2619,7 +2671,14 @@ async function paginaVendas(){
       <details><summary>E os dados dos meus clientes?</summary><p>Ficam guardados em servidor no Brasil, só a sua barbearia vê, e nada é vendido ou usado para propaganda. Veja a <a href="#" onclick="abrirPrivacidade();return false">política de privacidade</a>.</p></details>
     </section>
     <footer class="vdRodape"><span>Agenda Barbearia${c.responsavel ? ' · ' + esc(c.responsavel) : ''}${c.documento ? ' · ' + esc(c.documento) : ''}</span><a href="#" onclick="abrirPrivacidade();return false">Privacidade e termos</a><a href="./">Entrar</a></footer>
+    <div class="vdBarra">${cta('Testar grátis')}<a class="btn sec" href="#calc">Meu preço</a></div>
   </div>`;
+  document.querySelectorAll('[data-vt]').forEach(b => b.onclick = () => {
+    const t = telasVd[Number(b.dataset.vt)];
+    document.querySelectorAll('[data-vt]').forEach(x => x.classList.toggle('on', x === b));
+    const im = $('#vtImg'); im.style.opacity = .2;
+    setTimeout(() => { im.src = t[1]; im.alt = t[2]; $('#vtTx').innerHTML = `<b>${t[2]}</b>${t[3]}`; im.style.opacity = 1; }, 150);
+  });
   const calc = () => {
     const v = (id) => Math.max(0, Number($('#' + id).value) || 0);
     const minMes = v('vHoras') * 60 * v('vDias') * 52 / 12;
