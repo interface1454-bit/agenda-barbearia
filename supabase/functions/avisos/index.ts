@@ -59,9 +59,10 @@ async function enviar(perfis: string[], msg: { title: string; body: string; url?
   return ok;
 }
 
-// Quem recebe aviso de um agendamento: donos da barbearia + o barbeiro do horário (se tiver login)
+// Quem recebe aviso de um agendamento: donos da barbearia, admins e o barbeiro do horário (se tiver login)
 async function destinatarios(barbearia_id: string, profissional_id: string, campo: "nova_marcacao" | "cancelamento", exceto?: string) {
-  const { data: donos } = await db.from("perfis").select("id").eq("barbearia_id", barbearia_id).eq("papel", "dono").eq("ativo", true);
+  // donos da barbearia e administradores do sistema (o admin acompanha todas as barbearias)
+  const { data: donos } = await db.from("perfis").select("id").eq("ativo", true).or(`and(barbearia_id.eq.${barbearia_id},papel.eq.dono),papel.eq.admin`);
   const { data: prof } = await db.from("profissionais").select("perfil_id").eq("id", profissional_id).maybeSingle();
   const ids = new Set<string>([...(donos || []).map((d) => d.id), ...(prof?.perfil_id ? [prof.perfil_id] : [])]);
   if (exceto) ids.delete(exceto);
