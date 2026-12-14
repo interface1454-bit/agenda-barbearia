@@ -1034,8 +1034,10 @@ body.claro:not(.modoCliente) .zChat .zTopo{background:#2a1e15;color:#f3e6cf} bod
 .parc.apagado .mTx{opacity:.5}
 @media(max-width:620px){.parc{flex-wrap:wrap;padding:0 0 12px}.parc .mItem{flex:1 1 100%}.parc .parcZap{margin-left:16px}}
 /* 1.34 virar página */
-body.virando{overflow-x:hidden}
-body.virando #conteudo>*{will-change:transform,opacity;backface-visibility:hidden}
+body.virando,html:has(body.virando){overflow-x:hidden}
+body.virando main{overflow-x:clip}
+body.virando #conteudo{will-change:transform}
+body.virando #app #barraBaixo{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transform:translateZ(0);z-index:60}
 /* 1.34 semana em lista no celular (sem faixa que escorrega para o lado) */
 body.claro:not(.modoCliente) .semana .col{background:linear-gradient(180deg,#f8f0e2,#f1e6d3)!important;box-shadow:0 2px 8px #6b4a2012}
 body.claro:not(.modoCliente) .semana .mini{background:#fffaf2!important}
@@ -1056,7 +1058,7 @@ body.claro:not(.modoCliente) .semana .mini{background:#fffaf2!important}
 
 <script>
 // ================== CONFIGURAÇÃO ==================
-const VERSAO = '1.34';
+const VERSAO = '1.35';
 const SUPABASE_URL = 'https://fpuwocbfybenpfctsblb.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_uda-g2RRbWfzwEEnjP6BHQ_zQK0X0LY'; // chave pública (pode ficar no site)
 const DOMINIO = 'usuarios.agenda-barbearia.app'; // login por usuário vira e-mail interno
@@ -1203,45 +1205,45 @@ function arrastarParaFechar(f){
   m.addEventListener('touchend', () => { if (y0 === null) return; y0 = null; m.classList.remove('arrastando'); m.classList.add('solta');
     if (dy > 110 && !f.querySelector('[data-fixo]')) { m.style.transform = 'translateY(100%)'; setTimeout(() => f.remove(), 220); } else m.style.transform = ''; });
 }
-function ligarGestos(){ // 1.34: arrastar como página de livro (a página segue o dedo e vira)
+function ligarGestos(){ // 1.35: troca de página como no celular: a tela anda junto com o dedo, sem girar nem apagar
   const c = $('#conteudo');
   const livre = (e) => !e.target.closest('.dias,.agProfs,.chips,.seg,.modal,input,select,textarea') && !(e.target.closest('#gradeRolar') && $('#gradeRolar').scrollWidth > $('#gradeRolar').clientWidth + 4);
-  const pagina = () => { [...c.children].forEach(x => x.style.animation = 'none'); return [c]; }; // a tela inteira vira como uma folha só
-  const pos = (els, tr, op, dur, orig) => els.forEach(x => { x.style.transition = dur ? `transform ${dur}ms cubic-bezier(.22,.8,.3,1), opacity ${dur}ms ease` : 'none'; x.style.transform = tr; x.style.opacity = op; if (orig) x.style.transformOrigin = orig; });
-  const limpa = (els) => els.forEach(x => { x.style.transition = x.style.transform = x.style.opacity = x.style.transformOrigin = ''; });
+  const EASE = 'cubic-bezier(.25,.9,.3,1)';
+  const mover = (x, dur) => { c.style.transition = dur ? `transform ${dur}ms ${EASE}` : 'none'; c.style.transform = x ? `translate3d(${x}px,0,0)` : ''; };
   const passo = (n) => {
     if (telaAtual === 'agenda') { agDia = somaDias(agDia, agModo === 'semana' ? 7*n : n); agMostrar(); }
     else if (telaAtual === 'resumo') $(n > 0 ? '#mProx' : '#mAnt')?.click();
   };
-  let ocupado = false, x0 = null, y0 = 0, t0 = 0, dx = 0, modo = null, els = [];
+  const fim = () => { c.style.transition = c.style.transform = ''; document.body.classList.remove('virando'); ocupado = false; };
+  let ocupado = false, x0 = null, y0 = 0, t0 = 0, dx = 0, modo = null;
   const vira = (n) => {
-    ocupado = true; navigator.vibrate?.(8);
-    const w = c.clientWidth, s = n > 0 ? -1 : 1, origSai = s < 0 ? 'left center' : 'right center', origEntra = s < 0 ? 'right center' : 'left center';
-    pos(els, `perspective(1400px) translateX(${s * w * 0.9}px) rotateY(${s * -28}deg)`, 0, 230, origSai);
+    ocupado = true; navigator.vibrate?.(6);
+    const w = c.clientWidth + 24, s = n > 0 ? -1 : 1;
+    const resto = Math.max(140, Math.min(260, (w - Math.abs(dx)) / w * 280));
+    mover(s * w, resto);
     setTimeout(() => {
       let feito = false;
       const entrar = () => { if (feito) return; feito = true; ob.disconnect(); clearTimeout(tm);
-        const novos = pagina(); pos(novos, `perspective(1400px) translateX(${-s * w * 0.45}px) rotateY(${s * 18}deg)`, 0, 0, origEntra);
-        void c.offsetWidth;
-        requestAnimationFrame(() => { pos(novos, 'none', 1, 330); setTimeout(() => { limpa(novos); document.body.classList.remove('virando'); ocupado = false; }, 350); });
+        [...c.children].forEach(x => x.style.animation = 'none');
+        mover(-s * w, 0); void c.offsetWidth;
+        requestAnimationFrame(() => { mover(0.0001, 300); setTimeout(fim, 320); });
       };
-      const ob = new MutationObserver(() => entrar()); ob.observe(c, { childList: true, subtree: true });
+      const ob = new MutationObserver(entrar); ob.observe(c, { childList: true, subtree: true });
       const tm = setTimeout(entrar, 2500);
       passo(n);
-    }, 230);
+    }, resto);
   };
   c.addEventListener('touchstart', (e) => { x0 = null; if (ocupado || e.touches.length !== 1 || !['agenda','resumo'].includes(telaAtual) || !livre(e)) return;
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); dx = 0; modo = null; }, { passive: true });
   c.addEventListener('touchmove', (e) => { if (x0 === null) return; const t = e.touches[0]; dx = t.clientX - x0; const dy = t.clientY - y0;
-    if (!modo) { if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return; modo = Math.abs(dx) > Math.abs(dy) * 1.3 ? 'h' : 'v'; if (modo === 'h') { els = pagina(); document.body.classList.add('virando'); } }
+    if (!modo) { if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return; modo = Math.abs(dx) > Math.abs(dy) * 1.6 ? 'h' : 'v'; if (modo === 'h') { document.body.classList.add('virando'); [...c.children].forEach(x => x.style.animation = 'none'); x0 = t.clientX - Math.sign(dx) * 2; dx = t.clientX - x0; } }
     if (modo !== 'h') return; if (e.cancelable) e.preventDefault();
-    const w = c.clientWidth, p = Math.max(-1, Math.min(1, dx / w));
-    pos(els, `perspective(1400px) translateX(${dx * 0.9}px) rotateY(${p * -22}deg)`, 1 - Math.abs(p) * 0.55, 0, dx < 0 ? 'left center' : 'right center');
+    mover(dx, 0);
   }, { passive: false });
   const solta = () => { if (x0 === null) return; x0 = null; if (modo !== 'h') return;
-    const w = c.clientWidth, rapido = Math.abs(dx) > 40 && Date.now() - t0 < 300;
-    if (Math.abs(dx) > w * 0.22 || rapido) vira(dx < 0 ? 1 : -1);
-    else { pos(els, 'none', 1, 240); setTimeout(() => { limpa(els); document.body.classList.remove('virando'); }, 260); } };
+    const w = c.clientWidth, v = Math.abs(dx) / Math.max(1, Date.now() - t0);
+    if (Math.abs(dx) > w * 0.3 || (Math.abs(dx) > 40 && v > 0.5)) vira(dx < 0 ? 1 : -1);
+    else { mover(0.0001, 260); setTimeout(fim, 280); } };
   c.addEventListener('touchend', solta); c.addEventListener('touchcancel', solta);
 }
 function abrirModal(html, aoAbrir){
